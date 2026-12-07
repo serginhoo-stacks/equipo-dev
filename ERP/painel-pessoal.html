@@ -172,6 +172,8 @@
 @media(max-width:640px){.personal-invite-panel .invite-open-button{white-space:normal}.personal-invite-panel .personal-invite-icon{flex-basis:36px;width:36px;height:36px}.personal-invite-panel .personal-invite-icon svg{width:17px;height:17px}}
 @media(max-width:640px){.personal-shell{width:calc(100% - 22px)}}
 
+
+.app-nav .app-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;background:rgba(255,255,255,.045);font-size:12px;font-weight:700;transition:.2s}.app-nav .app-nav-link:hover,.app-nav .app-nav-link:focus-visible{transform:translateY(-2px);border-color:var(--cyan);outline:none}.app-nav .app-nav-link[hidden]{display:none!important}@media(max-width:640px){.app-nav .app-nav-link{flex:1;min-height:44px;padding:7px 8px;font-size:10px}}
 </style>
 </head>
 <body class="personal-page auth-pending">
@@ -183,7 +185,7 @@
     <button id="authRetry" type="button" hidden>Recarregar painel</button>
   </div>
 </div>
-<header class="personal-header"><a class="brand" href="./index.html"><span class="brand-mark"><img src="./imagens/logo.png" alt=""></span><strong>SmartInspect <b>AI</b></strong></a><nav class="app-nav" aria-label="Navegação"><button id="panelNav" type="button" aria-current="page">Painel</button><button id="notificationNav" type="button">Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button></nav><div class="header-actions"><span id="headerEmail" class="header-email"></span><button id="logoutButton" class="ghost-button" type="button">Sair</button></div></header>
+<header class="personal-header"><a class="brand" href="./index.html"><span class="brand-mark"><img src="./imagens/logo.png" alt=""></span><strong>SmartInspect <b>AI</b></strong></a><nav class="app-nav" aria-label="Navegação"><button id="panelNav" type="button" aria-current="page">Painel</button><button id="notificationNav" type="button">Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button><a id="supportNav" class="app-nav-link" href="./ERP/suporte.html" aria-label="Abrir suporte">Suporte</a><a id="attendantNav" class="app-nav-link" href="./Atendimento.html" hidden>Atendimento</a></nav><div class="header-actions"><span id="headerEmail" class="header-email"></span><button id="logoutButton" class="ghost-button" type="button">Sair</button></div></header>
 <main id="panelView" class="personal-shell">
 <section class="welcome-row"><div><p class="eyebrow">PAINEL PESSOAL</p><h1>Olá, <span id="userName">usuário</span>.</h1><p class="lead">Seu espaço pessoal para organizar seu perfil e suas conversas.</p></div><div class="session-pill"><i></i> Sessão protegida</div></section>
 <button id="profileOpen" class="profile-summary" type="button" aria-haspopup="dialog" data-spotlight><img id="profileCardAvatar" src="./imagens/favicon.png" alt="Foto de perfil"><span><strong id="profileCardName">Carregando perfil…</strong><small id="profileCardHandle">Configure seu telefone do chat</small><small id="profileCardEmail">Seu perfil SmartInspect</small></span><span class="profile-hint">Clique para editar →</span></button>
@@ -381,6 +383,17 @@
       st.user = session.user;
       st.authReady = true;
       showProtectedApp();
+
+      // A navegação da Central só aparece para membros da equipe global do ERP.
+      // O RPC é a fonte de autorização; falha de rede mantém o link oculto.
+      try {
+        const { data: papelEquipe, error: erroEquipe } = await db.rpc("equipe_erp_meu_papel");
+        if (!erroEquipe && ["adm", "atendente"].includes(String(papelEquipe || "").toLowerCase())) {
+          $("attendantNav").hidden = false;
+        }
+      } catch (erroEquipe) {
+        console.warn("Não foi possível validar a equipe global do ERP:", erroEquipe);
+      }
 
       $("headerEmail").textContent = st.user.email || "Sessão ativa";
       $("profileEmail").value = st.user.email || "";
@@ -621,6 +634,13 @@
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[char]));
   }
 
+  function notificationIcon(priority) {
+    const path = /crit|urg/i.test(String(priority || ""))
+      ? '<path d="m12 3 9 17H3L12 3Zm0 6v4m0 3h.01"></path>'
+      : '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>';
+    return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  }
+
   async function loadNotifications() {
     const list = $("notificationList");
     if (!list || !window.SmartInspectNotifications) return;
@@ -634,10 +654,7 @@
       const badge = $("notificationBadge");
       if (badge) { badge.textContent = unread > 99 ? "99+" : String(unread); badge.hidden = unread === 0; }
       if (!rows.length) { list.innerHTML = '<div class="empty-state"><div class="empty-orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></div><h3>Você está em dia</h3><p>Não há notificações do sistema para exibir.</p></div>'; return; }
-      list.innerHTML = rows.map((item) => {
-        const meta = window.SmartInspectNotifications.notificationMeta(item);
-        return `<article class="notification-item notification-${escapeNotificationText(meta.key)} ${item.lida ? "" : "notification-unread"}"><span class="notification-icon">${meta.icon}</span><div class="notification-content"><strong>${escapeNotificationText(meta.label)} · ${escapeNotificationText(item.titulo || "Notificação")}</strong><p>${escapeNotificationText(item.mensagem || "Atualização disponível.")}</p><small>${item.criado_em ? escapeNotificationText(new Date(item.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })) : "Agora"}</small></div>${item.lida ? "" : `<button class="secondary-button notification-open" type="button" data-notification-read="${String(item.id)}">Marcar como lida</button>`}</article>`;
-      }).join("");
+      list.innerHTML = rows.map((item) => `<article class="notification-item ${item.lida ? "" : "notification-unread"}"><span class="notification-icon">${notificationIcon(item.prioridade)}</span><div class="notification-content"><strong>${escapeNotificationText(item.titulo || "Notificação")}</strong><p>${escapeNotificationText(item.mensagem || "Atualização disponível.")}</p><small>${item.criado_em ? escapeNotificationText(new Date(item.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })) : "Agora"}</small></div>${item.lida ? "" : `<button class="secondary-button notification-open" type="button" data-notification-read="${String(item.id)}">Marcar como lida</button>`}</article>`).join("");
       list.querySelectorAll("[data-notification-read]").forEach((button) => button.addEventListener("click", async () => { button.disabled = true; await window.SmartInspectNotifications.markRead(db, button.dataset.notificationRead); await loadNotifications(); }));
     } catch (error) { console.warn("Não foi possível carregar notificações:", error); list.innerHTML = '<div class="empty-state"><h3>Não foi possível carregar as notificações</h3><p>Tente atualizar o painel.</p></div>'; }
   }
