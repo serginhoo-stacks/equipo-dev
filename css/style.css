@@ -2823,7 +2823,10 @@ body.erp-page--atendimento .btn-enviar, body.erp-page--atendimento .btn-encerrar
 body.erp-page--atendimento .btn-enviar svg, body.erp-page--atendimento .btn-encerrar svg, body.erp-page--atendimento .preset svg { width:16px; height:16px; flex:0 0 16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 body.erp-page--atendimento .btn-enviar { min-height:44px; }
 body.erp-page--atendimento .card-topo h2 { color:var(--text,#e7f5ff); }
-body.erp-page--atendimento .card-topo { border-color:var(--border,rgba(133,216,255,.16)); }
+body.erp-page--atendimento .card-topo { border-bottom:1px solid rgba(92,236,255,.2); color:var(--text,#e7f5ff); background:linear-gradient(120deg,rgba(92,236,255,.1),rgba(34,157,255,.04)),linear-gradient(145deg,#122a48,#071223); }
+body.erp-page--atendimento .dados { color:var(--muted,#91a8bd); }
+body.erp-page--atendimento .dados strong { color:#dffaff; }
+body.erp-page--atendimento .erp-atendimento-detail-icon { width:15px; height:15px; margin-right:5px; vertical-align:-3px; color:var(--cyan,#5cecff); }
 body.erp-page--atendimento .aviso { font-weight:650; }
 body.erp-page--configuracoes .erp-config-title svg { width:28px; height:28px; flex:0 0 28px; }
 body.erp-page--configuracoes .erp-config-section-title svg { width:22px; height:22px; flex:0 0 22px; }
