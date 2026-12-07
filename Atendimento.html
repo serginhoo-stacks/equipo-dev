@@ -126,6 +126,7 @@ let usuarioADM = null;
 const banco = window.banco || null;
 
 let canalRealtime = null;
+const chamadosAtuais = new Map();
 
 function iconeAtendimento(nome, classe = "erp-atendimento-action-icon") {
     const paths = {
@@ -389,6 +390,9 @@ async function carregar(){
     }
 
 
+    chamadosAtuais.clear();
+    (data || []).forEach(chamado => chamadosAtuais.set(chamado.id, chamado));
+
     atualizarResumo(
         data || []
     );
@@ -504,7 +508,8 @@ function atualizarResumo(
 ===================================================== */
 
 async function criarCard(
-    chamado
+    chamado,
+    colocarNoInicio = false
 ){
 
     const lista =
@@ -521,6 +526,8 @@ async function criarCard(
 
     card.className =
         "card";
+    card.id = `chamado-${chamado.id}`;
+    const chamadoIdJS = JSON.stringify(String(chamado.id)).replace(/"/g, "&quot;");
 
 
     let classeStatus =
@@ -647,56 +654,56 @@ async function criarCard(
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'inicio')"
+                            onclick="usarPreset(${chamadoIdJS}, 'inicio')"
                         >
                             ${iconeAtendimento("atendimento")} Iniciar atendimento
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'informacoes')"
+                            onclick="usarPreset(${chamadoIdJS}, 'informacoes')"
                         >
                             ${iconeAtendimento("busca")} Solicitar informações
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'fotos')"
+                            onclick="usarPreset(${chamadoIdJS}, 'fotos')"
                         >
                             ${iconeAtendimento("foto")} Solicitar fotos
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'analise')"
+                            onclick="usarPreset(${chamadoIdJS}, 'analise')"
                         >
                             ${iconeAtendimento("pendente")} Informar análise
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'orientacao')"
+                            onclick="usarPreset(${chamadoIdJS}, 'orientacao')"
                         >
                             ${iconeAtendimento("orientar")} Orientação
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'acompanhamento')"
+                            onclick="usarPreset(${chamadoIdJS}, 'acompanhamento')"
                         >
                             ${iconeAtendimento("atualizar")} Acompanhamento
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'resolucao')"
+                            onclick="usarPreset(${chamadoIdJS}, 'resolucao')"
                         >
                             ${iconeAtendimento("resolvido")} Resolução
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamado.id}, 'encerramento')"
+                            onclick="usarPreset(${chamadoIdJS}, 'encerramento')"
                         >
                             ${iconeAtendimento("cadeado")} Encerramento
                         </button>
@@ -715,7 +722,7 @@ async function criarCard(
 
                     <button
                         class="btn-enviar"
-                        onclick="enviarMensagem(${chamado.id})"
+                        onclick="enviarMensagem(${chamadoIdJS})"
                     >
 
                         ${iconeAtendimento("enviar")} Enviar
@@ -729,7 +736,7 @@ async function criarCard(
 
                     <button
                         class="btn-encerrar"
-                        onclick="encerrar(${chamado.id})"
+                        onclick="encerrar(${chamadoIdJS})"
                     >
 
                         ${iconeAtendimento("cadeado")} Encerrar atendimento
@@ -759,9 +766,14 @@ async function criarCard(
     `;
 
 
-    lista.appendChild(
-        card
-    );
+    const cardExistente = document.getElementById(card.id);
+    if (cardExistente) {
+        cardExistente.replaceWith(card);
+    } else if (colocarNoInicio) {
+        lista.prepend(card);
+    } else {
+        lista.appendChild(card);
+    }
 
 
     await carregarMensagens(
@@ -1522,14 +1534,14 @@ function iniciarRealtime(){
 
             },
 
-            () => {
-
-                carregar();
-
-                aviso(
-                    "Novo chamado de suporte!"
-                );
-
+            async payload => {
+                const chamado = payload.new;
+                if (!chamado?.id || chamadosAtuais.has(chamado.id)) return;
+                chamadosAtuais.set(chamado.id, chamado);
+                document.querySelector("#lista .vazio")?.remove();
+                atualizarResumo([...chamadosAtuais.values()]);
+                await criarCard(chamado, true);
+                aviso("Novo chamado de suporte!");
             }
 
         )
@@ -1554,10 +1566,12 @@ function iniciarRealtime(){
 
             },
 
-            () => {
-
-                carregar();
-
+            async payload => {
+                const chamado = payload.new;
+                if (!chamado?.id) return;
+                chamadosAtuais.set(chamado.id, chamado);
+                atualizarResumo([...chamadosAtuais.values()]);
+                await criarCard(chamado, true);
             }
 
         )
@@ -1627,6 +1641,12 @@ async function iniciar(){
 
     await carregar();
 
+    const parametros = new URLSearchParams(window.location.search);
+    const dialogEquipe = document.getElementById("equipeERPDialog");
+    if (usuarioADM?.papel === "adm" && parametros.get("equipe") === "1" && dialogEquipe) {
+        dialogEquipe.showModal();
+        await carregarEquipeERP();
+    }
 
     iniciarRealtime();
 
