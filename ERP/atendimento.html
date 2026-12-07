@@ -8,13 +8,13 @@
 
 <title>Atendimento - SmartInspect AI</title>
 
-<link rel="stylesheet" href="../css/style.css">
-<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="stylesheet" href="./css/style.css">
+<link rel="icon" type="image/png" href="./imagens/favicon.png">
 </head>
 
 
 <body class="erp-page--atendimento">
-<div class="menu-container"></div>
+
 
 
 
@@ -113,7 +113,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="../js/supabase.js"></script>
+<script src="./js/supabase.js"></script>
 
 
 <script>
@@ -213,93 +213,121 @@ function aviso(texto){
 
 
 /* =====================================================
-   VERIFICAR ADM
+   VERIFICAR EQUIPE GLOBAL DO ERP
 ===================================================== */
 
-async function verificarADM(){
-
-    const {
-        data,
-        error
-    } = await banco.auth.getSession();
-
-
-    if(
-        error ||
-        !data ||
-        !data.session
-    ){
-
-        window.location.href =
-            "login.html";
-
+async function verificarEquipeERP(){
+    const { data: sessaoData, error: erroSessao } = await banco.auth.getSession();
+    const sessao = sessaoData?.session;
+    if (erroSessao || !sessao?.user?.id) {
+        window.location.replace("./login.html");
         return false;
-
     }
 
+    const { data: papel, error: erroPapel } = await banco.rpc("equipe_erp_meu_papel");
+    if (erroPapel || !["adm", "atendente"].includes(String(papel || "").toLowerCase())) {
+        alert("Acesso restrito à equipe global de atendimento.");
+        window.location.replace("./painel-pessoal.html");
+        return false;
+    }
 
-    const session =
-        data.session;
-
-
-        const {
-            data:perfil,
-            error:erroUsuario
-        } = await banco
+    const { data: perfil } = await banco
         .from("perfis")
         .select("id,nome,email")
-        .eq("id", session.user.id)
+        .eq("id", sessao.user.id)
         .maybeSingle();
 
-
-    if(erroUsuario){
-
-        console.error(
-            erroUsuario
-        );
-
-        return false;
-
-    }
-
-
-        const { data: membro, error: erroMembro } = await banco
-            .from("membros_empresa")
-            .select("cargo,ativo")
-            .eq("usuario_id", session.user.id)
-            .eq("ativo", true)
-            .eq("cargo", "adm")
-            .maybeSingle();
-
-        if(erroMembro || !perfil || !membro){
-
-        alert(
-            "Acesso restrito ao administrador."
-        );
-
-        window.location.href =
-            "index.html";
-
-        return false;
-
-    }
-
-
-        usuarioADM = {
-            ...perfil,
-            nivel_acesso: membro.cargo,
-            status: "ativo",
-
-        id:
-            session.user.id
-
+    usuarioADM = {
+        id: sessao.user.id,
+        nome: perfil?.nome || sessao.user.user_metadata?.nome || sessao.user.email || "Equipe de suporte",
+        papel
     };
 
-
+    if (papel === "adm") adicionarControlesEquipeERP();
     return true;
-
 }
 
+function adicionarControlesEquipeERP(){
+    const header = document.querySelector(".cabecalho");
+    if (!header || document.getElementById("gerenciarEquipeERP")) return;
+    const button = document.createElement("button");
+    button.id = "gerenciarEquipeERP";
+    button.type = "button";
+    button.className = "erp-atendimento-team-button";
+    button.textContent = "Gerenciar equipe de atendimento";
+    header.append(button);
+
+    const dialog = document.createElement("dialog");
+    dialog.id = "equipeERPDialog";
+    dialog.className = "erp-atendimento-team-dialog";
+    dialog.setAttribute("aria-labelledby", "equipeERPTitle");
+    dialog.innerHTML = `
+      <form id="equipeERPForm" method="dialog">
+        <button class="erp-atendimento-team-close" type="button" aria-label="Fechar">×</button>
+        <h2 id="equipeERPTitle">Equipe global de atendimento</h2>
+        <p>Adicione contas SmartInspect já cadastradas como Adm ou Atendente. Essas permissões não criam acesso às empresas.</p>
+        <div class="erp-atendimento-team-add">
+          <label>E-mail da conta<input id="equipeERPEmail" type="email" autocomplete="email" required></label>
+          <label>Permissão<select id="equipeERPPapel"><option value="atendente">Atendente</option><option value="adm">Adm</option></select></label>
+          <button class="erp-atendimento-team-button" type="submit">Adicionar</button>
+        </div>
+        <p id="equipeERPStatus" role="status" aria-live="polite"></p>
+        <div id="equipeERPLista" class="erp-atendimento-team-list">Carregando equipe…</div>
+      </form>`;
+    document.body.append(dialog);
+    button.addEventListener("click", () => { dialog.showModal(); void carregarEquipeERP(); });
+    dialog.querySelector(".erp-atendimento-team-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    dialog.querySelector("#equipeERPForm").addEventListener("submit", adicionarMembroEquipeERP);
+}
+
+async function carregarEquipeERP(){
+    const lista = document.getElementById("equipeERPLista");
+    const status = document.getElementById("equipeERPStatus");
+    if (!lista) return;
+    lista.textContent = "Carregando equipe…";
+    const { data, error } = await banco.rpc("equipe_erp_listar");
+    if (error) { lista.textContent = error.message || "Não foi possível carregar a equipe."; return; }
+    lista.replaceChildren();
+    if (!data?.length) { lista.textContent = "Nenhuma pessoa cadastrada."; return; }
+    for (const pessoa of data) {
+      const item = document.createElement("div");
+      item.className = "erp-atendimento-team-item";
+      const text = document.createElement("span");
+      text.textContent = `${pessoa.nome || pessoa.email || pessoa.usuario_id} · ${pessoa.papel === "adm" ? "Adm" : "Atendente"}${pessoa.ativo ? "" : " · desativado"}`;
+      item.append(text);
+      if (pessoa.ativo) {
+        const disable = document.createElement("button");
+        disable.type = "button";
+        disable.textContent = "Desativar";
+        disable.addEventListener("click", async () => {
+          disable.disabled = true;
+          const result = await banco.rpc("equipe_erp_desativar", { p_usuario_id: pessoa.usuario_id });
+          if (result.error) { status.textContent = result.error.message || "Não foi possível desativar."; disable.disabled = false; return; }
+          status.textContent = "Acesso desativado.";
+          await carregarEquipeERP();
+        });
+        item.append(disable);
+      }
+      lista.append(item);
+    }
+}
+
+async function adicionarMembroEquipeERP(event){
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector("button[type=submit]");
+    const status = document.getElementById("equipeERPStatus");
+    button.disabled = true;
+    status.textContent = "Adicionando…";
+    const { error } = await banco.rpc("equipe_erp_adicionar_por_email", {
+      p_email: document.getElementById("equipeERPEmail").value.trim(),
+      p_papel: document.getElementById("equipeERPPapel").value
+    });
+    if (error) status.textContent = error.message || "Não foi possível adicionar a pessoa.";
+    else { status.textContent = "Pessoa adicionada à equipe global."; form.reset(); await carregarEquipeERP(); }
+    button.disabled = false;
+}
 
 /* =====================================================
    CARREGAR CHAMADOS
@@ -1581,7 +1609,7 @@ async function sair(){
 async function iniciar(){
 
     const autorizado =
-        await verificarADM();
+        await verificarEquipeERP();
 
 
     if(!autorizado){
@@ -1623,10 +1651,10 @@ window.addEventListener(
 
 </script>
 
-<script src="../js/configuracoes.js"></script>
 
 
-<script src="../js/sidebar.js"></script>
+
+
 </body>
 
 </html>
