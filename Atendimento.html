@@ -1180,8 +1180,7 @@ async function enviarMensagem(chamadoId){
             remetente_tipo: "adm",
             remetente_id: usuarioADM.id,
             mensagem: texto,
-            tipo: "texto",
-            lido: false
+            tipo: "texto"
         })
         .select("*")
         .single();
