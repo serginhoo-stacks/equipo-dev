@@ -172,6 +172,8 @@
 @media(max-width:640px){.personal-invite-panel .invite-open-button{white-space:normal}.personal-invite-panel .personal-invite-icon{flex-basis:36px;width:36px;height:36px}.personal-invite-panel .personal-invite-icon svg{width:17px;height:17px}}
 @media(max-width:640px){.personal-shell{width:calc(100% - 22px)}}
 
+
+.app-nav .app-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;background:rgba(255,255,255,.045);font-size:12px;font-weight:700;transition:.2s}.app-nav .app-nav-link:hover,.app-nav .app-nav-link:focus-visible{transform:translateY(-2px);border-color:var(--cyan);outline:none}.app-nav .app-nav-link[hidden]{display:none!important}@media(max-width:640px){.app-nav .app-nav-link{flex:1;min-height:44px;padding:7px 8px;font-size:10px}}
 </style>
 </head>
 <body class="personal-page auth-pending">
@@ -183,7 +185,7 @@
     <button id="authRetry" type="button" hidden>Recarregar painel</button>
   </div>
 </div>
-<header class="personal-header"><a class="brand" href="./index.html"><span class="brand-mark"><img src="./imagens/logo.png" alt=""></span><strong>SmartInspect <b>AI</b></strong></a><nav class="app-nav" aria-label="Navegação"><button id="panelNav" type="button" aria-current="page">Painel</button><button id="notificationNav" type="button">Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button></nav><div class="header-actions"><span id="headerEmail" class="header-email"></span><button id="logoutButton" class="ghost-button" type="button">Sair</button></div></header>
+<header class="personal-header"><a class="brand" href="./index.html"><span class="brand-mark"><img src="./imagens/logo.png" alt=""></span><strong>SmartInspect <b>AI</b></strong></a><nav class="app-nav" aria-label="Navegação"><button id="panelNav" type="button" aria-current="page">Painel</button><button id="notificationNav" type="button">Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button><a id="supportNav" class="app-nav-link" href="./ERP/suporte.html" aria-label="Abrir suporte">Suporte</a><a id="attendantNav" class="app-nav-link" href="./Atendimento.html" hidden>Atendimento</a><a id="adminNav" class="app-nav-link" href="./Atendimento.html?equipe=1" aria-label="Abrir administração global" hidden>Painel Adm</a></nav><div class="header-actions"><span id="headerEmail" class="header-email"></span><button id="logoutButton" class="ghost-button" type="button">Sair</button></div></header>
 <main id="panelView" class="personal-shell">
 <section class="welcome-row"><div><p class="eyebrow">PAINEL PESSOAL</p><h1>Olá, <span id="userName">usuário</span>.</h1><p class="lead">Seu espaço pessoal para organizar seu perfil e suas conversas.</p></div><div class="session-pill"><i></i> Sessão protegida</div></section>
 <button id="profileOpen" class="profile-summary" type="button" aria-haspopup="dialog" data-spotlight><img id="profileCardAvatar" src="./imagens/favicon.png" alt="Foto de perfil"><span><strong id="profileCardName">Carregando perfil…</strong><small id="profileCardHandle">Configure seu telefone do chat</small><small id="profileCardEmail">Seu perfil SmartInspect</small></span><span class="profile-hint">Clique para editar →</span></button>
@@ -381,6 +383,19 @@
       st.user = session.user;
       st.authReady = true;
       showProtectedApp();
+
+      // A navegação da Central só aparece para membros da equipe global do ERP.
+      // O RPC é a fonte de autorização; falha de rede mantém o link oculto.
+      try {
+        const { data: papelEquipe, error: erroEquipe } = await db.rpc("equipe_erp_meu_papel");
+        const papelGlobal = String(papelEquipe || "").toLowerCase();
+        if (!erroEquipe && ["adm", "atendente"].includes(papelGlobal)) {
+          $("attendantNav").hidden = false;
+          if (papelGlobal === "adm") $("adminNav").hidden = false;
+        }
+      } catch (erroEquipe) {
+        console.warn("Não foi possível validar a equipe global do ERP:", erroEquipe);
+      }
 
       $("headerEmail").textContent = st.user.email || "Sessão ativa";
       $("profileEmail").value = st.user.email || "";
