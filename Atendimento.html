@@ -527,7 +527,6 @@ async function criarCard(
     card.className =
         "card";
     card.id = `chamado-${chamado.id}`;
-    const chamadoIdJS = JSON.stringify(String(chamado.id)).replace(/"/g, "&quot;");
 
 
     let classeStatus =
@@ -654,56 +653,56 @@ async function criarCard(
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'inicio')"
+                            data-preset="inicio"
                         >
                             ${iconeAtendimento("atendimento")} Iniciar atendimento
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'informacoes')"
+                            data-preset="informacoes"
                         >
                             ${iconeAtendimento("busca")} Solicitar informações
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'fotos')"
+                            data-preset="fotos"
                         >
                             ${iconeAtendimento("foto")} Solicitar fotos
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'analise')"
+                            data-preset="analise"
                         >
                             ${iconeAtendimento("pendente")} Informar análise
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'orientacao')"
+                            data-preset="orientacao"
                         >
                             ${iconeAtendimento("orientar")} Orientação
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'acompanhamento')"
+                            data-preset="acompanhamento"
                         >
                             ${iconeAtendimento("atualizar")} Acompanhamento
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'resolucao')"
+                            data-preset="resolucao"
                         >
                             ${iconeAtendimento("resolvido")} Resolução
                         </button>
 
                         <button
                             class="preset"
-                            onclick="usarPreset(${chamadoIdJS}, 'encerramento')"
+                            data-preset="encerramento"
                         >
                             ${iconeAtendimento("cadeado")} Encerramento
                         </button>
@@ -722,7 +721,7 @@ async function criarCard(
 
                     <button
                         class="btn-enviar"
-                        onclick="enviarMensagem(${chamadoIdJS})"
+                        data-action="send"
                     >
 
                         ${iconeAtendimento("enviar")} Enviar
@@ -736,7 +735,7 @@ async function criarCard(
 
                     <button
                         class="btn-encerrar"
-                        onclick="encerrar(${chamadoIdJS})"
+                        data-action="close"
                     >
 
                         ${iconeAtendimento("cadeado")} Encerrar atendimento
@@ -765,6 +764,20 @@ async function criarCard(
 
     `;
 
+
+    card.addEventListener("click", event => {
+        const button = event.target.closest("button[data-preset], button[data-action]");
+        if (!button || !card.contains(button)) return;
+        if (button.dataset.preset) void usarPreset(chamado.id, button.dataset.preset);
+        else if (button.dataset.action === "send") void enviarMensagem(chamado.id);
+        else if (button.dataset.action === "close") void encerrar(chamado.id);
+    });
+    card.querySelector(".resposta textarea")?.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            void enviarMensagem(chamado.id);
+        }
+    });
 
     const cardExistente = document.getElementById(card.id);
     if (cardExistente) {
@@ -1147,129 +1160,66 @@ function adicionarMensagem(
    ENVIAR MENSAGEM
 ===================================================== */
 
-async function enviarMensagem(
-    chamadoId
-){
-
-    const campo =
-        document.getElementById(
-            `resposta-${chamadoId}`
-        );
-
-
-    if(!campo){
-
+async function enviarMensagem(chamadoId){
+    const campo = document.getElementById(`resposta-${chamadoId}`);
+    if (!campo) return;
+    const texto = campo.value.trim();
+    if (!texto) {
+        aviso("Digite uma mensagem.");
         return;
-
+    }
+    if (!usuarioADM) {
+        aviso("Sua sessão de atendimento não está ativa. Atualize a página e entre novamente.");
+        return;
     }
 
-
-    const texto =
-        campo.value.trim();
-
-
-    if(!texto){
-
-        aviso(
-            "Digite uma mensagem."
-        );
-
-        return;
-
-    }
-
-
-    if(!usuarioADM){
-
-        return;
-
-    }
-
-
-    const {
-        error
-    } = await banco
-
+    const { data: mensagemEnviada, error } = await banco
         .from("suporte_mensagens")
-
         .insert({
+            chamado_id: chamadoId,
+            remetente_tipo: "adm",
+            remetente_id: usuarioADM.id,
+            mensagem: texto,
+            tipo: "texto",
+            lido: false
+        })
+        .select("*")
+        .single();
 
-            chamado_id:
-                chamadoId,
-
-            remetente_tipo:
-                "adm",
-
-            remetente_id:
-                usuarioADM.id,
-
-            mensagem:
-                texto,
-
-            tipo:
-                "texto",
-
-            lido:
-                false
-
-        });
-
-
-    if(error){
-
-        console.error(
-            error
-        );
-
-        aviso(
-            "Erro ao enviar: " +
-            error.message
-        );
-
+    if (error) {
+        console.error("Erro ao enviar mensagem de suporte:", error);
+        aviso("Erro ao enviar: " + error.message);
         return;
-
     }
 
-
-    /*
-       Coloca o chamado
-       automaticamente
-       em atendimento.
-    */
-
-    await banco
-
-        .from("solicitacoes_suporte")
-
-        .update({
-
-            status:
-                "atendimento"
-
-        })
-
-        .eq(
-            "id",
-            chamadoId
-        );
-
-
+    adicionarMensagem(chamadoId, mensagemEnviada);
     campo.value = "";
 
-    aviso(
-        "Mensagem enviada!"
-    );
+    const { error: erroStatus } = await banco
+        .from("solicitacoes_suporte")
+        .update({ status: "atendimento" })
+        .eq("id", chamadoId);
 
+    if (erroStatus) {
+        console.error("Mensagem enviada, mas não foi possível atualizar o status:", erroStatus);
+        aviso("Mensagem enviada, mas o status do chamado não foi atualizado.");
+        return;
+    }
 
-    /*
-       Recarrega para atualizar
-       o status.
-    */
-
-    await carregar();
-
+    const chamadoAtual = chamadosAtuais.get(chamadoId);
+    if (chamadoAtual) {
+        chamadoAtual.status = "atendimento";
+        chamadosAtuais.set(chamadoId, chamadoAtual);
+        atualizarResumo([...chamadosAtuais.values()]);
+    }
+    const statusEl = document.getElementById(`chamado-${chamadoId}`)?.querySelector(".card-topo .status");
+    if (statusEl) {
+        statusEl.classList.remove("status-pendente");
+        statusEl.classList.add("status-atendimento");
+        statusEl.textContent = "Em atendimento";
+    }
+    aviso("Mensagem enviada!");
 }
-
 
 /* =====================================================
    ENCERRAR
@@ -1484,30 +1434,13 @@ function iniciarRealtime(){
                     payload.new;
 
 
-                if(
-                    msg.remetente_tipo ===
-                    "usuario"
-                ){
+                const area = document.getElementById(`mensagens-${msg.chamado_id}`);
+                if (area) adicionarMensagem(msg.chamado_id, msg);
 
-                    const area =
-                        document.getElementById(
-                            `mensagens-${msg.chamado_id}`
-                        );
-
-
-                    if(area){
-
-                        adicionarMensagem(
-                            msg.chamado_id,
-                            msg
-                        );
-
+                if (area && msg.remetente_tipo === "usuario") {
                         aviso(
                             "Nova mensagem de usuário"
                         );
-
-                    }
-
                 }
 
             }
