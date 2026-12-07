@@ -802,142 +802,40 @@ async function criarCard(
    PRESETS
 ===================================================== */
 
-async function usarPreset(
-    chamadoId,
-    tipo
-){
-
-    const {
-        data,
-        error
-    } = await banco
-
-        .from("solicitacoes_suporte")
-
-        .select(
-            "nome"
-        )
-
-        .eq(
-            "id",
-            chamadoId
-        )
-
-        .single();
-
-
-    if(error){
-
-        console.error(error);
-
+async function usarPreset(chamadoId, tipo){
+    const chamado = chamadosAtuais.get(chamadoId);
+    if (!chamado) {
+        aviso("Não foi possível localizar os dados deste chamado.");
         return;
-
     }
 
-
-    const nome =
-        data?.nome ||
-        "Olá";
-
+    const primeiroNome = String(chamado.nome || "").trim().split(/\s+/)[0] || "";
+    const nomeCliente = primeiroNome
+        ? primeiroNome.charAt(0).toLocaleUpperCase("pt-BR") + primeiroNome.slice(1).toLocaleLowerCase("pt-BR")
+        : "";
+    const saudacao = nomeCliente ? `Olá, ${nomeCliente}!` : "Olá!";
+    const apresentacao = usuarioADM?.nome
+        ? `Eu sou ${usuarioADM.nome}, da equipe de atendimento do SmartInspect AI.`
+        : "Faço parte da equipe de atendimento do SmartInspect AI.";
 
     const mensagens = {
+        inicio: `${saudacao}
 
-        inicio:
-
-        `Olá, ${nome}!
-
-Meu nome é ${usuarioADM.nome || "da equipe de suporte"} e vou realizar o seu atendimento.
-
-Estou à disposição para ajudar. Pode me explicar melhor o que aconteceu?`,
-
-
-
-        informacoes:
-
-        `Olá, ${nome}!
-
-Para que eu possa verificar melhor a situação, poderia me enviar mais informações sobre o problema?
-
-Assim conseguiremos analisar o caso com mais precisão.`,
-
-
-        fotos:
-
-        `Olá, ${nome}!
-
-Para conseguirmos analisar melhor o problema, poderia enviar algumas fotos ou documentos relacionados à situação?
-
-Isso nos ajudará bastante no atendimento.`,
-
-
-        analise:
-
-        `Olá, ${nome}!
-
-Recebi as informações enviadas e estou analisando o seu caso.
-
-Assim que eu tiver uma posição, retorno por aqui. Obrigado pela compreensão!`,
-
-
-        orientacao:
-
-        `Olá, ${nome}!
-
-Verificamos a situação e gostaríamos de orientar você sobre os próximos passos.
-
-Caso tenha alguma dúvida durante o procedimento, pode nos chamar por aqui.`,
-
-
-        acompanhamento:
-
-        `Olá, ${nome}!
-
-Estou acompanhando o seu atendimento e verificando se está tudo certo.
-
-Caso o problema continue, me informe por aqui para que possamos continuar ajudando.`,
-
-
-        resolucao:
-
-        `Olá, ${nome}!
-
-A situação informada foi analisada e a orientação/correção necessária foi realizada.
-
-Gostaria de confirmar se está tudo funcionando corretamente para você.`,
-
-
-        encerramento:
-
-        `Olá, ${nome}!
-
-Como o atendimento foi concluído, vou encerrar este chamado.
-
-Agradecemos por utilizar o SmartInspect AI. Caso precise de ajuda novamente, estaremos à disposição! `
-
+${apresentacao} Vou acompanhar seu atendimento. Para começar, você pode me contar com mais detalhes o que aconteceu?`,
+        informacoes: "Para eu verificar a situação com mais precisão, você poderia me enviar mais detalhes sobre o problema e, se possível, dizer quando começou?",
+        fotos: "Para complementar a análise, você pode enviar fotos ou documentos relacionados ao problema? Se puder, inclua imagens nítidas e mostre a área afetada.",
+        analise: "Recebi as informações e estou analisando seu caso. Assim que houver uma atualização, retorno por aqui.",
+        orientacao: "Revisei as informações do seu chamado e gostaria de orientar você sobre os próximos passos. Se alguma etapa não funcionar ou surgir uma dúvida, me avise por aqui.",
+        acompanhamento: "Estou acompanhando seu atendimento. Conseguiu realizar as etapas que combinamos? Se o problema persistir, me conte o que ocorreu.",
+        resolucao: "Concluí a análise e apliquei a orientação ou correção necessária. Você pode confirmar se o problema foi resolvido e se está tudo funcionando corretamente?",
+        encerramento: "Como o atendimento foi concluído, vou encerrar este chamado. Obrigado por contar com o SmartInspect AI. Se precisar de ajuda novamente, basta abrir um novo chamado."
     };
 
-
-    const campo =
-        document.getElementById(
-            `resposta-${chamadoId}`
-        );
-
-
-    if(!campo){
-
-        return;
-
-    }
-
-
-    campo.value =
-        mensagens[tipo] ||
-        "";
-
+    const campo = document.getElementById(`resposta-${chamadoId}`);
+    if (!campo) return;
+    campo.value = mensagens[tipo] || "";
     campo.focus();
-
 }
-
 
 /* =====================================================
    CARREGAR MENSAGENS
