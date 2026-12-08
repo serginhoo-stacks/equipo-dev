@@ -3082,3 +3082,14 @@ body.erp-page--equipe .erp-team-remove-button { display:inline-flex; align-items
 body.erp-page--equipe .erp-team-remove-button svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 body.erp-page--equipe .erp-team-remove-button:hover { border-color:#ff8091; background:rgba(255,111,132,.13); }
 @media(max-width:640px) { body.erp-page--convites .erp-invites-heading { align-items:flex-start; flex-direction:column; } body.erp-page--convites .erp-invites-back { align-self:flex-start; } body.erp-page--convites .erp-invites-form { align-items:stretch; flex-direction:column; } body.erp-page--convites .erp-invites-primary { justify-content:center; } body.erp-page--convites .invite-card { align-items:flex-start; flex-direction:column; } body.erp-page--equipe .erp-team-card-actions { width:100%; margin-left:0; } body.erp-page--equipe .erp-team-remove-button { width:100%; justify-content:center; } }
+
+/* Correção do ícone gigante no estado vazio das notificações */
+.erp-page--notificacoes .empty-state svg {
+    width: 48px !important;
+    height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    display: block;
+    margin: 0 auto 15px auto; /* Centraliza o ícone */
+    color: var(--muted); /* Cor mais suave */
+}
