@@ -122,9 +122,27 @@
 
         function urlFotoSeguro(valor) {
             if (!valor) return "";
+            const texto = String(valor).trim();
+            if (!texto) return "";
+
+            // URLs absolutas já armazenadas continuam válidas.
             try {
-                const url = new URL(String(valor), window.location.href);
+                const url = new URL(texto);
                 return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+            } catch {
+                // Caminho relativo: os avatares ficam no bucket público do Supabase,
+                // não na pasta /ERP do site.
+            }
+
+            const caminho = texto.replace(/^\/+/, "");
+            const storage = window.banco?.storage;
+            if (!storage || caminho.includes("..")) return "";
+
+            const { data } = storage.from("avatars-perfil").getPublicUrl(caminho);
+            if (!data?.publicUrl) return "";
+            try {
+                const urlPublica = new URL(data.publicUrl);
+                return urlPublica.protocol === "https:" ? urlPublica.href : "";
             } catch {
                 return "";
             }

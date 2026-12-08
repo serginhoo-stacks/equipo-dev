@@ -68,8 +68,8 @@ async function carregar(){
     }
     const { data, error } = await banco
         .from("solicitacoes_suporte")
-        .select("*")
-        .eq("email", usuarioAtual.email)
+        .select("id,usuario_id,nome,email,assunto,mensagem,status,lido_adm,data_criacao,data_atualizacao")
+        .eq("usuario_id", usuarioAtual.id)
         .neq("status", "resolvido")
         .order("data_criacao", { ascending:false })
         .limit(1)
@@ -116,6 +116,7 @@ async function criarAtendimento(){
     const { data, error } = await banco
         .from("solicitacoes_suporte")
         .insert({
+            usuario_id: usuarioAtual.id,
             nome: usuarioAtual.user_metadata?.nome || usuarioAtual.email,
             email: usuarioAtual.email,
             assunto: assunto,
