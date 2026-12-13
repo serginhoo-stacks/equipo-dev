@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard — SmartInspect AI</title>
+<title>Dashboard — SmartInspect</title>
 <!-- Ajuste do caminho do CSS para voltar uma pasta -->
 <link rel="stylesheet" href="../css/style.css">
 
@@ -19,8 +19,7 @@
     <header class="dashboard-header">
         <div>
             <p class="dashboard-kicker">Visão geral</p>
-            <h1>Bom dia, <span id="greetingName">usuário</span> <i data-lucide="hand" class="dashboard-heading-icon" aria-hidden="true"></i></h1>
-            <p class="dashboard-intro">Veja o resumo da sua operação e acompanhe o que precisa de atenção.</p>
+            <h1>Bom dia, <span id="greetingName">usuário</span></i></h1>
         </div>
         <div class="dashboard-actions">
             <label class="dashboard-search" aria-label="Pesquisar">
@@ -35,17 +34,14 @@
         </div>
     </header>
 
-    <section class="dashboard-summary" aria-labelledby="summaryTitle">
-        <div class="dashboard-summary-icon"><i data-lucide="sparkles" size="18"></i></div>
-        <div><strong id="summaryTitle">Resumo inteligente</strong><p id="summaryText">Carregando os dados reais da sua operação...</p></div>
-    </section>
+   
 
     <section class="dashboard-metrics" aria-label="Indicadores principais">
         <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="building-2" size="17"></i></div><span class="dashboard-metric-label">Obras ativas</span><strong id="totalObras" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros cadastrados</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon green"><i data-lucide="clipboard-check" size="17"></i></div><span class="dashboard-metric-label">Inspeções</span><strong id="totalInspecoes" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Inspeções registradas</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon red"><i data-lucide="triangle-alert" size="17"></i></div><span class="dashboard-metric-label">Não conformidades</span><strong id="totalProblemas" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros encontrados</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon orange"><i data-lucide="clock-alert" size="17"></i></div><span class="dashboard-metric-label">Pendências</span><strong id="totalPendencias" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Aguardando atenção</small></article>
-        <article class="dashboard-metric"><div class="dashboard-metric-icon purple"><i data-lucide="users" size="17"></i></div><span class="dashboard-metric-label">Funcionários</span><strong id="totalFuncionarios" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Usuários cadastrados</small></article>
+        <article class="dashboard-metric"><div class="dashboard-metric-icon purple"><i data-lucide="users" size="17"></i></div><span class="dashboard-metric-label">Funcionários</span><strong id="totalFuncionarios" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Equipe Online</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="package" size="17"></i></div><span class="dashboard-metric-label">Estoque</span><strong id="totalEstoque" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Itens cadastrados</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="house" size="17"></i></div><span class="dashboard-metric-label">Imóveis</span><strong id="totalImoveis" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros cadastrados</small></article>
     </section>
@@ -53,33 +49,24 @@
     <section class="dashboard-body-grid">
         <article class="dashboard-panel">
             <div class="dashboard-panel-header"><div><h2>Inspeções realizadas</h2><p>Distribuição dos registros ao longo do tempo</p></div><select class="dashboard-filter" aria-label="Período do gráfico" onchange="document.querySelector(`[data-chart-days='${this.value}']`)?.click()"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select></div>
-            <div class="dashboard-panel-content"><div id="inspectionChart" class="dashboard-chart-empty">Carregando dados do Supabase...</div><div class="dashboard-chart-periods"><button type="button" data-chart-days="7" class="active">7 dias</button><button type="button" data-chart-days="30">30 dias</button><button type="button" data-chart-days="90">90 dias</button></div></div>
+            <div class="dashboard-panel-content"><div id="inspectionChart" class="dashboard-chart-empty"></div><div class="dashboard-chart-periods"><button type="button" data-chart-days="7" class="active">7 dias</button><button type="button" data-chart-days="30">30 dias</button><button type="button" data-chart-days="90">90 dias</button></div></div>
         </article>
         <article class="dashboard-panel ai-panel">
-            <div class="dashboard-panel-header"><div><span class="ai-badge"><i data-lucide="sparkles" size="12"></i> SmartInspect AI</span><h2 class="dashboard-ai-title">Análises inteligentes</h2><p>Insights para decisões mais rápidas nas suas inspeções.</p></div></div>
+            <div class="dashboard-panel-header"><div><span class="ai-badge"><i data-lucide="sparkles" size="12"></i> SmartInspect </span><h2 class="dashboard-ai-title">Análises inteligentes</h2><p>Insights para decisões mais rápidas nas suas inspeções.</p></div></div>
             <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Análises realizadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Problemas identificados</span></div></div><p id="aiNote" class="dashboard-ai-note">Preparado para os dados de IA disponíveis no sistema.</p></div>
         </article>
     </section>
 
+   <section class="dashboard-section dashboard-panel">
+        <div class="dashboard-panel-header"><div><h2>Obras em andamento</h2><p>Visão rápida das obras cadastradas</p></div></div>
+        <div id="worksList" class="dashboard-panel-content works-grid"><div class="dashboard-list-empty">Carregando obras...</div></div>
+    </section>
     <section class="dashboard-section dashboard-panel">
         <div class="dashboard-panel-header"><div><h2>Pendências que precisam de atenção</h2><p>Itens encontrados nos registros disponíveis</p></div><i data-lucide="list-checks" size="20" class="dashboard-icon-accent"></i></div>
         <div id="priorityList" class="dashboard-panel-content"><div class="dashboard-list-empty">Carregando pendências...</div></div>
     </section>
 
-    <section class="dashboard-section dashboard-panel">
-        <div class="dashboard-panel-header"><div><h2>Obras em andamento</h2><p>Visão rápida das obras cadastradas</p></div></div>
-        <div id="worksList" class="dashboard-panel-content works-grid"><div class="dashboard-list-empty">Carregando obras...</div></div>
-    </section>
-
-    <section class="dashboard-lower-grid">
-        <article class="dashboard-panel"><div class="dashboard-panel-header"><div><h2>Equipe online</h2><p>Presença atualizada em tempo real</p></div><i data-lucide="radio" size="19" class="dashboard-icon-green"></i></div><div id="usuariosOnline" class="dashboard-panel-content online-list"><div class="dashboard-list-empty">Carregando equipe...</div></div></article>
-        <article class="dashboard-panel"><div class="dashboard-panel-header"><div><h2>Atividade recente</h2><p>Notificações e eventos da sua conta</p></div><i data-lucide="bell" size="19" class="dashboard-icon-accent"></i></div><div id="recentActivity" class="dashboard-panel-content"><div class="dashboard-list-empty">Carregando atividade...</div></div></article>
-    </section>
-
-    <section class="dashboard-panel contact-panel"><div><h2>Fale conosco</h2><p>Entre em contato com a equipe Grupo MonteiroMelo.</p></div></section>
-
-    <footer class="dashboard-footer"><strong>SmartInspect AI</strong><br>Desenvolvido por <strong>Grupo MonteiroMelo</strong><br>Versão 1.5.1 • Sistema de Inspeção Inteligente</footer>
-</div>
+    <footer class="dashboard-footer"><strong>SmartInspect</strong><br>Desenvolvido por <strong>Grupo MonteiroMelo</strong><br> Sistema de Inspeção Inteligente
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- APENAS O SUPABASE, SEM OS SCRIPTS DE LOGIN ANTIGOS -->
