@@ -1,25 +1,20 @@
 diff --git a/ERP/dashboard.html b/ERP/dashboard.html
-index cb34f14..febfc5e 100644
+index cb34f14..dd5822f 100644
 --- a/ERP/dashboard.html
 +++ b/ERP/dashboard.html
-@@ -6,6 +6,7 @@
- <title>Dashboard — SmartInspect</title>
- <!-- Ajuste do caminho do CSS para voltar uma pasta -->
- <link rel="stylesheet" href="../css/style.css">
-+<link rel="stylesheet" href="../ia/assistant.css?v=nexora-2">
- 
- <script src="https://unpkg.com/lucide@latest"></script>
-     <link rel="icon" type="image/png" href="../imagens/favicon.png">
-@@ -53,7 +54,7 @@
+@@ -51,9 +51,9 @@
+             <div class="dashboard-panel-header"><div><h2>Inspeções realizadas</h2><p>Distribuição dos registros ao longo do tempo</p></div><select class="dashboard-filter" aria-label="Período do gráfico" onchange="document.querySelector(`[data-chart-days='${this.value}']`)?.click()"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select></div>
+             <div class="dashboard-panel-content"><div id="inspectionChart" class="dashboard-chart-empty"></div><div class="dashboard-chart-periods"><button type="button" data-chart-days="7" class="active">7 dias</button><button type="button" data-chart-days="30">30 dias</button><button type="button" data-chart-days="90">90 dias</button></div></div>
          </article>
-         <article class="dashboard-panel ai-panel">
+-        <article class="dashboard-panel ai-panel">
++        <article class="dashboard-panel ai-panel">
              <div class="dashboard-panel-header"><div><span class="ai-badge"><i data-lucide="sparkles" size="12"></i> SmartInspect </span><h2 class="dashboard-ai-title">Análises inteligentes</h2><p>Insights para decisões mais rápidas nas suas inspeções.</p></div></div>
 -            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Análises realizadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Problemas identificados</span></div></div><p id="aiNote" class="dashboard-ai-note">Preparado para os dados de IA disponíveis no sistema.</p></div>
-+            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Inspeções consultadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Itens abaixo do mínimo</span></div></div></div><div class="nexora-dashboard-summary"><p id="nexoraDashboardSummary" role="status" aria-live="polite">Gere um resumo com base nos registros autorizados da empresa selecionada.</p><small id="nexoraSummaryMeta">A Nexora não altera dados. A análise é solicitada somente quando você clicar.</small></div><div class="nexora-dashboard-actions"><button id="nexoraSummaryButton" type="button">Gerar resumo</button><a href="ia.html" data-company-context>Conversar com a Nexora →</a></div>
++            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Inspeções consultadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Itens abaixo do mínimo</span></div></div></div><div class="nexora-dashboard-summary"><p id="nexoraDashboardSummary" role="status" aria-live="polite">Gere um resumo com base nos registros autorizados da empresa selecionada.</p><small id="nexoraSummaryMeta">A Nexora não altera dados. A análise é solicitada somente quando você clicar.</small></div><div class="nexora-dashboard-actions"><button id="nexoraSummaryButton" class="dashboard-button" type="button">Gerar resumo</button><a class="nexora-dashboard-link" href="ia.html" data-company-context>Conversar com a Nexora →</a></div>
          </article>
      </section>
  
-@@ -73,6 +74,9 @@
+@@ -73,6 +73,9 @@
  <script src="../js/supabase.js"></script>
  <script src="../js/notificacoes.js"></script>
  <script src="../js/sidebar.js"></script> <!-- CHAMADA DO MENU DE VOLTA AQUI -->
@@ -30,10 +25,10 @@ index cb34f14..febfc5e 100644
  <script>
  /* SmartInspect AI — Dashboard data layer */
 diff --git a/ERP/ia.html b/ERP/ia.html
-index 4b24ffa..99e28cb 100644
+index 4b24ffa..3fe1596 100644
 --- a/ERP/ia.html
 +++ b/ERP/ia.html
-@@ -3,31 +3,86 @@
+@@ -3,31 +3,85 @@
  <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,7 +36,6 @@ index 4b24ffa..99e28cb 100644
 +  <meta name="theme-color" content="#050b18">
 +  <title>Nexora — SmartInspect AI</title>
    <link rel="stylesheet" href="../css/style.css">
-+  <link rel="stylesheet" href="../ia/assistant.css?v=nexora-2">
    <link rel="icon" type="image/png" href="../imagens/favicon.png">
 -  <style>
 -    .erp-page--ia .ia-development-card { width:min(100%,680px); margin:clamp(42px,10vh,110px) auto; padding:clamp(28px,5vw,54px); text-align:center; }
@@ -63,17 +57,17 @@ index 4b24ffa..99e28cb 100644
 +    <div class="nexora-shell">
 +      <header class="nexora-header">
 +        <div>
-+          <p class="nexora-eyebrow">SmartInspect AI · assistente empresarial</p>
++          <p class="eyebrow">SmartInspect AI · assistente empresarial</p>
 +          <h1>Nexora</h1>
 +          <p>Converse com a IA da sua empresa e peça uma leitura dos registros autorizados de obras, inspeções, estoque e imóveis.</p>
 +        </div>
 +        <div class="nexora-header-actions">
-+          <a class="secondary-button" href="dashboard.html" data-company-context>Voltar ao dashboard</a>
++          <a class="nexora-back-link" href="dashboard.html" data-company-context>Voltar ao dashboard</a>
 +        </div>
 +      </header>
 +
 +      <div class="nexora-layout">
-+        <section class="nexora-chat" aria-label="Conversa com a Nexora">
++        <section class="card nexora-chat" aria-label="Conversa com a Nexora">
 +          <div class="nexora-chat-head">
 +            <span class="nexora-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg></span>
 +            <span><strong>Nexora</strong><small><span class="nexora-online-dot" aria-hidden="true"></span> Assistente da empresa selecionada</small></span>
@@ -103,16 +97,16 @@ index 4b24ffa..99e28cb 100644
 +        </section>
 +
 +        <aside class="nexora-side" aria-label="Sobre a Nexora e seus limites">
-+          <section class="nexora-info-card">
++          <section class="card nexora-info-card">
 +            <h2>Contexto da empresa</h2>
 +            <p class="nexora-story">O SmartInspect AI é uma plataforma de inspeção e gestão da construção civil desenvolvida pelo Grupo MonteiroMelo. A página institucional informa que o projeto foi fundado em 03/10/2026 por Sérgio Antônio Silva Monteiro e Gabriel Alves Melo. Seu propósito é organizar informações, registros de inspeção e acompanhamento de obras.</p>
 +          </section>
-+          <section class="nexora-info-card">
++          <section class="card nexora-info-card">
 +            <h2>Como a Nexora consulta</h2>
 +            <p>A consulta usa sua sessão do SmartInspect e respeita o vínculo ativo e as regras de acesso da empresa selecionada. A Nexora recebe apenas um recorte de dados necessário para responder.</p>
 +            <span class="nexora-readonly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg>Somente leitura nesta etapa</span>
 +          </section>
-+          <section class="nexora-info-card">
++          <section class="card nexora-info-card">
 +            <h2>Transparência</h2>
 +            <p>A resposta pode se basear em até 100 registros recentes por categoria. Se o conjunto for maior, a Nexora deve sinalizar que os números podem representar uma amostra.</p>
 +            <p>As perguntas e o recorte de dados necessário são processados pelo Cloudflare Workers AI. Evite incluir dados pessoais desnecessários. Respostas de IA podem conter erros; a Nexora não altera o ERP, não substitui a avaliação profissional e ainda não oferece suporte guiado de operação.</p>
@@ -137,8 +131,80 @@ index 4b24ffa..99e28cb 100644
 +  <script>document.addEventListener("DOMContentLoaded",()=>window.lucide&&lucide.createIcons());</script>
  </body>
  </html>
+diff --git a/css/style.css b/css/style.css
+index b60dfbf..53bbf37 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -3122,3 +3122,67 @@ body.erp-page--equipe .erp-team-remove-button:hover { border-color:#ff8091; back
+ .support-standalone .support-back-link{display:inline-flex;align-items:center;margin-top:10px;padding:8px 12px;border:1px solid rgba(133,216,255,.2);border-radius:10px;color:inherit;text-decoration:none;background:rgba(255,255,255,.04);font-size:.9rem;font-weight:600}
+ .support-standalone .support-back-link:hover{border-color:rgba(87,214,255,.55);background:rgba(87,214,255,.08)}
+ 
++
++
++/* Nexora: componentes da página IA integrados ao CSS geral do ERP. */
++body.erp-page--ia .content { min-height:100vh; color:var(--text,#e7f5ff); background:radial-gradient(circle at 8% 0,rgba(34,157,255,.14),transparent 28rem),linear-gradient(145deg,#071223,#09182a 62%,#071223) !important; }
++body.erp-page--ia .nexora-shell { width:min(1180px,100%); margin:0 auto; padding:clamp(18px,3vw,34px) 0 48px; }
++body.erp-page--ia .nexora-header { display:flex; align-items:flex-end; justify-content:space-between; gap:22px; margin-bottom:18px; padding:clamp(20px,3vw,28px); border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:18px; background:radial-gradient(circle at 90% 15%,rgba(92,236,255,.12),transparent 27%),linear-gradient(135deg,rgba(17,43,74,.92),rgba(7,18,35,.97)); box-shadow:0 16px 38px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.04); }
++body.erp-page--ia .nexora-header .eyebrow { margin:0 0 8px; color:var(--cyan,#5cecff); font-size:10px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
++body.erp-page--ia .nexora-header h1 { margin:0; color:var(--text,#e7f5ff); font-size:clamp(27px,4vw,36px); letter-spacing:-.04em; }
++body.erp-page--ia .nexora-header p:last-child { max-width:660px; margin:8px 0 0; color:var(--muted,#91a8bd); font-size:13px; line-height:1.6; }
++body.erp-page--ia .nexora-header-actions { display:flex; flex:0 0 auto; align-items:center; }
++body.erp-page--ia .nexora-back-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 13px; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:10px; color:var(--text,#e7f5ff); background:rgba(255,255,255,.045); font-size:12px; font-weight:700; text-decoration:none; transition:.18s ease; }
++body.erp-page--ia .nexora-back-link:hover { border-color:var(--cyan,#5cecff); background:rgba(92,236,255,.09); }
++body.erp-page--ia .nexora-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(260px,.72fr); align-items:start; gap:16px; }
++body.erp-page--ia .nexora-chat, body.erp-page--ia .nexora-info-card { min-width:0; margin:0; overflow:hidden; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:16px; color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); box-shadow:0 16px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035); }
++body.has-erp-sidebar.erp-page--ia .content .nexora-chat, body.has-erp-sidebar.erp-page--ia .content .nexora-info-card { border-color:var(--border,rgba(133,216,255,.18)); color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); }
++body.erp-page--ia .nexora-chat-head { display:flex; min-height:72px; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
++body.erp-page--ia .nexora-mark { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border:1px solid rgba(92,236,255,.24); border-radius:12px; color:var(--cyan,#5cecff); background:rgba(92,236,255,.09); }
++body.erp-page--ia .nexora-mark svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
++body.erp-page--ia .nexora-chat-head strong { display:block; color:var(--text,#e7f5ff); font-size:14px; }
++body.erp-page--ia .nexora-chat-head small { display:flex; align-items:center; gap:7px; margin-top:4px; color:var(--muted,#91a8bd); font-size:11px; }
++body.erp-page--ia .nexora-online-dot { width:7px; height:7px; border-radius:50%; background:var(--green,#35e58a); box-shadow:0 0 9px rgba(53,229,138,.55); }
++body.erp-page--ia .nexora-messages { display:flex; height:min(54vh,560px); min-height:330px; flex-direction:column; gap:13px; overflow:auto; padding:20px; scroll-behavior:smooth; }
++body.erp-page--ia .nexora-message { max-width:min(88%,700px); padding:12px 15px; border:1px solid rgba(133,216,255,.12); border-radius:13px 13px 13px 4px; background:rgba(255,255,255,.045); }
++body.erp-page--ia .nexora-message--user { align-self:flex-end; border-color:rgba(92,236,255,.2); border-radius:13px 13px 4px 13px; background:rgba(34,157,255,.16); }
++body.erp-page--ia .nexora-message--error { border-color:rgba(255,135,153,.3); background:rgba(255,80,100,.08); }
++body.erp-page--ia .nexora-message-byline { display:block; margin-bottom:6px; color:var(--cyan,#5cecff); font-size:10px; font-weight:800; letter-spacing:.04em; }
++body.erp-page--ia .nexora-message--user .nexora-message-byline { color:#b8d4ff; }
++body.erp-page--ia .nexora-message p { margin:0; color:var(--text,#e7f5ff); font-size:13px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
++body.erp-page--ia .nexora-suggestions { display:flex; flex-wrap:wrap; gap:8px; padding:0 18px 15px; }
++body.erp-page--ia .nexora-suggestions button { min-height:34px; padding:7px 11px; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:999px; color:#c7d9e8; background:rgba(255,255,255,.035); font:inherit; font-size:11px; cursor:pointer; transition:.18s ease; }
++body.erp-page--ia .nexora-suggestions button:hover { border-color:rgba(92,236,255,.45); color:#fff; background:rgba(92,236,255,.08); }
++body.erp-page--ia .nexora-composer { padding:13px 16px 14px; border-top:1px solid rgba(255,255,255,.08); background:rgba(0,0,0,.12); }
++body.erp-page--ia .nexora-composer-row { display:flex; align-items:flex-end; gap:10px; padding:8px 9px 8px 13px; border:1px solid rgba(133,216,255,.2); border-radius:13px; background:rgba(3,11,23,.66); }
++body.erp-page--ia .nexora-composer textarea { width:100%; min-height:42px; max-height:180px; padding:8px 0; resize:none; border:0; outline:0; color:var(--text,#e7f5ff); background:transparent; font:inherit; font-size:13px; line-height:1.5; }
++body.erp-page--ia .nexora-composer textarea::placeholder { color:#8298ad; }
++body.erp-page--ia .nexora-composer textarea:focus-visible { outline:0; box-shadow:none; }
++body.erp-page--ia .nexora-composer button { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; border:0; border-radius:10px; color:#03111d; background:linear-gradient(135deg,var(--cyan,#5cecff),#42bfff); cursor:pointer; }
++body.erp-page--ia .nexora-composer button:disabled { opacity:.55; cursor:wait; }
++body.erp-page--ia .nexora-composer button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
++body.erp-page--ia .nexora-composer-hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:8px 2px 0; color:#91a8bd; font-size:10px; }
++body.erp-page--ia .nexora-status { flex:1 0 100%; min-height:16px; color:#a8bed0; line-height:1.5; overflow-wrap:anywhere; }
++body.erp-page--ia .nexora-status--warning { padding:7px 9px; border:1px solid rgba(245,200,113,.2); border-radius:9px; color:#f5c871; background:rgba(245,200,113,.06); }
++body.erp-page--ia .nexora-side { display:grid; gap:13px; }
++body.erp-page--ia .nexora-info-card { padding:18px; }
++body.erp-page--ia .nexora-info-card h2 { margin:0 0 9px; color:var(--text,#e7f5ff); font-size:14px; letter-spacing:-.01em; }
++body.erp-page--ia .nexora-info-card p { margin:0; color:var(--muted,#a0b4c7); font-size:12px; line-height:1.7; }
++body.erp-page--ia .nexora-info-card p+p { margin-top:10px; }
++body.erp-page--ia .nexora-story { padding-left:12px; border-left:2px solid rgba(92,236,255,.46); }
++body.erp-page--ia .nexora-readonly { display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:7px 9px; border:1px solid rgba(53,229,138,.2); border-radius:999px; color:#a9edc4; background:rgba(53,229,138,.06); font-size:10px; font-weight:750; }
++body.erp-page--ia .nexora-readonly svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; }
++body.erp-page--ia .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
++@media(max-width:920px) { body.erp-page--ia .nexora-layout { grid-template-columns:minmax(0,1fr); } body.erp-page--ia .nexora-side { grid-template-columns:repeat(2,minmax(0,1fr)); } body.erp-page--ia .nexora-side .nexora-info-card:last-child { grid-column:1/-1; } }
++@media(max-width:640px) { body.erp-page--ia .content { padding:16px 12px 28px; } body.erp-page--ia .nexora-shell { padding:4px 0 20px; } body.erp-page--ia .nexora-header { align-items:flex-start; flex-direction:column; gap:15px; padding:19px; } body.erp-page--ia .nexora-header-actions, body.erp-page--ia .nexora-back-link { width:100%; } body.erp-page--ia .nexora-side { grid-template-columns:1fr; } body.erp-page--ia .nexora-side .nexora-info-card:last-child { grid-column:auto; } body.erp-page--ia .nexora-messages { height:min(48vh,440px); min-height:270px; padding:14px; } body.erp-page--ia .nexora-message { max-width:96%; } body.erp-page--ia .nexora-suggestions { padding:0 12px 13px; } body.erp-page--ia .nexora-composer { padding:11px; } }
++
++/* Resumo Nexora no dashboard: extensão do painel e dos botões já existentes. */
++body.erp-page--dashboard .nexora-dashboard-summary { display:grid; gap:8px; margin:0 16px 13px; padding:13px 14px; border:1px solid rgba(255,255,255,.16); border-radius:11px; background:rgba(3,20,44,.22); }
++body.erp-page--dashboard .nexora-dashboard-summary p { margin:0; color:#f2f8ff; font-size:12px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
++body.erp-page--dashboard .nexora-dashboard-summary small { color:rgba(231,245,255,.76); font-size:10px; line-height:1.5; }
++body.erp-page--dashboard .nexora-dashboard-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:0 16px 16px; }
++body.erp-page--dashboard .nexora-dashboard-actions .dashboard-button { min-height:38px; margin:0; padding:0 13px; }
++body.erp-page--dashboard .nexora-dashboard-actions .dashboard-button:disabled { opacity:.65; cursor:wait; }
++body.erp-page--dashboard .nexora-dashboard-link { color:#eaf7ff; font-size:11px; font-weight:700; text-decoration:none; }
++body.erp-page--dashboard .nexora-dashboard-link:hover { color:#fff; text-decoration:underline; }
++@media(max-width:640px) { body.erp-page--dashboard .nexora-dashboard-actions { align-items:stretch; flex-direction:column; } body.erp-page--dashboard .nexora-dashboard-actions .dashboard-button { width:100%; } }
 diff --git a/ia/README.md b/ia/README.md
-index 5f0c75c..57be283 100644
+index 5f0c75c..50b3412 100644
 --- a/ia/README.md
 +++ b/ia/README.md
 @@ -1,135 +1,52 @@
@@ -160,7 +226,7 @@ index 5f0c75c..57be283 100644
 -- `tests/`: testes locais com Supabase/Ollama substituídos por mocks.
 +- `worker.js`: endpoints GET de saúde e POST para `modo: "chat"` e `modo: "resumo"`.
 +- `client.js`: chamadas do navegador com o access token atual do Supabase.
-+- `assistant.js` e `assistant.css`: interface da conversa dentro do ERP.
++- `assistant.js`: lógica da conversa dentro do ERP; a apresentação usa `css/style.css` do próprio ERP.
 +- `dashboard-summary.js`: resumo sob demanda no dashboard.
 +- `config.js`: única configuração pública que o site precisa, a URL do Worker.
 +- `wrangler.toml`: binding do Cloudflare Workers AI.
@@ -316,232 +382,6 @@ index 1c3357a..0000000
 +++ /dev/null
 @@ -1 +0,0 @@
 -"""Backend modular do SmartInspect AI."""
-diff --git a/ia/assistant.css b/ia/assistant.css
-new file mode 100644
-index 0000000..8523568
---- /dev/null
-+++ b/ia/assistant.css
-@@ -0,0 +1,64 @@
-+body.erp-page--ia .nexora-shell{width:min(1080px,100%);margin:0 auto;padding:24px 0 44px}
-+body.erp-page--ia .nexora-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px}
-+body.erp-page--ia .nexora-eyebrow{margin:0 0 8px;color:var(--cyan,#5cecff);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-+body.erp-page--ia .nexora-header h1{margin:0;color:var(--text,#e7f5ff);font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
-+body.erp-page--ia .nexora-header p:not(.nexora-eyebrow){max-width:620px;margin:9px 0 0;color:var(--muted,#91a8bd);line-height:1.6}
-+body.erp-page--ia .nexora-header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-+body.erp-page--ia .nexora-header-actions a{white-space:nowrap}
-+body.erp-page--ia .nexora-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
-+body.erp-page--ia .nexora-chat,.erp-page--ia .nexora-info-card{border:1px solid rgba(133,216,255,.14);border-radius:18px;background:linear-gradient(145deg,rgba(15,31,52,.94),rgba(7,17,32,.96));box-shadow:0 20px 50px rgba(0,0,0,.16)}
-+body.erp-page--ia .nexora-chat{overflow:hidden}
-+body.erp-page--ia .nexora-chat-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
-+body.erp-page--ia .nexora-mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(92,236,255,.24);border-radius:13px;color:var(--cyan,#5cecff);background:rgba(92,236,255,.08)}
-+body.erp-page--ia .nexora-mark svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-+body.erp-page--ia .nexora-chat-head strong{display:block;color:var(--text,#e7f5ff);font-size:14px}
-+body.erp-page--ia .nexora-chat-head small{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--muted,#91a8bd);font-size:11px}
-+body.erp-page--ia .nexora-online-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px rgba(74,222,128,.65)}
-+body.erp-page--ia .nexora-messages{display:flex;flex-direction:column;gap:13px;height:min(55vh,540px);min-height:320px;overflow:auto;padding:20px;scroll-behavior:smooth}
-+body.erp-page--ia .nexora-message{max-width:min(88%,680px);padding:12px 15px;border:1px solid rgba(255,255,255,.07);border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.035)}
-+body.erp-page--ia .nexora-message--user{align-self:flex-end;border-color:rgba(92,236,255,.16);border-radius:14px 14px 4px 14px;background:rgba(34,157,255,.12)}
-+body.erp-page--ia .nexora-message--error{border-color:rgba(255,135,120,.24);background:rgba(255,94,77,.07)}
-+body.erp-page--ia .nexora-message-byline{display:block;margin-bottom:6px;color:var(--cyan,#5cecff);font-size:10px;font-weight:750;letter-spacing:.04em}
-+body.erp-page--ia .nexora-message--user .nexora-message-byline{color:#a9c8ff}
-+body.erp-page--ia .nexora-message p{margin:0;color:var(--text,#e7f5ff);font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-+body.erp-page--ia .nexora-suggestions{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 15px}
-+body.erp-page--ia .nexora-suggestions button{padding:8px 11px;border:1px solid rgba(133,216,255,.14);border-radius:999px;color:#bed5e8;background:rgba(255,255,255,.025);font:inherit;font-size:11px;cursor:pointer}
-+body.erp-page--ia .nexora-suggestions button:hover{border-color:rgba(92,236,255,.4);color:#fff;background:rgba(92,236,255,.07)}
-+body.erp-page--ia .nexora-composer{padding:12px 16px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.12)}
-+body.erp-page--ia .nexora-composer-row{display:flex;align-items:flex-end;gap:10px;padding:8px 9px 8px 13px;border:1px solid rgba(133,216,255,.18);border-radius:14px;background:rgba(2,11,23,.55)}
-+body.erp-page--ia .nexora-composer textarea{width:100%;min-height:27px;max-height:180px;resize:none;border:0;outline:0;color:var(--text,#e7f5ff);background:transparent;font:inherit;font-size:13px;line-height:1.5}
-+body.erp-page--ia .nexora-composer textarea::placeholder{color:#71869a}
-+body.erp-page--ia .nexora-composer button{display:grid;flex:0 0 38px;place-items:center;width:38px;height:38px;border:0;border-radius:11px;color:#03111d;background:linear-gradient(135deg,#5cecff,#42bfff);cursor:pointer}
-+body.erp-page--ia .nexora-composer button:disabled{opacity:.55;cursor:wait}
-+body.erp-page--ia .nexora-composer button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-+body.erp-page--ia .nexora-composer-hint{display:flex;justify-content:space-between;gap:12px;margin:8px 2px 0;color:#8096aa;font-size:10px}
-+body.erp-page--ia .nexora-status{min-height:18px;margin:8px 2px 0;color:#8ca4b9;font-size:11px}
-+body.erp-page--ia .nexora-status--warning{color:#f5c871}
-+body.erp-page--ia .nexora-side{display:grid;gap:14px}
-+body.erp-page--ia .nexora-info-card{padding:18px}
-+body.erp-page--ia .nexora-info-card h2{margin:0 0 10px;color:var(--text,#e7f5ff);font-size:14px}
-+body.erp-page--ia .nexora-info-card p{margin:0;color:var(--muted,#91a8bd);font-size:12px;line-height:1.7}
-+body.erp-page--ia .nexora-info-card p+p{margin-top:10px}
-+body.erp-page--ia .nexora-readonly{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:7px 9px;border:1px solid rgba(74,222,128,.18);border-radius:999px;color:#9ae6b4;background:rgba(74,222,128,.06);font-size:10px;font-weight:700}
-+body.erp-page--ia .nexora-readonly svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8}
-+body.erp-page--ia .nexora-story{padding-left:12px;border-left:2px solid rgba(92,236,255,.45)}
-+body.erp-page--ia .nexora-story strong{color:#e6f8ff}
-+body.erp-page--dashboard .nexora-dashboard-summary{display:grid;gap:11px;padding:14px 16px;border-top:1px solid rgba(255,255,255,.06)}
-+body.erp-page--dashboard .nexora-dashboard-summary p{margin:0;color:#c6d7e6;font-size:12px;line-height:1.7;white-space:pre-wrap}
-+body.erp-page--dashboard .nexora-dashboard-summary small{color:#8197ab;font-size:10px;line-height:1.5}
-+body.erp-page--dashboard .nexora-dashboard-actions{display:flex;gap:8px;align-items:center;padding:0 16px 15px;flex-wrap:wrap}
-+body.erp-page--dashboard .nexora-dashboard-actions button{padding:8px 11px;border:1px solid rgba(92,236,255,.22);border-radius:10px;color:#dff9ff;background:rgba(92,236,255,.08);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
-+body.erp-page--dashboard .nexora-dashboard-actions button:hover{background:rgba(92,236,255,.14)}
-+body.erp-page--dashboard .nexora-dashboard-actions button:disabled{opacity:.6;cursor:wait}
-+body.erp-page--dashboard .nexora-dashboard-actions a{color:#92d9ee;font-size:11px;text-decoration:none}
-+@media(max-width:920px){body.erp-page--ia .nexora-layout{grid-template-columns:1fr}body.erp-page--ia .nexora-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
-+@media(max-width:640px){body.erp-page--ia .nexora-shell{padding-top:12px}body.erp-page--ia .nexora-header{flex-direction:column}body.erp-page--ia .nexora-side{grid-template-columns:1fr}body.erp-page--ia .nexora-messages{height:52vh;min-height:280px;padding:14px}body.erp-page--ia .nexora-suggestions{padding:0 14px 14px}body.erp-page--ia .nexora-message{max-width:96%}body.erp-page--ia .nexora-composer{padding:11px}body.erp-page--ia .nexora-composer-hint{font-size:9px}}
-+
-+body.erp-page--ia .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-+
-+/* Ajustes de leitura e composição do chat Nexora */
-+body.erp-page--ia .nexora-messages{height:min(48vh,500px)}
-+body.erp-page--ia .nexora-composer-hint{flex-wrap:wrap;align-items:center;justify-content:space-between}
-+body.erp-page--ia .nexora-status{display:block;flex:1 0 100%;width:100%;min-width:0;line-height:1.5;overflow-wrap:anywhere}
-+body.erp-page--ia .nexora-status--warning{padding:7px 9px;border:1px solid rgba(245,200,113,.2);border-radius:9px;background:rgba(245,200,113,.06)}
-+@media(max-width:640px){body.erp-page--ia .nexora-messages{height:min(46vh,420px)}}
-diff --git a/ia/assistant.js b/ia/assistant.js
-new file mode 100644
-index 0000000..62c151f
---- /dev/null
-+++ b/ia/assistant.js
-@@ -0,0 +1,75 @@
-+(() => {
-+  "use strict";
-+  const $ = id => document.getElementById(id);
-+  const form = $("nexoraForm");
-+  const input = $("nexoraInput");
-+  const list = $("nexoraMessages");
-+  const send = $("nexoraSend");
-+  const status = $("nexoraStatus");
-+
-+  function addMessage(role, text, label = "") {
-+    const item = document.createElement("article");
-+    item.className = `nexora-message nexora-message--${role}`;
-+    const byline = document.createElement("span");
-+    byline.className = "nexora-message-byline";
-+    byline.textContent = label || (role === "user" ? "Você" : "Nexora");
-+    const content = document.createElement("p");
-+    content.textContent = text;
-+    item.append(byline, content);
-+    list.append(item);
-+    list.scrollTop = list.scrollHeight;
-+    return item;
-+  }
-+
-+  async function sendMessage(raw) {
-+    const message = String(raw || "").trim();
-+    if (!message || send.disabled) return;
-+    addMessage("user", message);
-+    input.value = "";
-+    input.style.height = "auto";
-+    send.disabled = true;
-+    status.textContent = "A Nexora está consultando os dados autorizados da empresa…";
-+    const pending = addMessage("assistant", "Consultando os dados da empresa…", "Nexora · trabalhando");
-+    pending.setAttribute("aria-live", "polite");
-+
-+    try {
-+      const result = await window.SmartInspectNexora.request("chat", message);
-+      pending.querySelector("p").textContent = result.resposta || "Não recebi uma resposta válida.";
-+      pending.querySelector(".nexora-message-byline").textContent = `Nexora · ${result.empresa || "empresa autorizada"}`;
-+      status.textContent = "Resposta baseada no contexto autorizado desta empresa.";
-+    } catch (error) {
-+      pending.querySelector("p").textContent = error.message;
-+      pending.classList.add("nexora-message--error");
-+      pending.querySelector(".nexora-message-byline").textContent = "Nexora · aviso";
-+      status.textContent = "A solicitação não foi concluída.";
-+    } finally {
-+      send.disabled = false;
-+      input.focus();
-+      list.scrollTop = list.scrollHeight;
-+    }
-+  }
-+
-+  document.addEventListener("DOMContentLoaded", () => {
-+    form.addEventListener("submit", event => {
-+      event.preventDefault();
-+      sendMessage(input.value);
-+    });
-+    input.addEventListener("keydown", event => {
-+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-+        event.preventDefault();
-+        form.requestSubmit();
-+      }
-+    });
-+    input.addEventListener("input", () => {
-+      input.style.height = "auto";
-+      input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
-+    });
-+    document.querySelectorAll("[data-nexora-prompt]").forEach(button => {
-+      button.addEventListener("click", () => sendMessage(button.dataset.nexoraPrompt));
-+    });
-+    if (!window.SMARTINSPECT_AI_WORKER_URL) {
-+      status.textContent = "Configuração pendente: defina a URL pública do Worker em ia/config.js.";
-+      status.classList.add("nexora-status--warning");
-+    }
-+  });
-+})();
-diff --git a/ia/client.js b/ia/client.js
-new file mode 100644
-index 0000000..159ff8c
---- /dev/null
-+++ b/ia/client.js
-@@ -0,0 +1,57 @@
-+(() => {
-+  "use strict";
-+
-+  function workerUrl() {
-+    return String(window.SMARTINSPECT_AI_WORKER_URL || "").trim().replace(/\/+$/, "");
-+  }
-+
-+  function companyId() {
-+    const params = new URLSearchParams(window.location.search);
-+    return window.smartInspectCompanyId || params.get("empresa_id") || params.get("empresa") ||
-+      localStorage.getItem("smartinspect:empresa_id") || "";
-+  }
-+
-+  async function request(mode, message = "") {
-+    const base = workerUrl();
-+    if (!base) throw new Error("A URL do Worker ainda não foi configurada em ia/config.js.");
-+    if (!window.banco?.auth) throw new Error("Não foi possível iniciar a conexão segura com o SmartInspect.");
-+
-+    const { data, error } = await window.banco.auth.getSession();
-+    const token = data?.session?.access_token;
-+    if (error || !token) throw new Error("Sua sessão expirou. Entre novamente no SmartInspect.");
-+
-+    const payload = { modo: mode, empresaId: companyId() };
-+    if (mode === "chat") payload.mensagem = message;
-+
-+    let response;
-+    try {
-+      response = await fetch(base, {
-+        method: "POST",
-+        headers: {
-+          "Content-Type": "application/json",
-+          Authorization: `Bearer ${token}`
-+        },
-+        body: JSON.stringify(payload)
-+      });
-+    } catch {
-+      throw new Error("Não foi possível conectar ao Worker da Nexora. Verifique a configuração e tente novamente.");
-+    }
-+
-+    let result;
-+    try { result = await response.json(); }
-+    catch { throw new Error("A Nexora retornou uma resposta inválida."); }
-+
-+    if (!response.ok) {
-+      const errorMessage = result?.selecionarEmpresa
-+        ? "Selecione uma empresa no ERP antes de usar a Nexora."
-+        : result?.erro || "Não foi possível concluir a solicitação.";
-+      const error = new Error(errorMessage);
-+      error.status = response.status;
-+      error.data = result;
-+      throw error;
-+    }
-+    return result;
-+  }
-+
-+  window.SmartInspectNexora = Object.freeze({ request });
-+})();
-diff --git a/ia/config.js b/ia/config.js
-new file mode 100644
-index 0000000..173328a
---- /dev/null
-+++ b/ia/config.js
-@@ -0,0 +1,6 @@
-+/*
-+ * Configure com a URL pública do Cloudflare Worker.
-+ * Exemplo: https://smartinspect-nexora.<sua-conta>.workers.dev
-+ * Esta URL é pública; nunca coloque aqui chaves privadas, tokens ou service_role.
-+ */
-+window.SMARTINSPECT_AI_WORKER_URL = "";
 diff --git a/ia/config.py b/ia/config.py
 deleted file mode 100644
 index e1efe16..0000000
@@ -600,53 +440,6 @@ index e1efe16..0000000
 -CHAT_RATE_LIMIT = _int_env("CHAT_RATE_LIMIT", 20)
 -IMAGE_RATE_LIMIT = _int_env("IMAGE_RATE_LIMIT", 5)
 -SUPPORT_RATE_LIMIT = _int_env("SUPPORT_RATE_LIMIT", 20)
-diff --git a/ia/dashboard-summary.js b/ia/dashboard-summary.js
-new file mode 100644
-index 0000000..2acb416
---- /dev/null
-+++ b/ia/dashboard-summary.js
-@@ -0,0 +1,41 @@
-+(() => {
-+  "use strict";
-+  const $ = id => document.getElementById(id);
-+
-+  document.addEventListener("DOMContentLoaded", () => {
-+    const button = $("nexoraSummaryButton");
-+    const output = $("nexoraDashboardSummary");
-+    const meta = $("nexoraSummaryMeta");
-+    if (!button || !output) return;
-+
-+    button.addEventListener("click", async () => {
-+      button.disabled = true;
-+      const original = button.textContent;
-+      button.textContent = "Preparando resumo…";
-+      output.textContent = "Consultando os dados autorizados desta empresa…";
-+      if (meta) meta.textContent = "A Nexora está analisando os registros disponíveis.";
-+
-+      try {
-+        const result = await window.SmartInspectNexora.request("resumo");
-+        const metrics = result.indicadores || {};
-+        output.textContent = result.resumo || "Não há dados suficientes para gerar um resumo.";
-+        const analyses = $("aiAnalyses");
-+        const problems = $("aiProblems");
-+        if (analyses) analyses.textContent = String(metrics.inspecoes ?? 0);
-+        if (problems) problems.textContent = String(metrics.estoqueAbaixoMinimoAmostra ?? 0);
-+        if (meta) {
-+          const caveat = metrics.amostraLimitada
-+            ? ` Foram avaliados até ${metrics.limiteAmostra || 100} registros recentes por tabela; alguns indicadores podem representar amostra.`
-+            : " A consulta não excedeu o limite de registros por tabela.";
-+          meta.textContent = `Resumo de ${result.empresa || "empresa autorizada"} · ${new Date().toLocaleString("pt-BR")}.${caveat}`;
-+        }
-+      } catch (error) {
-+        output.textContent = error.message || "Não foi possível gerar o resumo.";
-+        if (meta) meta.textContent = "Confira sua sessão, a empresa selecionada e a configuração do Worker.";
-+      } finally {
-+        button.disabled = false;
-+        button.textContent = original;
-+      }
-+    });
-+  });
-+})();
 diff --git a/ia/prompts.py b/ia/prompts.py
 deleted file mode 100644
 index adc9b91..0000000
@@ -1938,6 +1731,209 @@ index ca0a191..0000000
 -        },
 -    )
 -    assert response.status_code == 403
+diff --git a/ia/assistant.js b/ia/assistant.js
+new file mode 100644
+index 0000000..62c151f
+--- /dev/null
++++ b/ia/assistant.js
+@@ -0,0 +1,75 @@
++(() => {
++  "use strict";
++  const $ = id => document.getElementById(id);
++  const form = $("nexoraForm");
++  const input = $("nexoraInput");
++  const list = $("nexoraMessages");
++  const send = $("nexoraSend");
++  const status = $("nexoraStatus");
++
++  function addMessage(role, text, label = "") {
++    const item = document.createElement("article");
++    item.className = `nexora-message nexora-message--${role}`;
++    const byline = document.createElement("span");
++    byline.className = "nexora-message-byline";
++    byline.textContent = label || (role === "user" ? "Você" : "Nexora");
++    const content = document.createElement("p");
++    content.textContent = text;
++    item.append(byline, content);
++    list.append(item);
++    list.scrollTop = list.scrollHeight;
++    return item;
++  }
++
++  async function sendMessage(raw) {
++    const message = String(raw || "").trim();
++    if (!message || send.disabled) return;
++    addMessage("user", message);
++    input.value = "";
++    input.style.height = "auto";
++    send.disabled = true;
++    status.textContent = "A Nexora está consultando os dados autorizados da empresa…";
++    const pending = addMessage("assistant", "Consultando os dados da empresa…", "Nexora · trabalhando");
++    pending.setAttribute("aria-live", "polite");
++
++    try {
++      const result = await window.SmartInspectNexora.request("chat", message);
++      pending.querySelector("p").textContent = result.resposta || "Não recebi uma resposta válida.";
++      pending.querySelector(".nexora-message-byline").textContent = `Nexora · ${result.empresa || "empresa autorizada"}`;
++      status.textContent = "Resposta baseada no contexto autorizado desta empresa.";
++    } catch (error) {
++      pending.querySelector("p").textContent = error.message;
++      pending.classList.add("nexora-message--error");
++      pending.querySelector(".nexora-message-byline").textContent = "Nexora · aviso";
++      status.textContent = "A solicitação não foi concluída.";
++    } finally {
++      send.disabled = false;
++      input.focus();
++      list.scrollTop = list.scrollHeight;
++    }
++  }
++
++  document.addEventListener("DOMContentLoaded", () => {
++    form.addEventListener("submit", event => {
++      event.preventDefault();
++      sendMessage(input.value);
++    });
++    input.addEventListener("keydown", event => {
++      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
++        event.preventDefault();
++        form.requestSubmit();
++      }
++    });
++    input.addEventListener("input", () => {
++      input.style.height = "auto";
++      input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
++    });
++    document.querySelectorAll("[data-nexora-prompt]").forEach(button => {
++      button.addEventListener("click", () => sendMessage(button.dataset.nexoraPrompt));
++    });
++    if (!window.SMARTINSPECT_AI_WORKER_URL) {
++      status.textContent = "Configuração pendente: defina a URL pública do Worker em ia/config.js.";
++      status.classList.add("nexora-status--warning");
++    }
++  });
++})();
+diff --git a/ia/client.js b/ia/client.js
+new file mode 100644
+index 0000000..159ff8c
+--- /dev/null
++++ b/ia/client.js
+@@ -0,0 +1,57 @@
++(() => {
++  "use strict";
++
++  function workerUrl() {
++    return String(window.SMARTINSPECT_AI_WORKER_URL || "").trim().replace(/\/+$/, "");
++  }
++
++  function companyId() {
++    const params = new URLSearchParams(window.location.search);
++    return window.smartInspectCompanyId || params.get("empresa_id") || params.get("empresa") ||
++      localStorage.getItem("smartinspect:empresa_id") || "";
++  }
++
++  async function request(mode, message = "") {
++    const base = workerUrl();
++    if (!base) throw new Error("A URL do Worker ainda não foi configurada em ia/config.js.");
++    if (!window.banco?.auth) throw new Error("Não foi possível iniciar a conexão segura com o SmartInspect.");
++
++    const { data, error } = await window.banco.auth.getSession();
++    const token = data?.session?.access_token;
++    if (error || !token) throw new Error("Sua sessão expirou. Entre novamente no SmartInspect.");
++
++    const payload = { modo: mode, empresaId: companyId() };
++    if (mode === "chat") payload.mensagem = message;
++
++    let response;
++    try {
++      response = await fetch(base, {
++        method: "POST",
++        headers: {
++          "Content-Type": "application/json",
++          Authorization: `Bearer ${token}`
++        },
++        body: JSON.stringify(payload)
++      });
++    } catch {
++      throw new Error("Não foi possível conectar ao Worker da Nexora. Verifique a configuração e tente novamente.");
++    }
++
++    let result;
++    try { result = await response.json(); }
++    catch { throw new Error("A Nexora retornou uma resposta inválida."); }
++
++    if (!response.ok) {
++      const errorMessage = result?.selecionarEmpresa
++        ? "Selecione uma empresa no ERP antes de usar a Nexora."
++        : result?.erro || "Não foi possível concluir a solicitação.";
++      const error = new Error(errorMessage);
++      error.status = response.status;
++      error.data = result;
++      throw error;
++    }
++    return result;
++  }
++
++  window.SmartInspectNexora = Object.freeze({ request });
++})();
+diff --git a/ia/config.js b/ia/config.js
+new file mode 100644
+index 0000000..173328a
+--- /dev/null
++++ b/ia/config.js
+@@ -0,0 +1,6 @@
++/*
++ * Configure com a URL pública do Cloudflare Worker.
++ * Exemplo: https://smartinspect-nexora.<sua-conta>.workers.dev
++ * Esta URL é pública; nunca coloque aqui chaves privadas, tokens ou service_role.
++ */
++window.SMARTINSPECT_AI_WORKER_URL = "";
+diff --git a/ia/dashboard-summary.js b/ia/dashboard-summary.js
+new file mode 100644
+index 0000000..2acb416
+--- /dev/null
++++ b/ia/dashboard-summary.js
+@@ -0,0 +1,41 @@
++(() => {
++  "use strict";
++  const $ = id => document.getElementById(id);
++
++  document.addEventListener("DOMContentLoaded", () => {
++    const button = $("nexoraSummaryButton");
++    const output = $("nexoraDashboardSummary");
++    const meta = $("nexoraSummaryMeta");
++    if (!button || !output) return;
++
++    button.addEventListener("click", async () => {
++      button.disabled = true;
++      const original = button.textContent;
++      button.textContent = "Preparando resumo…";
++      output.textContent = "Consultando os dados autorizados desta empresa…";
++      if (meta) meta.textContent = "A Nexora está analisando os registros disponíveis.";
++
++      try {
++        const result = await window.SmartInspectNexora.request("resumo");
++        const metrics = result.indicadores || {};
++        output.textContent = result.resumo || "Não há dados suficientes para gerar um resumo.";
++        const analyses = $("aiAnalyses");
++        const problems = $("aiProblems");
++        if (analyses) analyses.textContent = String(metrics.inspecoes ?? 0);
++        if (problems) problems.textContent = String(metrics.estoqueAbaixoMinimoAmostra ?? 0);
++        if (meta) {
++          const caveat = metrics.amostraLimitada
++            ? ` Foram avaliados até ${metrics.limiteAmostra || 100} registros recentes por tabela; alguns indicadores podem representar amostra.`
++            : " A consulta não excedeu o limite de registros por tabela.";
++          meta.textContent = `Resumo de ${result.empresa || "empresa autorizada"} · ${new Date().toLocaleString("pt-BR")}.${caveat}`;
++        }
++      } catch (error) {
++        output.textContent = error.message || "Não foi possível gerar o resumo.";
++        if (meta) meta.textContent = "Confira sua sessão, a empresa selecionada e a configuração do Worker.";
++      } finally {
++        button.disabled = false;
++        button.textContent = original;
++      }
++    });
++  });
++})();
 diff --git a/ia/worker.js b/ia/worker.js
 new file mode 100644
 index 0000000..1dbe05a
