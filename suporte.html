@@ -26,6 +26,10 @@
 let usuarioAtual = null;
 let chamadoAtual = null;
 let canalRealtime = null;
+let envioMensagemEmAndamento = false;
+let ultimaMensagemEnviadaEm = 0;
+const LIMITE_MENSAGEM_SUPORTE = 2000;
+const INTERVALO_MINIMO_ENVIO_MS = 1500;
 
 function icone(nome){
     const caminhos={
@@ -101,7 +105,7 @@ function mostrarCriar(){
             </div>
             <div class="form-grupo">
                 <label for="mensagemInicial">Mensagem</label>
-                <textarea id="mensagemInicial" placeholder="Descreva o que aconteceu..."></textarea>
+                <textarea id="mensagemInicial" maxlength="${LIMITE_MENSAGEM_SUPORTE}" placeholder="Descreva o que aconteceu... (máximo de 2.000 caracteres)"></textarea>
             </div>
             <button id="btnCriar" class="btn-criar" onclick="criarAtendimento()">${icone("enviar")} Abrir Atendimento</button>
         </div>
@@ -113,6 +117,7 @@ async function criarAtendimento(){
     const botao = document.getElementById("btnCriar");
     if(!assunto){ aviso("Informe o assunto."); return; }
     if(!mensagem){ aviso("Informe a mensagem."); return; }
+    if(mensagem.length > LIMITE_MENSAGEM_SUPORTE){ aviso("A mensagem ultrapassa o limite de 2.000 caracteres."); return; }
     botao.disabled=true;
     botao.innerHTML=icone("espera")+" Criando...";
     const { data, error } = await banco
@@ -162,7 +167,7 @@ function mostrarChat(){
             ${status !== "resolvido"
                 ? `<div class="area-envio">
                     <label class="btn-arquivo" title="Anexar arquivo" aria-label="Anexar arquivo">${icone("arquivo")}<input id="arquivo" class="input-arquivo" type="file"></label>
-                    <textarea id="resposta" aria-label="Mensagem" placeholder="Digite sua mensagem..."></textarea>
+                    <textarea id="resposta" aria-label="Mensagem" maxlength="${LIMITE_MENSAGEM_SUPORTE}" placeholder="Digite sua mensagem... (máximo de 2.000 caracteres)"></textarea>
                     <button class="btn-enviar" id="btnEnviar" onclick="enviarMensagem()">${icone("enviar")} Enviar</button>
                    </div>`
                 : `<div class="chamado-resolvido">${icone("ok")} Este atendimento foi resolvido.</div>`
@@ -237,35 +242,49 @@ async function solicitarRespostaNexora(mensagemId, mensagem){
 }
 async function enviarMensagem(){
     if(!chamadoAtual) return;
+    if(envioMensagemEmAndamento){ aviso("A mensagem anterior ainda está sendo enviada. Aguarde a resposta da Nexora."); return; }
     const campo = document.getElementById("resposta");
     const botao = document.getElementById("btnEnviar");
+    if(!campo || !botao) return;
     const texto = campo.value.trim();
     if(!texto) return;
+    if(texto.length > LIMITE_MENSAGEM_SUPORTE){ aviso("A mensagem ultrapassa o limite de 2.000 caracteres."); return; }
+    const agora = Date.now();
+    if(agora - ultimaMensagemEnviadaEm < INTERVALO_MINIMO_ENVIO_MS){ aviso("Aguarde um instante antes de enviar outra mensagem."); return; }
+    envioMensagemEmAndamento = true;
+    ultimaMensagemEnviadaEm = agora;
     botao.disabled=true;
     botao.innerHTML=icone("espera");
-    const { data: mensagemCriada, error } = await banco
-        .from("suporte_mensagens")
-        .insert({
-            chamado_id: chamadoAtual.id,
-            remetente_tipo: "usuario",
-            remetente_id: usuarioAtual.id,
-            mensagem: texto,
-            tipo: "texto"
-        })
-        .select("*")
-        .single();
-    if(error){
-        console.error(error);
-        aviso(error.message);
-    }else{
+    try{
+        const { data: mensagemCriada, error } = await banco
+            .from("suporte_mensagens")
+            .insert({
+                chamado_id: chamadoAtual.id,
+                remetente_tipo: "usuario",
+                remetente_id: usuarioAtual.id,
+                mensagem: texto,
+                tipo: "texto"
+            })
+            .select("*")
+            .single();
+        if(error){
+            console.error(error);
+            aviso(error.message);
+            return;
+        }
         campo.value="";
         adicionarMensagem(mensagemCriada);
         if(chamadoAtual.status==="pendente" && !chamadoAtual.ia_encaminhada_em){
             await solicitarRespostaNexora(mensagemCriada.id, mensagemCriada.mensagem);
         }
+    }catch(error){
+        console.error("Falha ao enviar mensagem de suporte:", error);
+        aviso(error?.message || "Não foi possível enviar a mensagem.");
+    }finally{
+        envioMensagemEmAndamento = false;
+        botao.disabled=false;
+        botao.innerHTML=icone("enviar")+" Enviar";
     }
-    botao.disabled=false;
-    botao.innerHTML=icone("enviar")+" Enviar";
 }
 async function enviarArquivo(){
     const input = document.getElementById("arquivo");
