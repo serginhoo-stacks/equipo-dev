@@ -1,26 +1,31 @@
 (() => {
   "use strict";
 
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
   function workerUrl() {
     return String(window.SMARTINSPECT_AI_WORKER_URL || "").trim().replace(/\/+$/, "");
   }
 
   function companyId() {
     const params = new URLSearchParams(window.location.search);
-    return window.smartInspectCompanyId || params.get("empresa_id") || params.get("empresa") ||
-      localStorage.getItem("smartinspect:empresa_id") || "";
+    const candidate = String(window.smartInspectCompanyId || params.get("empresa_id") || params.get("empresa") ||
+      localStorage.getItem("smartinspect:empresa_id") || "").trim();
+    return UUID_RE.test(candidate) ? candidate : "";
   }
 
   async function request(mode, message = "") {
     const base = workerUrl();
-    if (!base) throw new Error("A URL do Worker ainda não foi configurada em ia/config.js.");
+    if (!base) throw new Error("A URL do Worker ainda não foi configurada em js/config.js.");
     if (!window.banco?.auth) throw new Error("Não foi possível iniciar a conexão segura com o SmartInspect.");
 
     const { data, error } = await window.banco.auth.getSession();
     const token = data?.session?.access_token;
     if (error || !token) throw new Error("Sua sessão expirou. Entre novamente no SmartInspect.");
 
-    const payload = { modo: mode, empresaId: companyId() };
+    const payload = { modo: mode };
+    const selectedCompanyId = companyId();
+    if (selectedCompanyId) payload.empresaId = selectedCompanyId;
     if (mode === "chat") payload.mensagem = message;
 
     let response;
