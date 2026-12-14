@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#050b18">
   <title>Nexora — SmartInspect AI</title>
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../ia/assistant.css">
   <link rel="icon" type="image/png" href="../imagens/favicon.png">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -17,17 +16,17 @@
     <div class="nexora-shell">
       <header class="nexora-header">
         <div>
-          <p class="nexora-eyebrow">SmartInspect AI · assistente empresarial</p>
+          <p class="eyebrow">SmartInspect AI · assistente empresarial</p>
           <h1>Nexora</h1>
           <p>Converse com a IA da sua empresa e peça uma leitura dos registros autorizados de obras, inspeções, estoque e imóveis.</p>
         </div>
         <div class="nexora-header-actions">
-          <a class="secondary-button" href="dashboard.html" data-company-context>Voltar ao dashboard</a>
+          <a class="nexora-back-link" href="dashboard.html" data-company-context>Voltar ao dashboard</a>
         </div>
       </header>
 
       <div class="nexora-layout">
-        <section class="nexora-chat" aria-label="Conversa com a Nexora">
+        <section class="card nexora-chat" aria-label="Conversa com a Nexora">
           <div class="nexora-chat-head">
             <span class="nexora-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg></span>
             <span><strong>Nexora</strong><small><span class="nexora-online-dot" aria-hidden="true"></span> Assistente da empresa selecionada</small></span>
@@ -57,16 +56,16 @@
         </section>
 
         <aside class="nexora-side" aria-label="Sobre a Nexora e seus limites">
-          <section class="nexora-info-card">
+          <section class="card nexora-info-card">
             <h2>Contexto da empresa</h2>
             <p class="nexora-story">O SmartInspect AI é uma plataforma de inspeção e gestão da construção civil desenvolvida pelo Grupo MonteiroMelo. A página institucional informa que o projeto foi fundado em 03/10/2026 por Sérgio Antônio Silva Monteiro e Gabriel Alves Melo. Seu propósito é organizar informações, registros de inspeção e acompanhamento de obras.</p>
           </section>
-          <section class="nexora-info-card">
+          <section class="card nexora-info-card">
             <h2>Como a Nexora consulta</h2>
             <p>A consulta usa sua sessão do SmartInspect e respeita o vínculo ativo e as regras de acesso da empresa selecionada. A Nexora recebe apenas um recorte de dados necessário para responder.</p>
             <span class="nexora-readonly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg>Somente leitura nesta etapa</span>
           </section>
-          <section class="nexora-info-card">
+          <section class="card nexora-info-card">
             <h2>Transparência</h2>
             <p>A resposta pode se basear em até 100 registros recentes por categoria. Se o conjunto for maior, a Nexora deve sinalizar que os números podem representar uma amostra.</p>
             <p>As perguntas e o recorte de dados necessário são processados pelo Cloudflare Workers AI. Evite incluir dados pessoais desnecessários. Respostas de IA podem conter erros; a Nexora não altera o ERP, não substitui a avaliação profissional e ainda não oferece suporte guiado de operação.</p>
