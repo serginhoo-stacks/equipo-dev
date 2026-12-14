@@ -3134,9 +3134,9 @@ body.erp-page--ia .nexora-header p:last-child { max-width:660px; margin:8px 0 0;
 body.erp-page--ia .nexora-header-actions { display:flex; flex:0 0 auto; align-items:center; }
 body.erp-page--ia .nexora-back-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 13px; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:10px; color:var(--text,#e7f5ff); background:rgba(255,255,255,.045); font-size:12px; font-weight:700; text-decoration:none; transition:.18s ease; }
 body.erp-page--ia .nexora-back-link:hover { border-color:var(--cyan,#5cecff); background:rgba(92,236,255,.09); }
-body.erp-page--ia .nexora-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(260px,.72fr); align-items:start; gap:16px; }
-body.erp-page--ia .nexora-chat, body.erp-page--ia .nexora-info-card { min-width:0; margin:0; overflow:hidden; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:16px; color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); box-shadow:0 16px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035); }
-body.has-erp-sidebar.erp-page--ia .content .nexora-chat, body.has-erp-sidebar.erp-page--ia .content .nexora-info-card { border-color:var(--border,rgba(133,216,255,.18)); color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); }
+body.erp-page--ia .nexora-layout { display:grid; width:min(980px,100%); grid-template-columns:minmax(0,1fr); align-items:start; gap:16px; margin-inline:auto; }
+body.erp-page--ia .nexora-chat { min-width:0; margin:0; overflow:hidden; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:16px; color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); box-shadow:0 16px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035); }
+body.has-erp-sidebar.erp-page--ia .content .nexora-chat { border-color:var(--border,rgba(133,216,255,.18)); color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); }
 body.erp-page--ia .nexora-chat-head { display:flex; min-height:72px; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
 body.erp-page--ia .nexora-mark { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border:1px solid rgba(92,236,255,.24); border-radius:12px; color:var(--cyan,#5cecff); background:rgba(92,236,255,.09); }
 body.erp-page--ia .nexora-mark svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -3164,17 +3164,8 @@ body.erp-page--ia .nexora-composer button svg { width:17px; height:17px; fill:no
 body.erp-page--ia .nexora-composer-hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:8px 2px 0; color:#91a8bd; font-size:10px; }
 body.erp-page--ia .nexora-status { flex:1 0 100%; min-height:16px; color:#a8bed0; line-height:1.5; overflow-wrap:anywhere; }
 body.erp-page--ia .nexora-status--warning { padding:7px 9px; border:1px solid rgba(245,200,113,.2); border-radius:9px; color:#f5c871; background:rgba(245,200,113,.06); }
-body.erp-page--ia .nexora-side { display:grid; gap:13px; }
-body.erp-page--ia .nexora-info-card { padding:18px; }
-body.erp-page--ia .nexora-info-card h2 { margin:0 0 9px; color:var(--text,#e7f5ff); font-size:14px; letter-spacing:-.01em; }
-body.erp-page--ia .nexora-info-card p { margin:0; color:var(--muted,#a0b4c7); font-size:12px; line-height:1.7; }
-body.erp-page--ia .nexora-info-card p+p { margin-top:10px; }
-body.erp-page--ia .nexora-story { padding-left:12px; border-left:2px solid rgba(92,236,255,.46); }
-body.erp-page--ia .nexora-readonly { display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:7px 9px; border:1px solid rgba(53,229,138,.2); border-radius:999px; color:#a9edc4; background:rgba(53,229,138,.06); font-size:10px; font-weight:750; }
-body.erp-page--ia .nexora-readonly svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; }
 body.erp-page--ia .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
-@media(max-width:920px) { body.erp-page--ia .nexora-layout { grid-template-columns:minmax(0,1fr); } body.erp-page--ia .nexora-side { grid-template-columns:repeat(2,minmax(0,1fr)); } body.erp-page--ia .nexora-side .nexora-info-card:last-child { grid-column:1/-1; } }
-@media(max-width:640px) { body.erp-page--ia .content { padding:16px 12px 28px; } body.erp-page--ia .nexora-shell { padding:4px 0 20px; } body.erp-page--ia .nexora-header { align-items:flex-start; flex-direction:column; gap:15px; padding:19px; } body.erp-page--ia .nexora-header-actions, body.erp-page--ia .nexora-back-link { width:100%; } body.erp-page--ia .nexora-side { grid-template-columns:1fr; } body.erp-page--ia .nexora-side .nexora-info-card:last-child { grid-column:auto; } body.erp-page--ia .nexora-messages { height:min(48vh,440px); min-height:270px; padding:14px; } body.erp-page--ia .nexora-message { max-width:96%; } body.erp-page--ia .nexora-suggestions { padding:0 12px 13px; } body.erp-page--ia .nexora-composer { padding:11px; } }
+@media(max-width:640px) { body.erp-page--ia .content { padding:16px 12px 28px; } body.erp-page--ia .nexora-shell { padding:4px 0 20px; } body.erp-page--ia .nexora-header { align-items:flex-start; flex-direction:column; gap:15px; padding:19px; } body.erp-page--ia .nexora-header-actions, body.erp-page--ia .nexora-back-link { width:100%; } body.erp-page--ia .nexora-messages { height:min(48vh,440px); min-height:270px; padding:14px; } body.erp-page--ia .nexora-message { max-width:96%; } body.erp-page--ia .nexora-suggestions { padding:0 12px 13px; } body.erp-page--ia .nexora-composer { padding:11px; } }
 
 /* Resumo Nexora no dashboard: extensão do painel e dos botões já existentes. */
 body.erp-page--dashboard .nexora-dashboard-summary { display:grid; gap:8px; margin:0 16px 13px; padding:13px 14px; border:1px solid rgba(255,255,255,.16); border-radius:11px; background:rgba(3,20,44,.22); }
