@@ -218,10 +218,10 @@ function adicionarMensagem(msg){
     area.appendChild(div);
     rolarChat();
 }
-async function solicitarRespostaNexora(mensagemId){
+async function solicitarRespostaNexora(mensagemId, mensagem){
     if(!chamadoAtual || chamadoAtual.status!=="pendente" || chamadoAtual.ia_encaminhada_em) return;
     try{
-        const result = await window.SmartInspectNexora.request("suporte", "", {
+        const result = await window.SmartInspectNexora.request("suporte", mensagem || chamadoAtual.mensagem || "", {
             ticketId: chamadoAtual.id,
             ...(mensagemId ? { mensagemId } : {})
         });
@@ -261,7 +261,7 @@ async function enviarMensagem(){
         campo.value="";
         adicionarMensagem(mensagemCriada);
         if(chamadoAtual.status==="pendente" && !chamadoAtual.ia_encaminhada_em){
-            await solicitarRespostaNexora(mensagemCriada.id);
+            await solicitarRespostaNexora(mensagemCriada.id, mensagemCriada.mensagem);
         }
     }
     botao.disabled=false;
