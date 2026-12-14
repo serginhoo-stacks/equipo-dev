@@ -3,31 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartInspect AI - Em desenvolvimento</title>
+  <meta name="theme-color" content="#050b18">
+  <title>Nexora — SmartInspect AI</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../ia/assistant.css">
   <link rel="icon" type="image/png" href="../imagens/favicon.png">
-  <style>
-    .erp-page--ia .ia-development-card { width:min(100%,680px); margin:clamp(42px,10vh,110px) auto; padding:clamp(28px,5vw,54px); text-align:center; }
-    .erp-page--ia .ia-development-icon { display:grid; width:64px; height:64px; margin:0 auto 20px; place-items:center; border:1px solid rgba(92,236,255,.25); border-radius:18px; color:var(--cyan); background:rgba(92,236,255,.08); }
-    .erp-page--ia .ia-development-icon svg { width:31px; height:31px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-    .erp-page--ia .ia-development-card h1 { margin:0; color:var(--text); font-size:clamp(24px,4vw,34px); letter-spacing:-.035em; }
-    .erp-page--ia .ia-development-card > p:not(.eyebrow) { margin:12px auto 24px; max-width:460px; color:var(--muted); line-height:1.65; }
-  </style>
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body class="erp-page--ia">
+<body class="app-shell erp-page--ia">
   <div class="menu-container"></div>
 
   <main class="content">
-    <section class="card ia-development-card" aria-labelledby="iaDevelopmentTitle">
-      <div class="ia-development-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M12 3v2m-7 5h14v9H5zM8 14h.01M16 14h.01M9 17h6M3 12h2m14 0h2"></path></svg>
+    <div class="nexora-shell">
+      <header class="nexora-header">
+        <div>
+          <p class="nexora-eyebrow">SmartInspect AI · assistente empresarial</p>
+          <h1>Nexora</h1>
+          <p>Converse com a IA da sua empresa e peça uma leitura dos registros autorizados de obras, inspeções, estoque e imóveis.</p>
+        </div>
+        <div class="nexora-header-actions">
+          <a class="secondary-button" href="dashboard.html" data-company-context>Voltar ao dashboard</a>
+        </div>
+      </header>
+
+      <div class="nexora-layout">
+        <section class="nexora-chat" aria-label="Conversa com a Nexora">
+          <div class="nexora-chat-head">
+            <span class="nexora-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg></span>
+            <span><strong>Nexora</strong><small><span class="nexora-online-dot" aria-hidden="true"></span> Assistente da empresa selecionada</small></span>
+          </div>
+
+          <div id="nexoraMessages" class="nexora-messages" role="log" aria-live="polite" aria-relevant="additions text">
+            <article class="nexora-message nexora-message--assistant">
+              <span class="nexora-message-byline">Nexora</span>
+              <p>Olá! Sou a Nexora, assistente do SmartInspect. Posso ajudar a entender os dados disponíveis desta empresa e preparar uma visão rápida de obras, inspeções e estoque. O que você gostaria de consultar?</p>
+            </article>
+          </div>
+
+          <div class="nexora-suggestions" aria-label="Sugestões de perguntas">
+            <button type="button" data-nexora-prompt="Faça um resumo da situação atual da empresa com base nos dados disponíveis.">Resumo da empresa</button>
+            <button type="button" data-nexora-prompt="Quais inspeções estão pendentes ou merecem acompanhamento? Cite apenas o que estiver nos dados.">Inspeções a acompanhar</button>
+            <button type="button" data-nexora-prompt="Há materiais abaixo do estoque mínimo? Informe os itens encontrados.">Estoque baixo</button>
+          </div>
+
+          <form id="nexoraForm" class="nexora-composer">
+            <div class="nexora-composer-row">
+              <label for="nexoraInput" class="sr-only">Mensagem para a Nexora</label>
+              <textarea id="nexoraInput" rows="1" maxlength="4000" placeholder="Pergunte sobre os dados da sua empresa…" autocomplete="off"></textarea>
+              <button id="nexoraSend" type="submit" aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
+            </div>
+            <div class="nexora-composer-hint"><span>Enter para enviar · Shift+Enter para nova linha</span><span id="nexoraStatus" class="nexora-status" role="status"></span></div>
+          </form>
+        </section>
+
+        <aside class="nexora-side" aria-label="Sobre a Nexora e seus limites">
+          <section class="nexora-info-card">
+            <h2>Contexto da empresa</h2>
+            <p class="nexora-story">O SmartInspect AI é uma plataforma de inspeção e gestão da construção civil desenvolvida pelo Grupo MonteiroMelo. A página institucional informa que o projeto foi fundado em 03/10/2026 por Sérgio Antônio Silva Monteiro e Gabriel Alves Melo. Seu propósito é organizar informações, registros de inspeção e acompanhamento de obras.</p>
+          </section>
+          <section class="nexora-info-card">
+            <h2>Como a Nexora consulta</h2>
+            <p>A consulta usa sua sessão do SmartInspect e respeita o vínculo ativo e as regras de acesso da empresa selecionada. A Nexora recebe apenas um recorte de dados necessário para responder.</p>
+            <span class="nexora-readonly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg>Somente leitura nesta etapa</span>
+          </section>
+          <section class="nexora-info-card">
+            <h2>Transparência</h2>
+            <p>A resposta pode se basear em até 100 registros recentes por categoria. Se o conjunto for maior, a Nexora deve sinalizar que os números podem representar uma amostra.</p>
+            <p>As perguntas e o recorte de dados necessário são processados pelo Cloudflare Workers AI. Evite incluir dados pessoais desnecessários. Respostas de IA podem conter erros; a Nexora não altera o ERP, não substitui a avaliação profissional e ainda não oferece suporte guiado de operação.</p>
+            <p>Se o binding de memória do Worker estiver ativo, até 12 mensagens recentes podem ser mantidas por até 30 dias para continuidade.</p>
+          </section>
+        </aside>
       </div>
-      <p class="eyebrow">SMARTINSPECT AI</p>
-      <h1 id="iaDevelopmentTitle">Recurso em desenvolvimento</h1>
-      <p>O assistente de inteligência artificial estará disponível em uma próxima atualização.</p>
-      <a href="dashboard.html" class="secondary-button">Voltar ao dashboard</a>
-    </section>
+    </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../ia/config.js"></script>
+  <script src="../ia/client.js"></script>
+  <script src="../ia/assistant.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",()=>window.lucide&&lucide.createIcons());</script>
 </body>
 </html>
