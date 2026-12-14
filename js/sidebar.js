@@ -33,6 +33,20 @@
     return saved;
   }
 
+  function resolveAvatarUrl(value) {
+    const path = String(value || "").trim();
+    if (!path) return "";
+    try {
+      const url = new URL(path);
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch {
+      const cleanPath = path.replace(/^\/+/, "");
+      const storage = window.banco?.storage;
+      if (!storage || cleanPath.includes("..")) return "";
+      return storage.from("avatars-perfil").getPublicUrl(cleanPath)?.data?.publicUrl || "";
+    }
+  }
+
   function addCompanyContext(root) {
     const companyId = currentCompanyId();
     if (!companyId) return;
@@ -62,7 +76,7 @@
     if (roleElement) roleElement.textContent = role || "Conta conectada";
     if (avatar) {
       const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("pt-BR") || "U";
-      const fotoUrl = user.foto_url || user.avatar_url;
+      const fotoUrl = resolveAvatarUrl(user.foto_url || user.avatar_url);
       if (fotoUrl) {
         const image = document.createElement("img");
         image.src = fotoUrl;
