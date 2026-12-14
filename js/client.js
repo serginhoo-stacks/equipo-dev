@@ -1,0 +1,57 @@
+(() => {
+  "use strict";
+
+  function workerUrl() {
+    return String(window.SMARTINSPECT_AI_WORKER_URL || "").trim().replace(/\/+$/, "");
+  }
+
+  function companyId() {
+    const params = new URLSearchParams(window.location.search);
+    return window.smartInspectCompanyId || params.get("empresa_id") || params.get("empresa") ||
+      localStorage.getItem("smartinspect:empresa_id") || "";
+  }
+
+  async function request(mode, message = "") {
+    const base = workerUrl();
+    if (!base) throw new Error("A URL do Worker ainda não foi configurada em ia/config.js.");
+    if (!window.banco?.auth) throw new Error("Não foi possível iniciar a conexão segura com o SmartInspect.");
+
+    const { data, error } = await window.banco.auth.getSession();
+    const token = data?.session?.access_token;
+    if (error || !token) throw new Error("Sua sessão expirou. Entre novamente no SmartInspect.");
+
+    const payload = { modo: mode, empresaId: companyId() };
+    if (mode === "chat") payload.mensagem = message;
+
+    let response;
+    try {
+      response = await fetch(base, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+    } catch {
+      throw new Error("Não foi possível conectar ao Worker da Nexora. Verifique a configuração e tente novamente.");
+    }
+
+    let result;
+    try { result = await response.json(); }
+    catch { throw new Error("A Nexora retornou uma resposta inválida."); }
+
+    if (!response.ok) {
+      const errorMessage = result?.selecionarEmpresa
+        ? "Selecione uma empresa no ERP antes de usar a Nexora."
+        : result?.erro || "Não foi possível concluir a solicitação.";
+      const error = new Error(errorMessage);
+      error.status = response.status;
+      error.data = result;
+      throw error;
+    }
+    return result;
+  }
+
+  window.SmartInspectNexora = Object.freeze({ request });
+})();
