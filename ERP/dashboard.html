@@ -34,7 +34,7 @@
         </div>
     </header>
 
-   
+
 
     <section class="dashboard-metrics" aria-label="Indicadores principais">
         <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="building-2" size="17"></i></div><span class="dashboard-metric-label">Obras ativas</span><strong id="totalObras" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros cadastrados</small></article>
@@ -53,7 +53,7 @@
         </article>
         <article class="dashboard-panel ai-panel">
             <div class="dashboard-panel-header"><div><span class="ai-badge"><i data-lucide="sparkles" size="12"></i> SmartInspect </span><h2 class="dashboard-ai-title">Análises inteligentes</h2><p>Insights para decisões mais rápidas nas suas inspeções.</p></div></div>
-            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Análises realizadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Problemas identificados</span></div></div><p id="aiNote" class="dashboard-ai-note">Preparado para os dados de IA disponíveis no sistema.</p></div>
+            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Inspeções consultadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Itens abaixo do mínimo</span></div></div></div><div class="nexora-dashboard-summary"><p id="nexoraDashboardSummary" role="status" aria-live="polite">Gere um resumo com base nos registros autorizados da empresa selecionada.</p><small id="nexoraSummaryMeta">A Nexora não altera dados. A análise é solicitada somente quando você clicar.</small></div><div class="nexora-dashboard-actions"><button id="nexoraSummaryButton" class="dashboard-button" type="button">Gerar resumo</button><a class="nexora-dashboard-link" href="ia.html" data-company-context>Conversar com a Nexora →</a></div>
         </article>
     </section>
 
@@ -73,6 +73,9 @@
 <script src="../js/supabase.js"></script>
 <script src="../js/notificacoes.js"></script>
 <script src="../js/sidebar.js"></script> <!-- CHAMADA DO MENU DE VOLTA AQUI -->
+<script src="../js/config.js"></script>
+<script src="../js/client.js"></script>
+<script src="../js/dashboard-summary.js"></script>
 
 <script>
 /* SmartInspect AI — Dashboard data layer */
