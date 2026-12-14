@@ -14,7 +14,7 @@
     return UUID_RE.test(candidate) ? candidate : "";
   }
 
-  async function request(mode, message = "") {
+  async function request(mode, message = "", support = {}) {
     const base = workerUrl();
     if (!base) throw new Error("A URL do Worker ainda não foi configurada em js/config.js.");
     if (!window.banco?.auth) throw new Error("Não foi possível iniciar a conexão segura com o SmartInspect.");
@@ -23,10 +23,19 @@
     const token = data?.session?.access_token;
     if (error || !token) throw new Error("Sua sessão expirou. Entre novamente no SmartInspect.");
 
-    const payload = { modo: mode };
-    const selectedCompanyId = companyId();
-    if (selectedCompanyId) payload.empresaId = selectedCompanyId;
+    let payload;
+    if (mode === "suporte") {
+      const ticketId = String(support.ticketId || "").trim();
+      if (!UUID_RE.test(ticketId)) throw new Error("O ticket está sem um ID válido. Atualize a página e tente novamente.");
+      const supportMessage = String(message || support.mensagem || "").trim();
+      payload = { modo: mode, ticketId, mensagem: supportMessage };
+    } else {
+      payload = { modo: mode };
+      const selectedCompanyId = companyId();
+      if (selectedCompanyId) payload.empresaId = selectedCompanyId;
+    }
     if (mode === "chat") payload.mensagem = message;
+    if (mode === "suporte" && support.mensagemId) payload.mensagemId = support.mensagemId;
 
     let response;
     try {
