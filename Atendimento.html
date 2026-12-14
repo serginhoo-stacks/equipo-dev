@@ -1085,14 +1085,17 @@ function adicionarMensagem(
     const adm =
         msg.remetente_tipo ===
         "adm";
+    const ia = msg.remetente_tipo === "ia";
 
 
     div.className =
         "mensagem " +
         (
-            adm
-            ? "adm"
-            : "usuario"
+            ia
+            ? "ia"
+            : adm
+                ? "adm"
+                : "usuario"
         );
 
 
@@ -1113,9 +1116,11 @@ function adicionarMensagem(
         <small>
 
             ${
-                adm
-                ? "Suporte"
-                : "Usuário"
+                ia
+                ? "Nexora"
+                : adm
+                    ? "Equipe de suporte"
+                    : "Usuário"
             }
 
             •
@@ -1278,7 +1283,7 @@ function baixarTranscricao(chamadoId){
         ""
     ];
     for (const msg of mensagens) {
-        const autor = msg.remetente_tipo === "adm" ? (msg.remetente_nome || "Atendimento") : (chamado.nome || "Solicitante");
+        const autor = msg.remetente_tipo === "ia" ? "Nexora" : msg.remetente_tipo === "adm" ? (msg.remetente_nome || "Atendimento") : (chamado.nome || "Solicitante");
         linhas.push(`[${dataBR(msg.data_criacao) || "Horário não registrado"}] ${autor}:`);
         linhas.push(String(msg.mensagem || "[Mensagem sem texto]"));
         if (msg.url) linhas.push(`Anexo: ${msg.url}`);
@@ -1517,6 +1522,8 @@ function iniciarRealtime(){
                         aviso(
                             "Nova mensagem de usuário"
                         );
+                } else if (area && msg.remetente_tipo === "ia") {
+                        aviso("A Nexora registrou uma resposta ou encaminhamento neste ticket.");
                 }
 
             }
