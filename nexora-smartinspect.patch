@@ -25,10 +25,10 @@ index cb34f14..dd5822f 100644
  <script>
  /* SmartInspect AI — Dashboard data layer */
 diff --git a/ERP/ia.html b/ERP/ia.html
-index 4b24ffa..3fe1596 100644
+index 4b24ffa..8626bba 100644
 --- a/ERP/ia.html
 +++ b/ERP/ia.html
-@@ -3,31 +3,85 @@
+@@ -3,31 +3,68 @@
  <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -96,23 +96,6 @@ index 4b24ffa..3fe1596 100644
 +          </form>
 +        </section>
 +
-+        <aside class="nexora-side" aria-label="Sobre a Nexora e seus limites">
-+          <section class="card nexora-info-card">
-+            <h2>Contexto da empresa</h2>
-+            <p class="nexora-story">O SmartInspect AI é uma plataforma de inspeção e gestão da construção civil desenvolvida pelo Grupo MonteiroMelo. A página institucional informa que o projeto foi fundado em 03/10/2026 por Sérgio Antônio Silva Monteiro e Gabriel Alves Melo. Seu propósito é organizar informações, registros de inspeção e acompanhamento de obras.</p>
-+          </section>
-+          <section class="card nexora-info-card">
-+            <h2>Como a Nexora consulta</h2>
-+            <p>A consulta usa sua sessão do SmartInspect e respeita o vínculo ativo e as regras de acesso da empresa selecionada. A Nexora recebe apenas um recorte de dados necessário para responder.</p>
-+            <span class="nexora-readonly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg>Somente leitura nesta etapa</span>
-+          </section>
-+          <section class="card nexora-info-card">
-+            <h2>Transparência</h2>
-+            <p>A resposta pode se basear em até 100 registros recentes por categoria. Se o conjunto for maior, a Nexora deve sinalizar que os números podem representar uma amostra.</p>
-+            <p>As perguntas e o recorte de dados necessário são processados pelo Cloudflare Workers AI. Evite incluir dados pessoais desnecessários. Respostas de IA podem conter erros; a Nexora não altera o ERP, não substitui a avaliação profissional e ainda não oferece suporte guiado de operação.</p>
-+            <p>Se o binding de memória do Worker estiver ativo, até 12 mensagens recentes podem ser mantidas por até 30 dias para continuidade.</p>
-+          </section>
-+        </aside>
        </div>
 -      <p class="eyebrow">SMARTINSPECT AI</p>
 -      <h1 id="iaDevelopmentTitle">Recurso em desenvolvimento</h1>
@@ -132,10 +115,10 @@ index 4b24ffa..3fe1596 100644
  </body>
  </html>
 diff --git a/css/style.css b/css/style.css
-index b60dfbf..53bbf37 100644
+index b60dfbf..f038d6a 100644
 --- a/css/style.css
 +++ b/css/style.css
-@@ -3122,3 +3122,67 @@ body.erp-page--equipe .erp-team-remove-button:hover { border-color:#ff8091; back
+@@ -3122,3 +3122,58 @@ body.erp-page--equipe .erp-team-remove-button:hover { border-color:#ff8091; back
  .support-standalone .support-back-link{display:inline-flex;align-items:center;margin-top:10px;padding:8px 12px;border:1px solid rgba(133,216,255,.2);border-radius:10px;color:inherit;text-decoration:none;background:rgba(255,255,255,.04);font-size:.9rem;font-weight:600}
  .support-standalone .support-back-link:hover{border-color:rgba(87,214,255,.55);background:rgba(87,214,255,.08)}
  
@@ -151,9 +134,9 @@ index b60dfbf..53bbf37 100644
 +body.erp-page--ia .nexora-header-actions { display:flex; flex:0 0 auto; align-items:center; }
 +body.erp-page--ia .nexora-back-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 13px; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:10px; color:var(--text,#e7f5ff); background:rgba(255,255,255,.045); font-size:12px; font-weight:700; text-decoration:none; transition:.18s ease; }
 +body.erp-page--ia .nexora-back-link:hover { border-color:var(--cyan,#5cecff); background:rgba(92,236,255,.09); }
-+body.erp-page--ia .nexora-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(260px,.72fr); align-items:start; gap:16px; }
-+body.erp-page--ia .nexora-chat, body.erp-page--ia .nexora-info-card { min-width:0; margin:0; overflow:hidden; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:16px; color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); box-shadow:0 16px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035); }
-+body.has-erp-sidebar.erp-page--ia .content .nexora-chat, body.has-erp-sidebar.erp-page--ia .content .nexora-info-card { border-color:var(--border,rgba(133,216,255,.18)); color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); }
++body.erp-page--ia .nexora-layout { display:grid; width:min(980px,100%); grid-template-columns:minmax(0,1fr); align-items:start; gap:16px; margin-inline:auto; }
++body.erp-page--ia .nexora-chat { min-width:0; margin:0; overflow:hidden; border:1px solid var(--border,rgba(133,216,255,.18)); border-radius:16px; color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); box-shadow:0 16px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035); }
++body.has-erp-sidebar.erp-page--ia .content .nexora-chat { border-color:var(--border,rgba(133,216,255,.18)); color:var(--text,#e7f5ff); background:linear-gradient(145deg,rgba(18,42,72,.88),rgba(7,18,35,.96)); }
 +body.erp-page--ia .nexora-chat-head { display:flex; min-height:72px; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
 +body.erp-page--ia .nexora-mark { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border:1px solid rgba(92,236,255,.24); border-radius:12px; color:var(--cyan,#5cecff); background:rgba(92,236,255,.09); }
 +body.erp-page--ia .nexora-mark svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -181,17 +164,8 @@ index b60dfbf..53bbf37 100644
 +body.erp-page--ia .nexora-composer-hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:8px 2px 0; color:#91a8bd; font-size:10px; }
 +body.erp-page--ia .nexora-status { flex:1 0 100%; min-height:16px; color:#a8bed0; line-height:1.5; overflow-wrap:anywhere; }
 +body.erp-page--ia .nexora-status--warning { padding:7px 9px; border:1px solid rgba(245,200,113,.2); border-radius:9px; color:#f5c871; background:rgba(245,200,113,.06); }
-+body.erp-page--ia .nexora-side { display:grid; gap:13px; }
-+body.erp-page--ia .nexora-info-card { padding:18px; }
-+body.erp-page--ia .nexora-info-card h2 { margin:0 0 9px; color:var(--text,#e7f5ff); font-size:14px; letter-spacing:-.01em; }
-+body.erp-page--ia .nexora-info-card p { margin:0; color:var(--muted,#a0b4c7); font-size:12px; line-height:1.7; }
-+body.erp-page--ia .nexora-info-card p+p { margin-top:10px; }
-+body.erp-page--ia .nexora-story { padding-left:12px; border-left:2px solid rgba(92,236,255,.46); }
-+body.erp-page--ia .nexora-readonly { display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:7px 9px; border:1px solid rgba(53,229,138,.2); border-radius:999px; color:#a9edc4; background:rgba(53,229,138,.06); font-size:10px; font-weight:750; }
-+body.erp-page--ia .nexora-readonly svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; }
 +body.erp-page--ia .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
-+@media(max-width:920px) { body.erp-page--ia .nexora-layout { grid-template-columns:minmax(0,1fr); } body.erp-page--ia .nexora-side { grid-template-columns:repeat(2,minmax(0,1fr)); } body.erp-page--ia .nexora-side .nexora-info-card:last-child { grid-column:1/-1; } }
-+@media(max-width:640px) { body.erp-page--ia .content { padding:16px 12px 28px; } body.erp-page--ia .nexora-shell { padding:4px 0 20px; } body.erp-page--ia .nexora-header { align-items:flex-start; flex-direction:column; gap:15px; padding:19px; } body.erp-page--ia .nexora-header-actions, body.erp-page--ia .nexora-back-link { width:100%; } body.erp-page--ia .nexora-side { grid-template-columns:1fr; } body.erp-page--ia .nexora-side .nexora-info-card:last-child { grid-column:auto; } body.erp-page--ia .nexora-messages { height:min(48vh,440px); min-height:270px; padding:14px; } body.erp-page--ia .nexora-message { max-width:96%; } body.erp-page--ia .nexora-suggestions { padding:0 12px 13px; } body.erp-page--ia .nexora-composer { padding:11px; } }
++@media(max-width:640px) { body.erp-page--ia .content { padding:16px 12px 28px; } body.erp-page--ia .nexora-shell { padding:4px 0 20px; } body.erp-page--ia .nexora-header { align-items:flex-start; flex-direction:column; gap:15px; padding:19px; } body.erp-page--ia .nexora-header-actions, body.erp-page--ia .nexora-back-link { width:100%; } body.erp-page--ia .nexora-messages { height:min(48vh,440px); min-height:270px; padding:14px; } body.erp-page--ia .nexora-message { max-width:96%; } body.erp-page--ia .nexora-suggestions { padding:0 12px 13px; } body.erp-page--ia .nexora-composer { padding:11px; } }
 +
 +/* Resumo Nexora no dashboard: extensão do painel e dos botões já existentes. */
 +body.erp-page--dashboard .nexora-dashboard-summary { display:grid; gap:8px; margin:0 16px 13px; padding:13px 14px; border:1px solid rgba(255,255,255,.16); border-radius:11px; background:rgba(3,20,44,.22); }
@@ -1731,6 +1705,40 @@ index ca0a191..0000000
 -        },
 -    )
 -    assert response.status_code == 403
+diff --git a/js/sidebar.js b/js/sidebar.js
+index f2e35f7..1590f88 100644
+--- a/js/sidebar.js
++++ b/js/sidebar.js
+@@ -33,6 +33,20 @@
+     return saved;
+   }
+ 
++  function resolveAvatarUrl(value) {
++    const path = String(value || "").trim();
++    if (!path) return "";
++    try {
++      const url = new URL(path);
++      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
++    } catch {
++      const cleanPath = path.replace(/^\/+/, "");
++      const storage = window.banco?.storage;
++      if (!storage || cleanPath.includes("..")) return "";
++      return storage.from("avatars-perfil").getPublicUrl(cleanPath)?.data?.publicUrl || "";
++    }
++  }
++
+   function addCompanyContext(root) {
+     const companyId = currentCompanyId();
+     if (!companyId) return;
+@@ -62,7 +76,7 @@
+     if (roleElement) roleElement.textContent = role || "Conta conectada";
+     if (avatar) {
+       const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("pt-BR") || "U";
+-      const fotoUrl = user.foto_url || user.avatar_url;
++      const fotoUrl = resolveAvatarUrl(user.foto_url || user.avatar_url);
+       if (fotoUrl) {
+         const image = document.createElement("img");
+         image.src = fotoUrl;
 diff --git a/ia/assistant.js b/ia/assistant.js
 new file mode 100644
 index 0000000..62c151f
