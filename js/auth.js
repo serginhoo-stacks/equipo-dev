@@ -57,6 +57,14 @@
       return;
     }
 
+    const termsInput = document.getElementById("aceiteTermos");
+    const adultInput = document.getElementById("maiorIdade");
+    if (!termsInput?.checked || !adultInput?.checked) {
+      showMessage("Para criar a conta, aceite os termos e confirme que tem 18 anos ou mais.", true);
+      (termsInput?.checked ? adultInput : termsInput)?.focus();
+      return;
+    }
+
     const banco = window.banco;
     if (!banco?.auth || typeof banco.auth.signUp !== "function") {
       showMessage(
@@ -74,12 +82,17 @@
     }
 
     try {
-      const redirectUrl = new URL("./login.html", window.location.href).href;
+      const redirectUrl = `${window.SMARTINSPECT_SITE_URL}/login.html`;
       const { data, error } = await banco.auth.signUp({
         email,
         password,
         options: {
-          data: { nome: name },
+          data: {
+            nome: name,
+            aceite_termos_versao: window.SMARTINSPECT_TERMS_VERSION,
+            maior_de_18: true,
+            aceita_marketing: document.getElementById("aceitaMarketing")?.checked === true,
+          },
           emailRedirectTo: redirectUrl,
         },
       });
@@ -100,8 +113,8 @@
       showMessage(readableError(error), true);
     } finally {
       if (submitButton) {
-        submitButton.disabled = false;
         submitButton.removeAttribute("aria-busy");
+        submitButton.disabled = !(termsInput.checked && adultInput.checked);
       }
     }
   });

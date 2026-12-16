@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Cadastre um imóvel vinculado a uma obra no SmartInspect AI.">
     <title>Novo imóvel - SmartInspect AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--novo-imovel">
     <div class="menu-container"></div>
@@ -97,7 +96,7 @@
         </form>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -191,6 +190,7 @@
 
                 const { error } = await cliente.from("imoveis").insert([{
                     obra_id: obraId,
+                    obra_id_num: Number(obraId),
                     empresa_id: empresaId,
                     nome,
                     tipo: document.getElementById("tipo").value,
@@ -207,7 +207,7 @@
                 await carregarObras();
             } catch (erro) {
                 console.error("Erro ao cadastrar imóvel:", erro);
-                const detalhe = [erro?.code, erro?.message, erro?.details].filter(Boolean).join(" — ");
+                const detalhe = [erro?.code, erro?.message, erro?.details].filter(Boolean).join(": ");
                 mostrarMensagem(detalhe || "Não foi possível salvar o imóvel. Confira os dados e tente novamente.", "is-error");
             } finally {
                 botaoSalvar.disabled = false;

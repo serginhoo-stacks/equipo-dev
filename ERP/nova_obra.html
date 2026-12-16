@@ -7,11 +7,10 @@
     <title>Nova obra - SmartInspect AI</title>
 
     <!-- Fonte e identidade visual compartilhada do ERP -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--obras">
     <!-- O menu lateral é carregado pelo script compartilhado do ERP -->
@@ -69,7 +68,7 @@
     </main>
 
     <!-- SCRIPTS DO SUPABASE E DO MENU -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -106,10 +105,6 @@
                 return;
             }
 
-            // A tabela public.obras atual possui somente nome e empresa_id
-            // como campos preenchíveis. Os demais dados deste formulário
-            // ficam preparados para quando o esquema for ampliado.
-
             botaoSalvar.disabled = true;
             mostrarMensagem("Salvando obra…");
 
@@ -121,7 +116,11 @@
 
                 const { error } = await cliente.from("obras").insert([{
                     nome,
-                    empresa_id: empresaId
+                    empresa_id: empresaId,
+                    endereco: document.getElementById("endereco").value.trim() || null,
+                    responsavel: document.getElementById("responsavel").value.trim() || null,
+                    data_inicio: document.getElementById("data_inicio").value || null,
+                    status: document.getElementById("status").value
                 }]);
 
                 if (error) throw error;
@@ -132,8 +131,7 @@
                 }, 900);
             } catch (erro) {
                 console.error("Erro ao cadastrar obra:", erro);
-                const detalhe = [erro?.code, erro?.message, erro?.details].filter(Boolean).join(" — ");
-                mostrarMensagem(detalhe || "Não foi possível cadastrar a obra. Confira os dados e tente novamente.", "is-error");
+                mostrarMensagem("Não foi possível cadastrar a obra. Confira os dados e tente novamente.", "is-error");
                 botaoSalvar.disabled = false;
             }
         });

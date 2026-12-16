@@ -1,10 +1,6 @@
-/* SmartInspect Notifications — fonte única de dados para painel pessoal e ERP. */
+/* SmartInspect Notifications: fonte única de dados para painel pessoal e ERP. */
 (function (global) {
   "use strict";
-
-  function escapeSelector(value) {
-    return String(value || "").replace(/([\\])/g, "\\$1");
-  }
 
   async function currentProfile(db) {
     if (!db?.auth || typeof db.from !== "function") return null;
@@ -18,18 +14,17 @@
 
   async function list(db, profileId, options = {}) {
     if (!db?.from || !profileId) return [];
-    let query = db.from("notificacoes").select("*").eq("usuario_id", profileId).order("criado_em", { ascending: false });
+    let query = db.from("notificacoes").select("*").eq("user_id", profileId).order("criada_em", { ascending: false });
     if (options.limit) query = query.limit(options.limit);
     const { data, error } = await query;
     if (error) throw error;
-    return Array.isArray(data) ? data : [];
-  }
-
-  async function unreadCount(db, profileId) {
-    if (!db?.from || !profileId) return 0;
-    const { count, error } = await db.from("notificacoes").select("id", { count: "exact", head: true }).eq("usuario_id", profileId).eq("lida", false);
-    if (error) throw error;
-    return Number(count || 0);
+    // A tabela guarda os avisos do sistema e os do ERP em colunas diferentes.
+    return (data || []).map((item) => ({
+      ...item,
+      mensagem: item.mensagem || item.corpo || "",
+      lida: item.lida === true || Boolean(item.lida_em),
+      criado_em: item.criado_em || item.criada_em
+    }));
   }
 
   function normalize(value) {
@@ -103,34 +98,115 @@
     return { key: priority, label: fallback[0], priority, icon: fallback[1] };
   }
 
-  function subscribe(db, profileId, onChange, channelName = "smartinspect-notificacoes") {
-    if (!db?.channel || !profileId || typeof onChange !== "function") return null;
-    const safeId = escapeSelector(profileId);
-    const channel = db.channel(`${channelName}-${safeId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes", filter: `usuario_id=eq.${profileId}` }, onChange)
+  async function change(query) {
+    const { error } = await query;
+    if (error) throw error;
+  }
+  const readNow = () => ({ lida: true, lida_em: new Date().toISOString() });
+  const markRead = (db, id) => change(db.from("notificacoes").update(readNow()).eq("id", id));
+  const markAllRead = (db, userId) => change(db.from("notificacoes").update(readNow()).eq("user_id", userId).is("lida_em", null));
+
+  async function remove(db, id) {
+    const { data, error } = await db.from("notificacoes").delete().eq("id", id).select("id");
+    if (error || !data?.length) throw error || new Error("Nada foi excluído.");
+  }
+
+  // Endereço da tela ligada ao aviso. Só aceita páginas do próprio sistema.
+  const inErp = /\/ERP\//.test(global.location.pathname);
+  function link(item) {
+    const target = String(item.dados?.link || "");
+    if (item.tipo === "company_invite") return inErp ? "../painel-pessoal.html" : "";
+    if (!/^[a-z_]+\.html(\?id=\d+)?$/i.test(target)) return "";
+    if (/^(suporte|testes|Atendimento)\.html$/.test(target)) return (inErp ? "../" : "./") + target;
+    const company = String(item.dados?.empresa_id || "");
+    if (!/^[0-9a-f-]{36}$/i.test(company)) return "";
+    return `${inErp ? "" : "./ERP/"}${target}${target.includes("?") ? "&" : "?"}empresa_id=${company}`;
+  }
+
+  /* Aviso no dispositivo, com o site aberto. O celular só aceita avisos feitos pelo arquivo avisos-sw.js. */
+  const root = inErp ? "../" : "./";
+  const supported = "Notification" in global;
+  const worker = () => navigator.serviceWorker ? navigator.serviceWorker.register(`${root}avisos-sw.js`).then(() => navigator.serviceWorker.ready) : Promise.reject(new Error("Sem suporte"));
+
+  async function showOnDevice(item) {
+    if (!supported || Notification.permission !== "granted") return;
+    const options = {
+      body: item.mensagem,
+      icon: new URL(`${root}imagens/favicon.png`, global.location.href).href,
+      tag: String(item.id),
+      data: { url: new URL(link(item) || `${root}painel-pessoal.html`, global.location.href).href },
+    };
+    try {
+      await (await worker()).showNotification(item.titulo, options);
+    } catch (error) {
+      console.warn("Aviso no dispositivo indisponível:", error);
+    }
+  }
+
+  function bindPermission(button, message) {
+    const render = () => {
+      const permission = supported && navigator.serviceWorker && global.isSecureContext ? Notification.permission : "unsupported";
+      button.disabled = permission !== "default";
+      button.textContent = { granted: "Avisos ativados", denied: "Avisos bloqueados", default: "Ativar avisos neste aparelho", unsupported: "Avisos indisponíveis" }[permission];
+      message.textContent = {
+        granted: "Os avisos aparecem enquanto o SmartInspect estiver aberto.",
+        denied: "Você bloqueou os avisos. Para mudar, abra as permissões deste site no navegador.",
+        default: "Receba os avisos mesmo quando estiver em outra aba.",
+        unsupported: "Este navegador não mostra avisos.",
+      }[permission];
+    };
+    render();
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        if (await Notification.requestPermission() === "granted") await showOnDevice({ id: "teste", titulo: "Avisos ativados", mensagem: "Os próximos avisos aparecem aqui." });
+      } catch (error) {
+        console.warn("Permissão de avisos não concedida:", error);
+      }
+      render();
+    });
+  }
+
+  /* Acompanha os avisos de uma pessoa. Uma só ligação por página, com várias telas ouvindo. */
+  const listeners = new Set();
+  let watching = null;
+  let latest = null;
+  const SEEN = "smartinspect:ultimo-aviso";
+  const readSeen = () => { try { return localStorage.getItem(SEEN) || ""; } catch { return ""; } };
+  const saveSeen = (value) => { try { localStorage.setItem(SEEN, value); } catch { /* armazenamento opcional */ } };
+
+  function watch(db, userId, onChange) {
+    listeners.add(onChange);
+    if (watching) {
+      if (latest) onChange(latest);
+      return watching.refresh;
+    }
+    const refresh = async () => {
+      try {
+        latest = await list(db, userId, { limit: 100 });
+      } catch (error) {
+        console.warn("Não foi possível atualizar os avisos:", error?.message || error);
+        listeners.forEach((listener) => listener(null));
+        return;
+      }
+      const newest = latest[0]?.criada_em || "";
+      const seen = readSeen();
+      // Na primeira vez, o que já existia não vira aviso.
+      if (seen) latest.filter((item) => !item.lida && Date.parse(item.criada_em) > Date.parse(seen)).slice(0, 3).forEach(showOnDevice);
+      if (!seen || Date.parse(newest) > Date.parse(seen)) saveSeen(newest || new Date().toISOString());
+      listeners.forEach((listener) => listener(latest));
+    };
+    watching = { refresh };
+    if (global.isSecureContext) worker().catch(() => {});
+    db.channel(`avisos-${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes", filter: `user_id=eq.${userId}` }, refresh)
       .subscribe();
-    return channel;
+    // Reserva para quando a ligação em tempo real cair.
+    setInterval(() => { if (!document.hidden) void refresh(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) void refresh(); });
+    void refresh();
+    return refresh;
   }
 
-  async function markRead(db, id) {
-    if (!db?.from || !id) return;
-    const { error } = await db.from("notificacoes").update({ lida: true }).eq("id", id);
-    if (error) throw error;
-  }
-
-  global.SmartInspectNotifications = { currentProfile, list, unreadCount, notificationMeta, subscribe, markRead };
+  global.SmartInspectNotifications = { currentProfile, notificationMeta, watch, markRead, markAllRead, remove, link, bindPermission };
 })(window);
-
-/* Mantém a API usada pelos módulos existentes que criam alertas. */
-async function criarNotificacao({ titulo, mensagem, categoria = "informativo", prioridade = "informativo", obra_id = null, problema = null, impacto = null, recomendacao = null }) {
-  try {
-    const { data: authData, error: authError } = await banco.auth.getUser();
-    if (authError || !authData?.user) return null;
-    const { data, error } = await banco.from("notificacoes").insert([{ usuario_id: authData.user.id, obra_id, titulo, mensagem, categoria, prioridade, problema, impacto, recomendacao, lida: false }]).select().single();
-    if (error) throw error;
-    return data;
-  } catch (error) {
-    console.error("Erro ao criar notificação:", error);
-    return null;
-  }
-}

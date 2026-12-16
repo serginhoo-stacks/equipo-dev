@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Registre entradas e saídas de materiais do estoque.">
     <title>Movimentar estoque - SmartInspect AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--movimentar-estoque">
     <div class="menu-container"></div>
@@ -54,7 +53,7 @@
                     </label>
                     <label class="erp-stock-field">
                         <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M7 12h10"></path></svg>Quantidade</span>
-                        <input id="quantidade" type="number" min="1" step="1" required placeholder="Ex.: 10">
+                        <input id="quantidade" type="number" min="0.01" step="0.01" required placeholder="Ex.: 10">
                     </label>
                     <label class="erp-stock-field">
                         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path></svg>Responsável</span>
@@ -82,7 +81,7 @@
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -148,8 +147,8 @@
             const qtdMovimentada = Number($("quantidade").value);
             const quantidadeAtual = Number(materialAtual.quantidade || 0);
 
-            if (!Number.isFinite(qtdMovimentada) || !Number.isInteger(qtdMovimentada) || qtdMovimentada <= 0) {
-                mostrarMensagem("Informe uma quantidade inteira maior que zero.", "is-error");
+            if (!Number.isFinite(qtdMovimentada) || qtdMovimentada <= 0) {
+                mostrarMensagem("Informe uma quantidade maior que zero.", "is-error");
                 $("quantidade").focus();
                 return;
             }
@@ -166,23 +165,29 @@
                 novaQuantidade -= qtdMovimentada;
             }
 
+            novaQuantidade = Math.round(novaQuantidade * 100) / 100;
             botao.disabled = true;
             textoBotao.textContent = "Salvando…";
             mostrarMensagem("");
             mostrarMensagemTopo("");
 
             try {
-                const { error: erroUpdate } = await window.banco
+                const { data: sessao, error: erroSessao } = await window.banco.auth.getUser();
+                if (erroSessao || !sessao?.user) throw erroSessao || new Error("Sem sessão");
+                const { data: feitos, error: erroUpdate } = await window.banco
                     .from("estoque")
                     .update({ quantidade: novaQuantidade })
-                    .eq("id", estoqueId);
+                    .eq("id", estoqueId)
+                    .select("id");
                 if (erroUpdate) throw erroUpdate;
+                if (!feitos?.length) throw new Error("SEM_PERMISSAO");
 
                 materialAtual.quantidade = novaQuantidade;
                 $("quantidadeAtual").value = `${formatarNumero(novaQuantidade)} ${materialAtual.unidade || "un"}`;
 
                 const { error: erroLog } = await window.banco.from("movimentacoes_estoque").insert([{
                     estoque_id: estoqueId,
+                    usuario_id: sessao.user.id,
                     tipo,
                     quantidade: qtdMovimentada,
                     responsavel: $("responsavel").value.trim(),
@@ -191,7 +196,7 @@
 
                 if (erroLog) {
                     console.error("Saldo atualizado, mas houve falha ao registrar o histórico:", erroLog);
-                    mostrarMensagem("O saldo foi atualizado, mas o histórico não foi registrado. Evite repetir esta movimentação e confira a tabela movimentacoes_estoque.", "is-warning");
+                    mostrarMensagem("O saldo foi atualizado, mas o histórico não foi registrado. Não repita esta movimentação e avise o suporte.", "is-warning");
                 } else {
                     mostrarMensagem("Movimentação registrada com sucesso.", "is-success");
                 }
@@ -200,7 +205,7 @@
                 window.setTimeout(() => { window.location.href = "estoque.html"; }, erroLog ? 2400 : 1400);
             } catch (erro) {
                 console.error("Erro ao atualizar movimentação:", erro);
-                mostrarMensagem("Não foi possível atualizar o estoque. Confira a conexão e tente novamente.", "is-error");
+                mostrarMensagem(erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem movimentar o estoque." : "Não foi possível atualizar o estoque. Confira a conexão e tente novamente.", "is-error");
                 botao.disabled = false;
                 textoBotao.textContent = "Salvar movimentação";
             }

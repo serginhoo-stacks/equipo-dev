@@ -5,12 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Detalhes de uma inspeção técnica no SmartInspect AI.">
-    <title>Detalhes da inspeção — SmartInspect AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <title>Detalhes da inspeção | SmartInspect AI</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 
 <body class="erp-page--detalhes-inspecao">
@@ -49,12 +48,12 @@
                         </span>
                         <h2 id="informacoesTitulo">Informações da inspeção</h2>
                     </div>
-                    <div class="detail-row"><div class="detail-label">ID</div><div class="detail-value" id="idInspecao">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Obra</div><div class="detail-value" id="obraNome">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Tipo</div><div class="detail-value" id="tipoInspecao">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Data</div><div class="detail-value" id="dataInspecao">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Responsável</div><div class="detail-value" id="responsavel">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value" id="statusInspecao">—</div></div>
+                    <div class="detail-row"><div class="detail-label">ID</div><div class="detail-value" id="idInspecao">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Obra</div><div class="detail-value" id="obraNome">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Tipo</div><div class="detail-value" id="tipoInspecao">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Data</div><div class="detail-value" id="dataInspecao">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Responsável</div><div class="detail-value" id="responsavel">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value" id="statusInspecao">-</div></div>
                 </section>
 
                 <section class="detail-card" aria-labelledby="obraTitulo">
@@ -64,10 +63,10 @@
                         </span>
                         <h2 id="obraTitulo">Obra vinculada</h2>
                     </div>
-                    <div class="detail-row"><div class="detail-label">Nome</div><div class="detail-value" id="obraDetalheNome">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Endereço</div><div class="detail-value" id="obraEndereco">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Responsável</div><div class="detail-value" id="obraResponsavel">—</div></div>
-                    <div class="detail-row"><div class="detail-label">Status da obra</div><div class="detail-value" id="obraStatus">—</div></div>
+                    <div class="detail-row"><div class="detail-label">Nome</div><div class="detail-value" id="obraDetalheNome">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Endereço</div><div class="detail-value" id="obraEndereco">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Responsável</div><div class="detail-value" id="obraResponsavel">-</div></div>
+                    <div class="detail-row"><div class="detail-label">Status da obra</div><div class="detail-value" id="obraStatus">-</div></div>
                 </section>
 
                 <section class="detail-card full" aria-labelledby="observacoesTitulo">
@@ -103,7 +102,7 @@
         <img id="modalImage" src="" alt="Foto da inspeção">
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
     <script>
@@ -125,13 +124,13 @@
             }
 
             function formatarData(data) {
-                if (!data) return "—";
+                if (!data) return "-";
                 const partes = String(data).split("-");
                 return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(data);
             }
 
             function renderizarStatus(status) {
-                if (!status) return "—";
+                if (!status) return "-";
                 const texto = String(status);
                 const normalizado = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                 const classe = normalizado === "pendente" ? "status-pendente" : normalizado === "aprovado" ? "status-aprovado" : normalizado === "reprovado" ? "status-reprovado" : "status-desconhecido";
@@ -147,20 +146,20 @@
                     if (error) throw error;
                     if (!data) throw new Error("Inspeção não encontrada.");
 
-                    $("idInspecao").textContent = data.id ?? "—";
-                    $("tipoInspecao").textContent = data.tipo ?? "—";
+                    $("idInspecao").textContent = data.id ?? "-";
+                    $("tipoInspecao").textContent = data.tipo ?? "-";
                     $("dataInspecao").textContent = formatarData(data.data_inspecao);
-                    $("responsavel").textContent = data.responsavel ?? "—";
+                    $("responsavel").textContent = data.responsavel ?? "-";
                     $("statusInspecao").replaceChildren(renderizarStatus(data.status));
                     $("observacao").textContent = data.observacao || "Nenhuma observação registrada.";
 
                     const obra = data.obras;
                     if (obra) {
-                        $("obraNome").textContent = obra.nome ?? "—";
-                        $("obraDetalheNome").textContent = obra.nome ?? "—";
-                        $("obraEndereco").textContent = obra.endereco ?? "—";
-                        $("obraResponsavel").textContent = obra.responsavel ?? "—";
-                        $("obraStatus").textContent = obra.status ?? "—";
+                        $("obraNome").textContent = obra.nome ?? "-";
+                        $("obraDetalheNome").textContent = obra.nome ?? "-";
+                        $("obraEndereco").textContent = obra.endereco ?? "-";
+                        $("obraResponsavel").textContent = obra.responsavel ?? "-";
+                        $("obraStatus").textContent = obra.status ?? "-";
                         $("subtitulo").textContent = `${obra.nome || "Obra"} · ${data.tipo || "Inspeção"}`;
                     } else {
                         $("obraNome").textContent = "Obra não encontrada";

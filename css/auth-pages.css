@@ -9,7 +9,7 @@
             --si-muted: #91a8bd;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
 
         body {
             background-color: var(--si-bg);
@@ -45,8 +45,6 @@
             inset: 0;
             z-index: -1;
             background:
-                radial-gradient(circle at 10% 20%, rgba(34, 157, 255, 0.15), transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(155, 124, 255, 0.1), transparent 40%),
                 linear-gradient(135deg, rgba(5, 11, 24, 0.9), rgba(5, 11, 24, 0.7));
             pointer-events: none;
         }
@@ -83,8 +81,8 @@
         }
 
         .auth-brand-mark {
-            width: 48px;
-            height: 48px;
+            width: 60px;
+            height: auto;
             object-fit: contain;
             flex-shrink: 0;
         }
@@ -104,12 +102,7 @@
             letter-spacing: -2px;
         }
 
-        .auth-intro h1 span {
-            background: linear-gradient(90deg, var(--si-cyan), var(--si-blue));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        .auth-intro h1 span { color: var(--si-cyan); }
 
         .auth-intro-copy { font-size: 16px; line-height: 1.6; color: var(--si-muted); max-width: 400px; }
         .auth-feature-list { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
@@ -147,7 +140,7 @@
             min-height: 52px;
             border: none;
             border-radius: 12px;
-            background: linear-gradient(135deg, var(--si-cyan), var(--si-blue));
+            background: var(--si-cyan);
             color: #03111d;
             font-size: 15px;
             font-weight: 800;

@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050b18">
-  <title>Nexora — SmartInspect</title>
+  <title>Nexora | SmartInspect</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="icon" type="image/png" href="../imagens/favicon.png">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.93.0/dist/umd/lucide.min.js"></script>
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="app-shell erp-page--ia">
   <div class="menu-container"></div>
@@ -46,6 +48,7 @@
               <button id="nexoraSend" type="submit" aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
             </div>
             <div class="nexora-composer-hint"><span>Enter para enviar · Shift+Enter para nova linha</span><span id="nexoraStatus" class="nexora-status" role="status"></span></div>
+            <p class="nexora-composer-hint">Suas perguntas e um recorte dos registros da empresa são enviados à Cloudflare para gerar a resposta. Não são usados para treinar IA. As respostas podem conter erros.</p>
           </form>
         </section>
 
@@ -53,7 +56,7 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="../js/supabase.js"></script>
   <script src="../js/sidebar.js"></script>
   <script src="../js/config.js"></script>

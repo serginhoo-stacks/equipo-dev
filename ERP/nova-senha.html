@@ -13,6 +13,8 @@
 
 
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 
 
@@ -22,18 +24,18 @@
 <div class="login-background">
 
 
-<div class="login-card">
+<div role="main" class="login-card">
 
 
 <img
-src="../imagens/logo.png"
+src="../imagens/favicon.png"
 class="login-logo"
 alt="SmartInspect AI"
 >
 
 
 <h1>
-🔐 Nova senha
+Nova senha
 </h1>
 
 
@@ -45,7 +47,7 @@ o SmartInspect AI.
 </p>
 
 
-<label>
+<label for="novaSenha">
 Nova senha
 </label>
 
@@ -57,7 +59,7 @@ autocomplete="new-password"
 >
 
 
-<label>
+<label for="confirmarSenha">
 Confirmar nova senha
 </label>
 
@@ -74,19 +76,19 @@ id="btnAlterar"
 onclick="alterarSenha()"
 >
 
-🔐 Alterar senha
+Alterar senha
 
 </button>
 
 
-<p id="mensagem"></p>
+<p id="mensagem" role="alert"></p>
 
 
 <a
 class="voltar"
-href="login.html"
+href="../login.html"
 >
-← Voltar para o login
+Voltar para o login
 </a>
 
 
@@ -96,7 +98,7 @@ href="login.html"
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
 <script src="../js/supabase.js"></script>
 
@@ -138,7 +140,7 @@ document
 if(!senha || !confirmar){
 
 mensagem.innerHTML =
-"⚠️ Preencha os dois campos.";
+"Preencha os dois campos.";
 
 mensagem.className="erro";
 
@@ -149,10 +151,10 @@ return;
 
 /* TAMANHO */
 
-if(senha.length < 6){
+if(senha.length < 8){
 
 mensagem.innerHTML =
-"⚠️ A senha deve ter pelo menos 6 caracteres.";
+"A senha deve ter pelo menos 8 caracteres.";
 
 mensagem.className="erro";
 
@@ -166,7 +168,7 @@ return;
 if(senha !== confirmar){
 
 mensagem.innerHTML =
-"❌ As senhas não são iguais.";
+"As senhas não são iguais.";
 
 mensagem.className="erro";
 
@@ -179,7 +181,7 @@ return;
 
 botao.disabled=true;
 
-botao.innerHTML="⏳ Alterando...";
+botao.innerHTML="Alterando...";
 
 
 /* ALTERAR NO SUPABASE */
@@ -199,13 +201,13 @@ if(error){
 console.error(error);
 
 mensagem.innerHTML =
-"❌ Não foi possível alterar a senha.";
+"Não foi possível alterar a senha.";
 
 mensagem.className="erro";
 
 botao.disabled=false;
 
-botao.innerHTML="🔐 Alterar senha";
+botao.innerHTML="Alterar senha";
 
 return;
 
@@ -215,21 +217,21 @@ return;
 /* SUCESSO */
 
 mensagem.innerHTML =
-"✅ Senha alterada com sucesso!";
+"Senha alterada com sucesso!";
 
 mensagem.className="sucesso";
 
 
 /* SAIR DA SESSÃO */
 
-await banco.auth.signOut();
+await banco.auth.signOut({ scope: "global" });
 
 
 /* VOLTAR PARA LOGIN */
 
 setTimeout(()=>{
 
-window.location.href="login.html";
+window.location.href="../login.html";
 
 },2000);
 

@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Consulte os imóveis cadastrados no SmartInspect AI.">
     <title>Imóveis - SmartInspect AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--imoveis">
     <div class="menu-container"></div>
@@ -38,7 +37,7 @@
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -109,6 +108,12 @@
                 const imagem = document.createElement("img");
                 imagem.className = "erp-property-photo";
                 imagem.src = url;
+                const marca = "/object/public/imoveis/";
+                if (url.includes(marca)) {
+                    // Link temporário: continua funcionando se o bucket virar privado.
+                    const caminho = decodeURIComponent(url.split(marca)[1].split("?")[0]);
+                    window.banco.storage.from("imoveis").createSignedUrl(caminho, 3600).then(({ data }) => { if (data?.signedUrl) imagem.src = data.signedUrl; });
+                }
                 imagem.alt = imovel.nome ? `Foto do imóvel ${imovel.nome}` : "Foto do imóvel";
                 imagem.loading = "lazy";
                 imagem.addEventListener("error", () => {
@@ -126,11 +131,10 @@
                 criarElemento("span", "erp-ui-status", imovel.status || "Sem status")
             );
 
-            const obra = Array.isArray(imovel.obras) ? imovel.obras[0] : imovel.obras;
             const detalhes = document.createElement("dl");
             detalhes.className = "erp-property-data";
             detalhes.append(
-                criarCampo("obra", "Obra", obra?.nome || "Sem obra vinculada"),
+                criarCampo("obra", "Obra", imovel.obra_nome || "Sem obra vinculada"),
                 criarCampo("tipo", "Tipo", imovel.tipo),
                 criarCampo("local", "Endereço", imovel.endereco),
                 criarCampo("cliente", "Cliente", imovel.cliente)
@@ -170,9 +174,15 @@
 
                 const { data, error } = await cliente
                     .from("imoveis")
-                    .select("id, nome, tipo, endereco, cliente, status, observacao, foto, obras(nome)")
+                    .select("id, nome, tipo, endereco, cliente, status, observacao, foto, obra_id, obra_id_num")
+                    .eq("empresa_id", window.smartInspectCompanyId)
                     .order("id", { ascending: false });
                 if (error) throw error;
+
+                const { data: obras, error: erroObras } = await cliente.from("obras").select("id, nome").eq("empresa_id", window.smartInspectCompanyId);
+                if (erroObras) throw erroObras;
+                const nomes = new Map((obras || []).map((obra) => [String(obra.id), obra.nome]));
+                (data || []).forEach((imovel) => { imovel.obra_nome = nomes.get(String(imovel.obra_id || imovel.obra_id_num)); });
 
                 if (!Array.isArray(data) || data.length === 0) {
                     mostrarEstado("Nenhum imóvel cadastrado ainda.");
@@ -198,14 +208,15 @@
 
             botao.disabled = true;
             try {
-                const { error } = await window.banco.from("imoveis").delete().eq("id", id);
+                const { data: feitos, error } = await window.banco.from("imoveis").delete().eq("id", id).select("id");
                 if (error) throw error;
+                if (!feitos?.length) throw new Error("SEM_PERMISSAO");
                 await carregarImoveis();
                 mostrarFeedback("Imóvel excluído com sucesso.", "is-success");
             } catch (erro) {
                 console.error("Erro ao excluir imóvel:", erro);
                 botao.disabled = false;
-                mostrarFeedback("Não foi possível excluir o imóvel. Tente novamente.", "is-error");
+                mostrarFeedback(erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem excluir." : "Não foi possível excluir o imóvel. Tente novamente.", "is-error");
             }
         });
 

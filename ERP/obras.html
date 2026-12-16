@@ -7,11 +7,10 @@
     <title>Obras - SmartInspect AI</title>
 
     <!-- Fonte e identidade visual compartilhada do ERP -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--obras">
     <!-- O menu lateral é carregado pelo script compartilhado do ERP -->
@@ -45,7 +44,7 @@
     </main>
 
     <!-- SCRIPTS DO SUPABASE E DO MENU -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -106,7 +105,7 @@
             const meta = criarElemento("dl", "obra-card-meta");
             meta.append(
                 criarCampoMeta("Responsável", obra.responsavel),
-                criarCampoMeta("Data de início", obra.data_inicio)
+                criarCampoMeta("Data de início", obra.data_inicio && String(obra.data_inicio).slice(0, 10).split("-").reverse().join("/"))
             );
 
             const acoes = criarElemento("div", "obra-card-actions");
@@ -142,6 +141,7 @@
                 const { data, error } = await cliente
                     .from("obras")
                     .select("*")
+                    .eq("empresa_id", window.smartInspectCompanyId)
                     .order("id", { ascending: false });
 
                 if (error) throw error;
@@ -177,40 +177,19 @@
 
             botao.disabled = true;
             try {
-                const { data: inspecciones, error: erroConsulta } = await window.banco
-                    .from("inspecoes")
-                    .select("id")
-                    .eq("obra_id", id);
-                if (erroConsulta) throw erroConsulta;
-
-                for (const inspecao of inspecciones || []) {
-                    const { error: erroFotos } = await window.banco
-                        .from("inspecao_fotos")
-                        .delete()
-                        .eq("inspecao_id", inspecao.id);
-                    if (erroFotos) throw erroFotos;
-
-                    const { error: erroInspecao } = await window.banco
-                        .from("inspecoes")
-                        .delete()
-                        .eq("id", inspecao.id);
-                    if (erroInspecao) throw erroInspecao;
-                }
-
-                const { error: erroImoveis } = await window.banco
-                    .from("imoveis")
-                    .update({ obra_id: null })
-                    .eq("obra_id", id);
-                if (erroImoveis) throw erroImoveis;
-
-                const { error } = await window.banco.from("obras").delete().eq("id", id);
+                // O banco apaga junto as inspeções e as fotos da obra.
+                const { data: feitos, error } = await window.banco.from("obras").delete().eq("id", id).select("id");
                 if (error) throw error;
+                if (!feitos?.length) throw new Error("SEM_PERMISSAO");
+
+                const { error: erroImoveis } = await window.banco.from("imoveis").update({ obra_id: null }).eq("obra_id", id);
+                if (erroImoveis) console.warn("Imóveis continuam ligados à obra excluída:", erroImoveis);
                 mostrarFeedback("Obra excluída com sucesso.", "is-success");
                 await carregarObras();
             } catch (erro) {
                 console.error("Erro ao excluir obra:", erro);
                 botao.disabled = false;
-                mostrarFeedback("Não foi possível excluir a obra. Tente novamente.", "is-error");
+                mostrarFeedback(erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem excluir." : "Não foi possível excluir a obra. Confira se ela ainda tem materiais no estoque.", "is-error");
             }
         });
 

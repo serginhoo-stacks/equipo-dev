@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Controle de materiais, quantidades e movimentações das obras.">
     <title>Estoque - SmartInspect AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--estoque">
     <div class="menu-container"></div>
@@ -38,7 +37,7 @@
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -213,7 +212,8 @@
                 if (!window.banco?.from) throw new Error("Cliente Supabase indisponível.");
                 const { data, error } = await window.banco
                     .from("estoque")
-                    .select("*, obras(nome)")
+                    .select("*, obras!inner(nome)")
+                    .eq("obras.empresa_id", window.smartInspectCompanyId)
                     .order("id", { ascending: false });
                 if (error) throw error;
 
@@ -237,14 +237,15 @@
 
             botao.disabled = true;
             try {
-                const { error } = await window.banco.from("estoque").delete().eq("id", botao.dataset.id);
+                const { data: feitos, error } = await window.banco.from("estoque").delete().eq("id", botao.dataset.id).select("id");
                 if (error) throw error;
+                if (!feitos?.length) throw new Error("SEM_PERMISSAO");
                 await carregarEstoque();
                 mostrarFeedback("Material removido com sucesso.", "is-success");
             } catch (erro) {
                 console.error("Erro ao excluir material:", erro);
                 botao.disabled = false;
-                mostrarFeedback("Não foi possível excluir o material. Ele pode ter movimentações vinculadas.", "is-error");
+                mostrarFeedback(erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem excluir." : "Não foi possível excluir o material. Ele pode ter movimentações vinculadas.", "is-error");
             }
         });
 

@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Registre inspeções técnicas e evidências fotográficas no SmartInspect AI.">
     <title>Nova inspeção - SmartInspect AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--nova-inspecao">
     <div class="menu-container"></div>
@@ -93,7 +92,7 @@
                         <span class="erp-photo-counter" id="photoCounter">0/10</span>
                     </div>
 
-                    <p class="erp-photo-help">Fotografe trincas, fissuras, materiais, acabamentos ou outras ocorrências.</p>
+                    <p class="erp-photo-help">Fotografe trincas, fissuras, materiais, acabamentos ou outras ocorrências. Evite mostrar o rosto de pessoas que não autorizaram.</p>
                     <div class="erp-photo-actions">
                         <button type="button" class="erp-ui-button erp-ui-button--secondary" id="abrirCamera">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h-4l-2 3H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
@@ -145,7 +144,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
 
@@ -328,6 +327,7 @@
                 const { data, error } = await window.banco
                     .from("obras")
                     .select("id, nome")
+                    .eq("empresa_id", window.smartInspectCompanyId)
                     .order("id", { ascending: false });
                 if (error) throw error;
 

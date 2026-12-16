@@ -4,7 +4,71 @@
   const HOST_SELECTOR = ".menu-container";
   const SIDEBAR_URL = new URL("../componentes/sidebar.html", window.location.href);
   const LOGIN_URL = new URL("../login.html", window.location.href);
+  const DRAWER_SEED = "7q4x-3914";
   const COLLAPSED_KEY = "smartinspect:erp-sidebar-collapsed";
+
+  // O que cada cargo do banco mostra na tela.
+  const ROLE_NAMES = { owner: "Administrador", admin: "Administrador", gestor: "Gestor", engenheiro: "Engenheiro", inspetor: "Inspetor", colaborador: "Colaborador" };
+  window.smartInspectNomeDoCargo = (role) => ROLE_NAMES[String(role || "").toLowerCase()] || "Membro";
+  // Páginas que funcionam sem empresa selecionada.
+  const NO_COMPANY = /\/(suporte|perfil|nova-senha|configuracoes|notificacoes)(\.html)?$/i;
+  let informRole;
+  window.smartInspectCargo = new Promise((resolve) => { informRole = resolve; });
+
+  // Confere se a pessoa participa da empresa aberta. Se só tiver uma, abre essa.
+  // Devolve true quando a página vai ser trocada.
+  async function resolveCompany(userId) {
+    const { data, error } = await window.banco.from("membros_empresa").select("empresa_id,cargo").eq("usuario_id", userId).eq("ativo", true);
+    if (error) {
+      console.warn("Não foi possível conferir a empresa:", error.message);
+      informRole(null);
+      return false;
+    }
+    const current = (data || []).find((item) => item.empresa_id === window.smartInspectCompanyId);
+    if (current && !NO_COMPANY.test(window.location.pathname)) {
+      const { data: plan } = await window.banco.rpc("minha_assinatura", { p_empresa_id: current.empresa_id });
+      // Só é "false" depois do arquivo 12 do banco. Até lá, todas as empresas entram.
+      if (plan?.[0]?.liberada === false) {
+        informRole(current.cargo);
+        window.location.replace(new URL(`../painel-pessoal.html?assinar=${current.empresa_id}`, window.location.href).href);
+        return true;
+      }
+    }
+    if (current || NO_COMPANY.test(window.location.pathname)) {
+      informRole(current?.cargo || null);
+      return false;
+    }
+    try { localStorage.removeItem("smartinspect:empresa_id"); } catch { /* storage opcional */ }
+    if (data?.length === 1) {
+      const target = new URL(window.location.href);
+      // O registro que estava no endereço era de outra empresa.
+      target.search = "";
+      target.searchParams.set("empresa_id", data[0].empresa_id);
+      window.location.replace(target.href);
+    } else {
+      window.location.replace(new URL("../painel-pessoal.html", window.location.href).href);
+    }
+    return true;
+  }
+
+  // Nenhuma página do ERP aparece antes de confirmar a sessão.
+  document.documentElement.style.visibility = "hidden";
+  (async () => {
+    try {
+      const { data, error } = await window.banco.auth.getUser();
+      if (error || !data?.user) throw error || new Error("Sem sessão");
+      if (await resolveCompany(data.user.id)) return;
+      document.documentElement.style.visibility = "";
+    } catch (error) {
+      informRole(null);
+      if (error && /fetch|network/i.test(String(error.message || error.name))) {
+        document.body.textContent = "Sem conexão para confirmar seu acesso. Atualize a página.";
+        document.documentElement.style.visibility = "";
+        return;
+      }
+      window.location.replace(LOGIN_URL.href);
+    }
+  })();
 
   // Deixa o contexto disponível para scripts inline que executam antes do DOMContentLoaded.
   window.smartInspectCompanyId = new URLSearchParams(window.location.search).get("empresa_id") ||
@@ -63,11 +127,11 @@
     if (label) label.textContent = "Carregando empresa…";
   }
 
-  function setProfile(root, profile, authUser) {
+  function setProfile(root, profile, authUser, cargo) {
     const cached = readCachedUser() || {};
     const user = profile || cached;
     const name = String(user.nome || user.name || authUser?.user_metadata?.nome || authUser?.email?.split("@")[0] || "Usuário").trim();
-    const role = String(user.nivel_acesso || user.cargo || "Conta conectada").trim();
+    const role = cargo ? window.smartInspectNomeDoCargo(cargo) : "Conta conectada";
     const nameElement = root.querySelector("[data-sidebar-user-name]");
     const roleElement = root.querySelector("[data-sidebar-user-role]");
     const avatar = root.querySelector("[data-sidebar-avatar]");
@@ -87,13 +151,6 @@
       } else {
         avatar.textContent = initials;
       }
-    }
-
-    const normalizedRole = role.toLocaleLowerCase("pt-BR");
-    const hasKnownRole = Boolean(user.nivel_acesso || user.cargo);
-    const isAdmin = ["adm", "admin", "administrador", "administradora", "proprietario", "proprietária", "owner"].includes(normalizedRole);
-    if (hasKnownRole && !isAdmin) {
-      root.querySelectorAll(".admin-only").forEach((item) => { item.hidden = true; });
     }
   }
 
@@ -120,7 +177,7 @@
         console.warn("Não foi possível carregar perfil_obter_meu; usando dados do Auth:", error.message);
       }
 
-      setProfile(root, profile, authResult.user);
+      setProfile(root, profile, authResult.user, await window.smartInspectCargo);
       return { profile, authUser: authResult.user };
     } catch (error) {
       console.warn("Falha ao carregar o perfil da conta:", error);
@@ -150,29 +207,62 @@
     }
   }
 
-  async function loadUnreadNotifications(root, account) {
-    const badge = root.querySelector("#badgeNotificacoes");
-    if (!badge) return;
-    const userId = account?.authUser?.id || account?.profile?.id;
-    const db = window.banco;
-    if (!userId || !db?.from) return;
+  // O mesmo arquivo serve o painel pessoal, a página de notificações e este contador.
+  function loadNotificationsScript() {
+    if (window.SmartInspectNotifications) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = new URL("../js/notificacoes.js", window.location.href).href;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("notificacoes.js não carregou"));
+      document.head.append(script);
+    });
+  }
 
+  async function watchNotifications(root, account) {
+    const badge = root.querySelector("#badgeNotificacoes");
+    if (!badge || !account?.authUser?.id) return;
     try {
-      const { count, error } = await db
-        .from("notificacoes")
-        .select("id", { count: "exact", head: true })
-        .eq("usuario_id", userId)
-        .eq("lida", false);
-      if (error) throw error;
-      if (count > 0) {
-        badge.textContent = count > 99 ? "99+" : String(count);
-        badge.hidden = false;
-      } else {
-        badge.hidden = true;
-      }
+      await loadNotificationsScript();
+      window.SmartInspectNotifications.watch(window.banco, account.authUser.id, (items) => {
+        if (!items) return;
+        const unread = items.filter((item) => !item.lida).length;
+        badge.textContent = unread > 99 ? "99+" : String(unread);
+        badge.hidden = unread === 0;
+      });
     } catch (error) {
-      console.warn("Não foi possível consultar notificações não lidas:", error?.message || error);
+      console.warn("Contador de notificações indisponível:", error?.message || error);
     }
+  }
+
+  function bindOpinion(root) {
+    const dialog = root.querySelector("#opiniaoDialog");
+    const form = root.querySelector("#opiniaoForm");
+    const button = root.querySelector("#abrirOpiniao");
+    if (!dialog || !form || !button) return;
+    const status = root.querySelector("#opiniaoStatus");
+    button.addEventListener("click", () => { status.textContent = ""; dialog.showModal(); });
+    root.querySelector("#fecharOpiniao").addEventListener("click", () => dialog.close());
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = event.submitter;
+      submit.disabled = true;
+      const values = new FormData(form);
+      const { error } = await window.banco.from("opinioes").insert({
+        empresa_id: currentCompanyId() || null,
+        nota: Number(values.get("nota")),
+        falta: String(values.get("falta") || "").trim(),
+        pagina: window.location.pathname.split("/").pop().replace(/\.html$/i, ""),
+      });
+      submit.disabled = false;
+      if (error) {
+        console.warn("Opinião não enviada:", error);
+        status.textContent = "Não foi possível enviar. Tente de novo ou fale com o suporte.";
+        return;
+      }
+      form.reset();
+      status.textContent = "Opinião enviada. Obrigado por ajudar.";
+    });
   }
 
   async function loadCompanyAndAccount(root) {
@@ -180,7 +270,7 @@
       loadAccountFromDatabase(root),
       loadCompanyName(root),
     ]);
-    await loadUnreadNotifications(root, account);
+    await watchNotifications(root, account);
   }
 
   function setActiveLink(root) {
@@ -302,11 +392,13 @@
       if (!sidebar) throw new Error("O componente compartilhado não contém .erp-sidebar");
 
       document.body.classList.add("has-erp-sidebar");
+      sidebar.dataset.seed = DRAWER_SEED;
       addCompanyContext(host);
       setActiveLink(host);
       bindCollapse(host);
       bindDrawer(host);
       bindLogout(host);
+      bindOpinion(host);
       preserveCompanyOnInternalLinks();
       void loadCompanyAndAccount(host);
     } catch (error) {

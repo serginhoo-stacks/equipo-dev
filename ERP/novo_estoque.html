@@ -7,6 +7,8 @@
 <title>Estoque - SmartInspect AI</title>
 <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 
 <body class="erp-page--novo-estoque">
@@ -66,7 +68,7 @@
     </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script src="../js/supabase.js"></script>
 <script src="../js/sidebar.js"></script>
 
@@ -80,7 +82,7 @@
     // Carregar Obras
     async function carregarObras() {
         const select = $("obra");
-        const { data, error } = await banco.from("obras").select("*").order("id", { ascending: false });
+        const { data, error } = await banco.from("obras").select("id,nome").eq("empresa_id", window.smartInspectCompanyId).order("id", { ascending: false });
 
         if (error) {
             select.innerHTML = `<option value="">Não foi possível carregar as obras</option>`;
@@ -191,13 +193,14 @@
             }
 
             if (estoqueId) {
-                const { error } = await banco.from("estoque").update(dados).eq("id", estoqueId);
+                const { data: feitos, error } = await banco.from("estoque").update(dados).eq("id", estoqueId).select("id");
                 if (error) throw error;
+                if (!feitos?.length) throw new Error("Só administradores da empresa podem alterar materiais.");
                 mensagem.textContent = "Material atualizado com sucesso.";
             } else {
-                // Como tiramos o getUsuario(), usamos um valor padrão
-                dados.responsavel = "Usuário"; 
-                
+                const { data: perfil } = await banco.rpc("perfil_obter_meu");
+                dados.responsavel = (Array.isArray(perfil) ? perfil[0] : perfil)?.nome || "Não informado";
+
                 const { error } = await banco.from("estoque").insert([dados]);
                 if (error) throw error;
                 mensagem.textContent = "Material cadastrado com sucesso.";

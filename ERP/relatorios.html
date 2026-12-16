@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../css/style.css">
 
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--relatorios">
 
@@ -32,7 +34,7 @@
         <div class="reports-section-heading"><span class="reports-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l10.8-10.8-4-4L4 16Zm8.8-9.8 4 4M14 4l1.5-1.5a2.1 2.1 0 0 1 3 3L17 7"></path></svg></span><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Editar relatório</h2><p>Revise os dados antes de gerar ou enviar o documento.</p></div></div>
         <div class="report-editor">
             <label>Número do relatório<input id="numeroRelatorio" type="text" readonly></label>
-            <label>E-mail do destinatário<input id="destinatario" type="email" placeholder="exemplo@email.com"></label>
+            <label>E-mail do destinatário<input id="destinatario" type="email" placeholder="exemplo@email.com" aria-describedby="destinatarioUso"><small id="destinatarioUso" class="nota-dados">O relatório e as fotos vão para este endereço. Confira antes de enviar.</small></label>
             <label>Assunto do e-mail<input id="assunto" type="text" placeholder="Relatório de inspeção"></label>
             <label>Responsável técnico<input id="editorResponsavel" type="text"></label>
             <label>Tipo da inspeção<input id="editorTipo" type="text"></label>
@@ -58,8 +60,8 @@
     </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
 <script src="../js/supabase.js"></script>
 <!-- O SCRIPT DO MENU LATERAL ESTÁ AQUI -->
 <script src="../js/sidebar.js"></script>
@@ -77,7 +79,8 @@
     async function carregarInspecoes() {
         const { data, error } = await banco
         .from("inspecoes")
-        .select(`id, tipo, data_inspecao, responsavel, observacao, status, obra_id, obras(nome, endereco)`)
+        .select(`id, tipo, data_inspecao, responsavel, observacao, status, obra_id, obras!inner(nome, endereco)`)
+        .eq("obras.empresa_id", window.smartInspectCompanyId)
         .order("id", { ascending: false });
 
         if (error) {
@@ -97,7 +100,7 @@
                 <div>
                     <p><b>INSPEÇÃO #${inspecao.id}</b></p>
                     <h2>${esc(inspecao.tipo || "Inspeção")} - ${esc(inspecao.obras?.nome || "Sem obra")}</h2>
-                    <p class="report-row-meta">Data: ${esc(inspecao.data_inspecao || "-")}<span>Responsável: ${esc(inspecao.responsavel || "-")}</span><span>Status: <span class="status-badge">${esc(inspecao.status || "Pendente")}</span></span></p>
+                    <p class="report-row-meta">Data: ${esc(inspecao.data_inspecao ? String(inspecao.data_inspecao).slice(0, 10).split("-").reverse().join("/") : "-")}<span>Responsável: ${esc(inspecao.responsavel || "-")}</span><span>Status: <span class="status-badge">${esc(inspecao.status || "Pendente")}</span></span></p>
                 </div>
                 <button class="report-button report-button--secondary" onclick="abrirEditor(${inspecao.id})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l10.8-10.8-4-4L4 16Zm8.8-9.8 4 4M14 4l1.5-1.5a2.1 2.1 0 0 1 3 3L17 7"></path></svg>Editar relatório</button>
             </div>
@@ -192,15 +195,31 @@
             `Tipo: ${dados.tipo || "-"}`, `Responsável: ${dados.responsavel || "-"}`, `Status: ${dados.status || "-"}`
         ];
 
-        linhas.forEach(linha => { pdf.text(linha, 20, y); y += 10; });
+        const escrever = (itens, passo) => itens.forEach(item => {
+            if (y > 275) { pdf.addPage(); y = 20; }
+            pdf.text(item, 20, y); y += passo;
+        });
+        escrever(linhas.flatMap(linha => pdf.splitTextToSize(linha, 170)), 8);
 
-        y += 5; pdf.setFontSize(12); pdf.text("Observações:", 20, y); y += 8;
+        y += 5; pdf.setFontSize(12); escrever(["Observações:"], 8);
         pdf.setFontSize(10); const observacoes = pdf.splitTextToSize(dados.observacao || "Nenhuma observação.", 170);
-        pdf.text(observacoes, 20, y); y += observacoes.length * 6 + 12;
+        escrever(observacoes, 6); y += 10;
 
-        pdf.setFontSize(12); pdf.text("Mensagem ao destinatário:", 20, y); y += 8;
+        pdf.setFontSize(12); escrever(["Mensagem ao destinatário:"], 8);
         pdf.setFontSize(10); const mensagem = pdf.splitTextToSize(dados.mensagem || "Nenhuma mensagem personalizada.", 170);
-        pdf.text(mensagem, 20, y);
+        escrever(mensagem, 6);
+
+        pdf.setProperties({ title: `Relatório ${dados.numero}`, creator: "SmartInspect", keywords: `SI7Q4X-${inspecaoAtual.id}` });
+        for (let pagina = 1; pagina <= pdf.getNumberOfPages(); pagina += 1) {
+            pdf.setPage(pagina);
+            pdf.saveGraphicsState();
+            pdf.setGState(new pdf.GState({ opacity: 0.07 }));
+            pdf.setFontSize(54);
+            pdf.text("SmartInspect", 105, 165, { align: "center", angle: 45 });
+            pdf.restoreGraphicsState();
+            pdf.setFontSize(8);
+            pdf.text(`Gerado no SmartInspect | ${dados.numero} | Página ${pagina} de ${pdf.getNumberOfPages()}`, 20, 290);
+        }
 
         return { pdf, numero: dados.numero, dados };
     }

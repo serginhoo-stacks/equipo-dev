@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard — SmartInspect</title>
+<title>Dashboard | SmartInspect</title>
 <!-- Ajuste do caminho do CSS para voltar uma pasta -->
 <link rel="stylesheet" href="../css/style.css">
 
-<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/lucide@1.93.0/dist/umd/lucide.min.js"></script>
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="app-shell dashboard-page erp-page--dashboard">
 <!-- SIDEBAR -->
@@ -19,12 +21,12 @@
     <header class="dashboard-header">
         <div>
             <p class="dashboard-kicker">Visão geral</p>
-            <h1>Bom dia, <span id="greetingName">usuário</span></i></h1>
+            <h1><span id="greetingTime">Olá</span>, <span id="greetingName">usuário</span></h1>
         </div>
         <div class="dashboard-actions">
             <label class="dashboard-search" aria-label="Pesquisar">
                 <i data-lucide="search" size="16"></i>
-                <input type="search" placeholder="Pesquisar...">
+                <input type="search" aria-label="Pesquisar" placeholder="Pesquisar obra ou inspeção">
             </label>
             <a class="dashboard-icon-button" href="notificacoes.html" data-company-context title="Notificações" aria-label="Abrir notificações"><i data-lucide="bell" size="17"></i><span id="dashboardNotificationBadge" class="dashboard-notification-badge" hidden>0</span></a>
             <div class="dashboard-user">
@@ -37,11 +39,11 @@
 
 
     <section class="dashboard-metrics" aria-label="Indicadores principais">
-        <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="building-2" size="17"></i></div><span class="dashboard-metric-label">Obras ativas</span><strong id="totalObras" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros cadastrados</small></article>
+        <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="building-2" size="17"></i></div><span class="dashboard-metric-label">Obras ativas</span><strong id="totalObras" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Planejadas ou em andamento</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon green"><i data-lucide="clipboard-check" size="17"></i></div><span class="dashboard-metric-label">Inspeções</span><strong id="totalInspecoes" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Inspeções registradas</small></article>
-        <article class="dashboard-metric"><div class="dashboard-metric-icon red"><i data-lucide="triangle-alert" size="17"></i></div><span class="dashboard-metric-label">Não conformidades</span><strong id="totalProblemas" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros encontrados</small></article>
-        <article class="dashboard-metric"><div class="dashboard-metric-icon orange"><i data-lucide="clock-alert" size="17"></i></div><span class="dashboard-metric-label">Pendências</span><strong id="totalPendencias" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Aguardando atenção</small></article>
-        <article class="dashboard-metric"><div class="dashboard-metric-icon purple"><i data-lucide="users" size="17"></i></div><span class="dashboard-metric-label">Funcionários</span><strong id="totalFuncionarios" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Equipe Online</small></article>
+        <article class="dashboard-metric"><div class="dashboard-metric-icon red"><i data-lucide="triangle-alert" size="17"></i></div><span class="dashboard-metric-label">Não conformidades</span><strong id="totalProblemas" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Inspeções reprovadas</small></article>
+        <article class="dashboard-metric"><div class="dashboard-metric-icon orange"><i data-lucide="clock-alert" size="17"></i></div><span class="dashboard-metric-label">Pendências</span><strong id="totalPendencias" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Inspeções pendentes</small></article>
+        <article class="dashboard-metric"><div class="dashboard-metric-icon team"><i data-lucide="users" size="17"></i></div><span class="dashboard-metric-label">Equipe</span><strong id="totalFuncionarios" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Pessoas com acesso</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="package" size="17"></i></div><span class="dashboard-metric-label">Estoque</span><strong id="totalEstoque" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Itens cadastrados</small></article>
         <article class="dashboard-metric"><div class="dashboard-metric-icon"><i data-lucide="house" size="17"></i></div><span class="dashboard-metric-label">Imóveis</span><strong id="totalImoveis" class="dashboard-metric-value"><span class="skeleton"></span></strong><small class="dashboard-metric-note">Registros cadastrados</small></article>
     </section>
@@ -53,7 +55,7 @@
         </article>
         <article class="dashboard-panel ai-panel">
             <div class="dashboard-panel-header"><div><span class="ai-badge"><i data-lucide="sparkles" size="12"></i> SmartInspect </span><h2 class="dashboard-ai-title">Análises inteligentes</h2><p>Insights para decisões mais rápidas nas suas inspeções.</p></div></div>
-            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">—</strong><span>Inspeções consultadas</span></div><div class="ai-metric"><strong id="aiProblems">—</strong><span>Itens abaixo do mínimo</span></div></div></div><div class="nexora-dashboard-summary"><p id="nexoraDashboardSummary" role="status" aria-live="polite">Gere um resumo com base nos registros autorizados da empresa selecionada.</p><small id="nexoraSummaryMeta">A Nexora não altera dados. A análise é solicitada somente quando você clicar.</small></div><div class="nexora-dashboard-actions"><button id="nexoraSummaryButton" class="dashboard-button" type="button">Gerar resumo</button><a class="nexora-dashboard-link" href="ia.html" data-company-context>Conversar com a Nexora →</a></div>
+            <div class="dashboard-panel-content"><div class="ai-metrics"><div class="ai-metric"><strong id="aiAnalyses">-</strong><span>Inspeções consultadas</span></div><div class="ai-metric"><strong id="aiProblems">-</strong><span>Itens abaixo do mínimo</span></div></div></div><div class="nexora-dashboard-summary"><p id="nexoraDashboardSummary" role="status" aria-live="polite">Gere um resumo com base nos registros autorizados da empresa selecionada.</p><small id="nexoraSummaryMeta">A Nexora não altera dados. A análise é solicitada somente quando você clicar.</small></div><div class="nexora-dashboard-actions"><button id="nexoraSummaryButton" class="dashboard-button" type="button">Gerar resumo</button><a class="nexora-dashboard-link" href="ia.html" data-company-context>Conversar com a Nexora</a></div>
         </article>
     </section>
 
@@ -62,13 +64,13 @@
         <div id="worksList" class="dashboard-panel-content works-grid"><div class="dashboard-list-empty">Carregando obras...</div></div>
     </section>
     <section class="dashboard-section dashboard-panel">
-        <div class="dashboard-panel-header"><div><h2>Pendências que precisam de atenção</h2><p>Itens encontrados nos registros disponíveis</p></div><i data-lucide="list-checks" size="20" class="dashboard-icon-accent"></i></div>
-        <div id="priorityList" class="dashboard-panel-content"><div class="dashboard-list-empty">Carregando pendências...</div></div>
+        <div class="dashboard-panel-header"><div><h2>Pendências que precisam de atenção</h2><p>Inspeções pendentes ou reprovadas</p></div><i data-lucide="list-checks" size="20" class="dashboard-icon-accent"></i></div>
+        <div id="priorityList" class="dashboard-panel-content"><div class="dashboard-list-empty">Carregando inspeções...</div></div>
     </section>
 
     <footer class="dashboard-footer"><strong>SmartInspect</strong><br>Desenvolvido por <strong>Grupo MonteiroMelo</strong><br> Sistema de Inspeção Inteligente
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <!-- APENAS O SUPABASE, SEM OS SCRIPTS DE LOGIN ANTIGOS -->
 <script src="../js/supabase.js"></script>
 <script src="../js/notificacoes.js"></script>
@@ -78,160 +80,159 @@
 <script src="../js/dashboard-summary.js"></script>
 
 <script>
-/* SmartInspect AI — Dashboard data layer */
+/* Dados do painel inicial. Cada indicador vem de uma tabela que existe no banco. */
 (function(){
     "use strict";
 
-    const state = { inspections: [], works: [], problems: [], stock: [], properties: [], users: [], notifications: [], currentProfile: null, errors: {}, chartDays: 7 };
+    const state = { inspections: [], works: [], errors: {}, totals: {}, chartDays: 7, search: "" };
+    const PAGE = 1000;
     const $ = (id) => document.getElementById(id);
     const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[char]));
-    const asArray = (result) => Array.isArray(result?.data) ? result.data : [];
-    const initials = (name) => String(name || "U").trim().split(/\s+/).slice(0,2).map((part) => part[0]).join("").toUpperCase();
-    const field = (row, names, fallback = "") => { for (const name of names) if (row?.[name] !== undefined && row[name] !== null && row[name] !== "") return row[name]; return fallback; };
+    const plain = (value) => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR");
     const setText = (id, value) => { if ($(id)) $(id).textContent = value; };
-    const isClosed = (row) => /conclu|resolvid|fechad|cancelad|inativ/i.test(String(field(row,["status","situacao"],"")));
-    const activeWorks = () => state.works.filter((work) => !isClosed(work));
-    const openProblems = () => state.problems.filter((problem) => !isClosed(problem));
-    
-    function isOnline(user){
-        if (!user?.auth_id || !user?.ultimo_heartbeat) return false;
-        const heartbeat = new Date(user.ultimo_heartbeat).getTime();
-        return Number.isFinite(heartbeat) && Date.now() - heartbeat <= 60000;
-    }
+    const isActive = (work) => !/conclu|finaliz|encerrad|cancelad|inativ/.test(plain(work.status));
+    const isRejected = (item) => /reprov|nao.?conform/.test(plain(item.status));
+    const isPending = (item) => /pendent|abert|andamento/.test(plain(item.status));
+    const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const inspectionDay = (item) => item.data_inspecao ? String(item.data_inspecao).slice(0, 10) : item.created_at ? dayKey(new Date(item.created_at)) : "";
+    const showDay = (value) => value ? value.split("-").reverse().join("/") : "Sem data";
+    const workName = (item) => (Array.isArray(item.obras) ? item.obras[0] : item.obras)?.nome || "Obra não informada";
+    const matches = (...values) => !state.search || values.some((value) => plain(value).includes(state.search));
 
-    function currentUser(){
-        try { return JSON.parse(localStorage.getItem("usuario") || "null"); } catch { return null; }
-    }
-
-    function hydrateHeader(){
-        const user = currentUser();
-        const name = field(user, ["nome", "name"], "usuário");
-        setText("dashboardUserName", name);
-        setText("dashboardUserRole", field(user, ["nivel_acesso", "cargo"], "usuário"));
-        setText("greetingName", name.split(" ")[0]);
-        const avatar = $("dashboardAvatar");
-        if (avatar) {
-            const photo = field(user, ["foto_url", "avatar_url"], "");
-            if (photo) avatar.innerHTML = `<img src="${esc(photo)}" alt="${esc(name)}" onerror="this.parentElement.textContent='${esc(initials(name))}'">`;
-            else avatar.textContent = initials(name);
+    // O banco entrega no máximo 1.000 linhas por vez.
+    async function readAll(query){
+        const rows = [];
+        for (let start = 0; ; start += PAGE) {
+            const { data, error } = await query().range(start, start + PAGE - 1);
+            if (error) throw error;
+            rows.push(...(data || []));
+            if (!data || data.length < PAGE) return rows;
         }
     }
 
-    async function queryTable(table){
-        try {
-            const result = await banco.from(table).select("*").eq("empresa_id", window.smartInspectCompanyId);
-            if (result.error) { console.error(`Erro ao consultar ${table}:`, result.error); return {data:[], error:result.error}; }
-            return {data:asArray(result)};
-        } catch (error) { console.error(`Erro ao consultar ${table}:`, error); return {data:[], error}; }
+    async function countRows(query){
+        const { count, error } = await query;
+        if (error) throw error;
+        return count || 0;
     }
 
-    async function loadCurrentProfile(){
-        try {
-            const profile = window.SmartInspectNotifications ? await window.SmartInspectNotifications.currentProfile(banco) : null;
-            if (profile) { state.currentProfile = profile; localStorage.setItem("usuario", JSON.stringify(profile)); hydrateHeader(); }
-            return profile;
-        } catch (error) { console.warn("Não foi possível carregar o perfil atual:", error); return null; }
+    async function attempt(name, task){
+        try { return await task(); }
+        catch (error) { console.error(`Erro ao consultar ${name}:`, error); state.errors[name] = error; return null; }
     }
 
-    async function loadNotifications(profile){
-        if (!profile?.id || !window.SmartInspectNotifications) return;
+    async function loadHeader(){
+        const hour = new Date().getHours();
+        setText("greetingTime", hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite");
         try {
-            state.notifications = await window.SmartInspectNotifications.list(banco, profile.id, { limit: 6 });
-            const unread = state.notifications.filter((item) => !item.lida).length;
-            const badge = $("dashboardNotificationBadge");
-            if (badge) { badge.textContent = unread > 99 ? "99+" : String(unread); badge.hidden = unread === 0; }
-        } catch (error) { state.errors.notificacoes = error; state.notifications = []; }
+            const profile = await window.SmartInspectNotifications.currentProfile(banco);
+            if (!profile) return;
+            const name = String(profile.nome || profile.email?.split("@")[0] || "Usuário").trim();
+            const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("pt-BR");
+            setText("dashboardUserName", name);
+            setText("greetingName", name.split(/\s+/)[0]);
+            setText("dashboardAvatar", initials);
+            const path = String(profile.avatar_url || "");
+            if (path && !path.includes("..")) {
+                const image = document.createElement("img");
+                image.alt = "";
+                image.onerror = () => setText("dashboardAvatar", initials);
+                image.src = /^https?:\/\//i.test(path) ? path : banco.storage.from("avatars-perfil").getPublicUrl(path.replace(/^\/+/, "")).data.publicUrl;
+                $("dashboardAvatar").replaceChildren(image);
+            }
+            window.SmartInspectNotifications.watch(banco, profile.id, (items) => {
+                if (!items) return;
+                const unread = items.filter((item) => !item.lida).length;
+                setText("dashboardNotificationBadge", unread > 99 ? "99+" : String(unread));
+                $("dashboardNotificationBadge").hidden = unread === 0;
+            });
+        } catch (error) { console.warn("Não foi possível carregar o perfil:", error); }
     }
 
     function updateMetrics(){
-        setText("totalObras", state.errors.obras ? "—" : activeWorks().length);
-        setText("totalInspecoes", state.errors.inspecoes ? "—" : state.inspections.length);
-        setText("totalProblemas", state.errors.nao_conformidades ? "—" : state.problems.length);
-        setText("totalFuncionarios", state.errors.usuarios ? "—" : state.users.length);
-        setText("totalEstoque", state.errors.estoque ? "—" : state.stock.length);
-        setText("totalImoveis", state.errors.imoveis ? "—" : state.properties.length);
-        setText("totalPendencias", state.errors.nao_conformidades ? "—" : openProblems().length);
-        setText("summaryText", state.errors.obras || state.errors.inspecoes || state.errors.nao_conformidades ? "Não foi possível carregar todos os dados para gerar o resumo." : state.inspections.length || state.works.length || state.problems.length ? `Há ${state.inspections.length} inspeções registradas em ${activeWorks().length} obras, com ${openProblems().length} pendências para acompanhamento.` : "Não existem dados suficientes para gerar o resumo.");
+        const value = (name, number) => state.errors[name] ? "-" : String(number);
+        setText("totalObras", value("obras", state.works.filter(isActive).length));
+        setText("totalInspecoes", value("inspecoes", state.inspections.length));
+        setText("totalProblemas", value("inspecoes", state.inspections.filter(isRejected).length));
+        setText("totalPendencias", value("inspecoes", state.inspections.filter(isPending).length));
+        setText("totalFuncionarios", value("equipe", state.totals.equipe));
+        setText("totalEstoque", value("estoque", state.totals.estoque));
+        setText("totalImoveis", value("imoveis", state.totals.imoveis));
     }
 
     function renderChart(){
         const chart = $("inspectionChart");
-        if (!chart) return;
-        const days = state.chartDays;
-        const now = new Date(); now.setHours(23,59,59,999);
+        const empty = (text) => { chart.className = "dashboard-chart-empty"; chart.textContent = text; };
+        if (state.errors.inspecoes) { empty("Não foi possível carregar este indicador."); return; }
+        const totals = new Map();
+        state.inspections.forEach((item) => { const key = inspectionDay(item); totals.set(key, (totals.get(key) || 0) + 1); });
         const points = [];
-        for(let index=days-1; index>=0; index--){
-            const date = new Date(now); date.setDate(now.getDate()-index); date.setHours(0,0,0,0);
-            const next = new Date(date); next.setDate(date.getDate()+1);
-            const total = state.inspections.filter((item) => { const value = field(item,["data_inspecao","created_at","data"],""); const time = new Date(value).getTime(); return time >= date.getTime() && time < next.getTime(); }).length;
-            points.push({label: date.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"}), total});
+        for (let index = state.chartDays - 1; index >= 0; index--) {
+            const date = new Date();
+            date.setHours(12, 0, 0, 0);
+            date.setDate(date.getDate() - index);
+            points.push({ label: date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }), total: totals.get(dayKey(date)) || 0 });
         }
-        if (state.errors.inspecoes) { chart.outerHTML = '<div id="inspectionChart" class="dashboard-chart-empty">Não foi possível carregar este indicador.</div>'; return; }
-        const max = Math.max(...points.map((point)=>point.total), 0);
-        if (!state.inspections.length || !max) { chart.outerHTML = '<div id="inspectionChart" class="dashboard-chart-empty">Não há dados suficientes para exibir o gráfico.</div>'; return; }
+        const max = Math.max(...points.map((point) => point.total));
+        if (!max) { empty("Nenhuma inspeção neste período."); return; }
+        const step = Math.ceil(points.length / 8);
         chart.className = "dashboard-chart";
         chart.style.setProperty("--chart-columns", points.length);
-        chart.innerHTML = points.map((point) => `<div class="dashboard-chart-bar" style="height:${Math.max(3, Math.round(point.total / max * 100))}%" title="${point.total} inspeções"><span>${esc(point.label)}</span></div>`).join("");
+        chart.innerHTML = points.map((point, index) => `<div class="dashboard-chart-bar" style="height:${point.total ? Math.max(6, Math.round(point.total / max * 100)) : 0}%" title="${esc(point.label)}: ${point.total}">${index % step ? "" : `<span>${esc(point.label)}</span>`}</div>`).join("");
     }
 
     function renderProblems(){
         const target = $("priorityList");
-        if (!target) return;
-        const rows = openProblems().slice(0,5);
-        if (state.errors.nao_conformidades) { target.innerHTML = '<div class="dashboard-error">Não foi possível carregar este indicador.</div>'; return; }
-        if (!rows.length) { target.innerHTML = '<div class="dashboard-list-empty">Nenhuma pendência cadastrada ou dados ainda não disponíveis.</div>'; return; }
-        target.innerHTML = `<div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Prioridade</th><th>Problema</th><th>Obra</th><th>Status</th></tr></thead><tbody>${rows.map((item) => {
-            const priority = String(field(item,["prioridade","nivel"],"normal")).toLowerCase();
-            const tone = /alta|urgente|high/.test(priority) ? "high" : /m[eé]dia|medium/.test(priority) ? "medium" : "low";
-            return `<tr><td><span class="priority ${tone}">${esc(field(item,["prioridade","nivel"],"Não informado"))}</span></td><td>${esc(field(item,["titulo","descricao","problema","observacao"],"Não informado"))}</td><td>${esc(field(item,["obra_nome","obra","obra_id"],"Não informado"))}</td><td><span class="status-tag">${esc(field(item,["status","situacao"],"Não informado"))}</span></td></tr>`;
-        }).join("")}</tbody></table></div>`;
+        if (state.errors.inspecoes) { target.innerHTML = '<div class="dashboard-error">Não foi possível carregar este indicador.</div>'; return; }
+        const rows = state.inspections
+            .filter((item) => (isRejected(item) || isPending(item)) && matches(item.tipo, workName(item), item.status, item.responsavel))
+            .sort((a, b) => Number(isRejected(b)) - Number(isRejected(a)))
+            .slice(0, 5);
+        if (!rows.length) { target.innerHTML = `<div class="dashboard-list-empty">${state.search ? "Nenhum resultado para a pesquisa." : "Nenhuma inspeção pendente ou reprovada."}</div>`; return; }
+        target.innerHTML = `<div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Situação</th><th>Inspeção</th><th>Obra</th><th>Data</th></tr></thead><tbody>${rows.map((item) =>
+            `<tr><td><span class="priority ${isRejected(item) ? "high" : "medium"}">${esc(item.status)}</span></td><td><a class="work-link work-link--inline" href="detalhes_inspecao.html?id=${encodeURIComponent(item.id)}">${esc(item.tipo || "Inspeção")}</a></td><td>${esc(workName(item))}</td><td>${esc(showDay(inspectionDay(item)))}</td></tr>`
+        ).join("")}</tbody></table></div>`;
     }
 
     function renderWorks(){
         const target = $("worksList");
-        if (!target) return;
-        const works = activeWorks();
         if (state.errors.obras) { target.innerHTML = '<div class="dashboard-error">Não foi possível carregar este indicador.</div>'; return; }
-        if (!works.length) { target.innerHTML = '<div class="dashboard-list-empty">Você ainda não possui obras cadastradas.</div>'; return; }
-        target.innerHTML = works.slice(0,6).map((work) => {
-            const progress = Number(field(work,["progresso","percentual","progresso_percentual"],NaN));
-            const hasProgress = Number.isFinite(progress) && progress >= 0 && progress <= 100;
-            const inspections = state.inspections.filter((item) => String(field(item,["obra_id","id_obra"],"")) === String(work.id)).length;
-            return `<article class="work-card"><h3>${esc(field(work,["nome","titulo"],"Obra sem nome"))}</h3><p>${esc(field(work,["responsavel","responsavel_nome"],"Responsável não informado"))}</p>${hasProgress ? `<div class="work-progress"><span style="width:${progress}%"></span></div><div class="work-meta"><span>${progress}% concluído</span><span>${inspections} inspeções</span></div>` : `<div class="work-progress"><span class="work-progress-bar--empty"></span></div><div class="work-meta"><span>Progresso não informado</span><span>${inspections} inspeções</span></div>`}<a class="work-link" href="detalhes_obra.html?id=${encodeURIComponent(work.id || "")}">Ver obra <i data-lucide="arrow-up-right"></i></a></article>`;
+        const works = state.works.filter((work) => isActive(work) && matches(work.nome, work.responsavel, work.endereco, work.status));
+        if (!works.length) { target.innerHTML = `<div class="dashboard-list-empty">${state.search ? "Nenhum resultado para a pesquisa." : "Nenhuma obra ativa cadastrada."}</div>`; return; }
+        target.innerHTML = works.slice(0, 6).map((work) => {
+            const total = state.inspections.filter((item) => String(item.obra_id) === String(work.id)).length;
+            return `<article class="work-card"><h3>${esc(work.nome || "Obra sem nome")}</h3><p>${esc(work.responsavel || "Responsável não informado")}</p><div class="work-meta"><span>${esc(work.status || "Sem status")}</span><span>${total} ${total === 1 ? "inspeção" : "inspeções"}</span></div><a class="work-link" href="detalhes_obra.html?id=${encodeURIComponent(work.id)}">Ver obra</a></article>`;
         }).join("");
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function renderUsers(){
-        const target = $("usuariosOnline"); if (!target) return;
-        const online = state.users.filter(isOnline);
-        if (!online.length) { target.innerHTML = '<div class="dashboard-list-empty">Nenhum membro da equipe está online no momento.</div>'; return; }
-        target.innerHTML = online.slice(0,8).map((user) => { const name=field(user,["nome","name"],"Usuário"); const photo=field(user,["foto_url"],""); return `<div class="online-user"><div class="online-avatar">${photo ? `<img src="${esc(photo)}" alt="${esc(name)}" onerror="this.parentElement.textContent='${esc(initials(name))}'">` : esc(initials(name))}</div><div><span class="online-name">${esc(name)}</span><span class="online-role">${esc(field(user,["nivel_acesso","cargo"],"Usuário"))}</span></div><span class="online-status">Online</span></div>`; }).join("");
-    }
-
-    function renderRecentActivity(){
-        const target = $("recentActivity"); if (!target) return;
-        if (!state.notifications.length) { target.innerHTML = '<div class="dashboard-list-empty">Nenhuma atividade recente para exibir.</div>'; return; }
-        target.innerHTML = `<div class="dashboard-activity-list">${state.notifications.slice(0,5).map((item) => { const meta = window.SmartInspectNotifications?.notificationMeta(item) || { key:"informativo", label:"Informativo", icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>'}; const iconName = meta.key === "nao-conforme" ? "triangle-alert" : meta.key === "nova-inspecao" ? "clipboard-check" : meta.key === "concluido" ? "circle-check" : meta.key === "atencao" ? "clock-alert" : "bell"; return `<div class="dashboard-activity-item ${meta.key} ${item.lida ? "is-read" : "is-unread"}"><span class="dashboard-activity-icon"><i data-lucide="${iconName}"></i></span><div><strong>${esc(meta.label)} · ${esc(field(item,["titulo"],"Notificação"))}</strong><p>${esc(field(item,["mensagem","descricao"],"Atualização disponível."))}</p><small>${item.criado_em ? esc(new Date(item.criado_em).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })) : "Agora"}</small></div></div>`; }).join("")}</div>`;
-        if (window.lucide) lucide.createIcons();
     }
 
     async function loadData(){
-        ["totalObras","totalInspecoes","totalProblemas","totalPendencias","totalFuncionarios","totalEstoque","totalImoveis"].forEach((id)=>{ if($(id)) $(id).innerHTML='<span class="skeleton"></span>'; });
-        const [works, inspections, problems, stock, properties, users] = await Promise.all([queryTable("obras"), queryTable("inspecoes"), queryTable("nao_conformidades"), queryTable("estoque"), queryTable("imoveis"), queryTable("usuarios")]);
-        state.errors={obras:works.error,inspecoes:inspections.error,nao_conformidades:problems.error,estoque:stock.error,imoveis:properties.error,usuarios:users.error};
-        state.works=works.data; state.inspections=inspections.data; state.problems=problems.data; state.stock=stock.data; state.properties=properties.data; state.users=users.data;
-        const profile = state.currentProfile || state.users.find((item) => item.auth_id) || null;
-        await loadNotifications(profile);
-        updateMetrics(); renderChart(); renderProblems(); renderWorks(); renderUsers(); renderRecentActivity();
+        const company = window.smartInspectCompanyId;
+        const [works, inspections] = await Promise.all([
+            attempt("obras", () => readAll(() => banco.from("obras").select("id,nome,endereco,responsavel,status").eq("empresa_id", company).order("id", { ascending: false }))),
+            attempt("inspecoes", () => readAll(() => banco.from("inspecoes").select("id,obra_id,tipo,data_inspecao,responsavel,status,created_at,obras!inner(nome)").eq("obras.empresa_id", company).order("id", { ascending: false }))),
+            attempt("estoque", async () => { state.totals.estoque = await countRows(banco.from("estoque").select("id,obras!inner(id)", { count: "exact", head: true }).eq("obras.empresa_id", company)); }),
+            attempt("imoveis", async () => { state.totals.imoveis = await countRows(banco.from("imoveis").select("id", { count: "exact", head: true }).eq("empresa_id", company)); }),
+            attempt("equipe", async () => { state.totals.equipe = await countRows(banco.from("membros_empresa").select("id", { count: "exact", head: true }).eq("empresa_id", company).eq("ativo", true)); })
+        ]);
+        state.works = works || [];
+        state.inspections = inspections || [];
+        updateMetrics(); renderChart(); renderProblems(); renderWorks();
     }
 
-    document.addEventListener("DOMContentLoaded", async () => {
-        hydrateHeader();
-        await loadCurrentProfile();
-        document.querySelectorAll("[data-chart-days]").forEach((button)=>button.addEventListener("click",()=>{state.chartDays=Number(button.dataset.chartDays);document.querySelectorAll("[data-chart-days]").forEach((item)=>item.classList.toggle("active",item===button));renderChart();}));
-        await loadData();
-        if (window.lucide) lucide.createIcons();
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("[data-chart-days]").forEach((button) => button.addEventListener("click", () => {
+            state.chartDays = Number(button.dataset.chartDays);
+            document.querySelectorAll("[data-chart-days]").forEach((item) => item.classList.toggle("active", item === button));
+            document.querySelector(".dashboard-filter").value = button.dataset.chartDays;
+            renderChart();
+        }));
+        document.querySelector(".dashboard-search input").addEventListener("input", (event) => {
+            state.search = plain(event.target.value.trim());
+            renderProblems(); renderWorks();
+        });
+        window.smartInspectCargo.then((role) => setText("dashboardUserRole", window.smartInspectNomeDoCargo(role)));
+        void loadHeader();
+        void loadData();
     });
 })();
 </script>

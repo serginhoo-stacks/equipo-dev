@@ -1,0 +1,27 @@
+/* Login e cadastro: confirmações, botão do Google e cantos arredondados. */
+.auth-page .auth-card, main .auth-card { border-radius: 28px; }
+.auth-field input:not([type="checkbox"]) { border-radius: 18px; }
+.auth-submit, .google-button { border-radius: 18px; }
+.auth-message { border-radius: 16px; }
+
+.caixa { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid #6f8ba5; border-radius: 8px; background: rgba(0, 0, 0, .3); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.caixa:hover { border-color: #5cecff; }
+.caixa:focus-visible { outline: 2px solid #5cecff; outline-offset: 3px; }
+.caixa:checked { border-color: #5cecff; background: #5cecff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304202a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+@media (forced-colors: active) { .caixa { appearance: auto; } }
+
+.aceites { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.aceites legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.aceites label { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid rgba(133, 216, 255, .18); border-radius: 18px; color: #d8eaf4; font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.aceites label:hover { border-color: rgba(92, 236, 255, .5); }
+.aceites label:has(:checked) { border-color: rgba(92, 236, 255, .6); background: rgba(92, 236, 255, .07); }
+.aceites a { color: #5cecff; font-weight: 600; text-underline-offset: 3px; }
+.aceites-dica { margin: 0; color: #a3b7cb; font-size: 13px; text-align: center; }
+
+.auth-submit:disabled:not([aria-busy="true"]), .google-button:disabled { cursor: not-allowed; opacity: .45; box-shadow: none; }
+.ou { display: flex; align-items: center; gap: 14px; margin: 20px 0; color: #a3b7cb; font-size: 13px; }
+.ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: rgba(133, 216, 255, .18); }
+.google-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid #747775; background: #fff; color: #1f1f1f; font: 600 15px/1.2 Roboto, "Segoe UI", system-ui, sans-serif; cursor: pointer; transition: background-color .15s, opacity .15s; }
+.google-button:hover:not(:disabled) { background: #eef3fb; }
+.google-button:focus-visible { outline: 2px solid #5cecff; outline-offset: 3px; }
+.google-button svg { width: 20px; height: 20px; flex: 0 0 auto; }

@@ -7,6 +7,8 @@
   <title>Convidar equipe - SmartInspect AI</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
 </head>
 <body class="erp-page--convites">
   <div class="menu-container"></div>
@@ -35,7 +37,8 @@
       </div>
       <p id="erpInviteAccessNote" class="erp-invites-note">Verificando suas permissões...</p>
       <form id="erpInviteForm" class="erp-invites-form">
-        <label for="erpInviteEmail">E-mail da pessoa<input id="erpInviteEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br" required></label>
+        <label for="erpInviteEmail">E-mail da pessoa<input id="erpInviteEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br" aria-describedby="erpInviteUso" required></label>
+        <p id="erpInviteUso" class="nota-dados">O e-mail serve só para enviar o convite.</p>
         <button class="erp-invites-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"></path><path d="m11 12 10-9"></path></svg>Enviar convite</button>
       </form>
       <p id="erpInviteStatus" class="erp-invites-status" role="status" aria-live="polite"></p>
@@ -50,7 +53,7 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="../js/supabase.js"></script>
   <script src="../js/sidebar.js"></script>
   <script src="../js/convites-empresa.js"></script>
