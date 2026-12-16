@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Testes e opiniões | SmartInspect</title>
+<link rel="icon" type="image/png" href="./imagens/favicon.png">
+<link rel="stylesheet" href="./css/painel-pessoal.css">
+<style>
+.testes-form{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;align-items:end;gap:12px}
+.testes-form label{display:grid;gap:7px;font-size:14px;font-weight:700}
+.testes-form input,.testes-form select{width:100%;min-height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--border);border-radius:13px;color:var(--text);background:#071426;font:inherit;font-size:15px}
+.testes-form button{min-height:48px;background:var(--cyan)}
+.testes-lista{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.testes-lista li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid var(--border);border-radius:16px}
+.testes-lista strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.testes-lista p{margin:8px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.testes-lista small,.testes-nota{color:var(--muted);font-size:13px;line-height:1.5}
+.testes-nota{margin:12px 0 0}
+main .panel-card{margin-top:18px}
+a.secondary-button{text-decoration:none}
+#media{margin:0 0 12px}
+#estado{min-height:20px;margin:12px 0 0;font-size:14px}
+@media(max-width:700px){.testes-form{grid-template-columns:1fr}.testes-lista li{align-items:flex-start;flex-direction:column}}
+</style>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./imagens/app-192.png">
+</head>
+<body class="personal-page">
+<main class="personal-shell" id="conteudo" hidden>
+  <section class="welcome-row"><h1>Testes e opiniões</h1><a class="secondary-button" href="./painel-pessoal.html">Voltar ao painel</a></section>
+  <section class="panel-card" aria-labelledby="liberarTitulo">
+    <h2 id="liberarTitulo">Liberar teste gratuito</h2>
+    <form id="liberarForm" class="testes-form">
+      <label>E-mail da pessoa<input id="email" type="email" maxlength="254" autocomplete="off" placeholder="nome@empresa.com.br" required></label>
+      <label>Duração<select id="dias"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option></select></label>
+      <button class="primary-button" type="submit">Liberar</button>
+    </form>
+    <p id="estado" role="status" aria-live="polite"></p>
+    <button id="copiarConvite" class="secondary-button" type="button" hidden>Copiar convite para enviar</button>
+    <p class="testes-nota">A pessoa precisa criar a conta com esse mesmo e-mail. O prazo só começa a contar quando ela criar a empresa. O sistema não envia e-mail: avise você mesmo.</p>
+  </section>
+  <section class="panel-card" aria-labelledby="testesTitulo"><h2 id="testesTitulo">Quem está testando</h2><ul id="testes" class="testes-lista"></ul></section>
+  <section class="panel-card" aria-labelledby="opinioesTitulo"><h2 id="opinioesTitulo">Opiniões</h2><p id="media" class="testes-nota"></p><ul id="opinioes" class="testes-lista"></ul></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="./js/supabase.js"></script>
+<script src="./js/testes.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 
 <head>
+<meta name="robots" content="noindex, nofollow, noarchive">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,7 +36,7 @@
 
 <div class="main">
 
-<div class="conteudo">
+<div class="conteudo" role="main">
 
 
     <div class="cabecalho">
@@ -114,9 +115,10 @@
      SUPABASE
 ===================================================== -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
 <script src="./js/supabase.js"></script>
+<script src="./js/anexos.js"></script>
 
 
 <script>
@@ -410,7 +412,7 @@ async function carregar(){
         erroTotalResolvidos ? null : Number(totalResolvidos || 0)
     );
     if (erroTotalResolvidos) {
-        document.getElementById("totalResolvidos").textContent = "—";
+        document.getElementById("totalResolvidos").textContent = "-";
     }
 
 
@@ -628,7 +630,7 @@ async function criarCard(
 
     const nota = Number(chamado.avaliacao_atendimento);
     const avaliacaoHTML = String(usuarioADM?.papel || "").toLowerCase() === "adm" && chamado.status === "resolvido"
-        ? `<br><br><strong>Avaliação do cliente:</strong> ${Number.isInteger(nota) && nota >= 1 && nota <= 5 ? `${"★".repeat(nota)}${"☆".repeat(5 - nota)} (${nota}/5)` : "Ainda não avaliado"}${chamado.avaliacao_comentario ? `<br><span>${escapar(chamado.avaliacao_comentario)}</span>` : ""}${chamado.avaliado_em ? `<br><small>Avaliado em ${escapar(dataBR(chamado.avaliado_em))}</small>` : ""}`
+        ? `<br><br><strong>Avaliação do cliente:</strong> ${Number.isInteger(nota) && nota >= 1 && nota <= 5 ? `${nota} de 5` : "Ainda não avaliado"}${chamado.avaliacao_comentario ? `<br><span>${escapar(chamado.avaliacao_comentario)}</span>` : ""}${chamado.avaliado_em ? `<br><small>Avaliado em ${escapar(dataBR(chamado.avaliado_em))}</small>` : ""}`
         : "";
 
     card.innerHTML = `
@@ -1085,17 +1087,14 @@ function adicionarMensagem(
     const adm =
         msg.remetente_tipo ===
         "adm";
-    const ia = msg.remetente_tipo === "ia";
 
 
     div.className =
         "mensagem " +
         (
-            ia
-            ? "ia"
-            : adm
-                ? "adm"
-                : "usuario"
+            adm
+            ? "adm"
+            : "usuario"
         );
 
 
@@ -1116,11 +1115,9 @@ function adicionarMensagem(
         <small>
 
             ${
-                ia
-                ? "Nexora"
-                : adm
-                    ? "Equipe de suporte"
-                    : "Usuário"
+                adm
+                ? "Suporte"
+                : "Usuário"
             }
 
             •
@@ -1132,6 +1129,9 @@ function adicionarMensagem(
 
     `;
 
+
+    const anexo = window.botaoAnexoSuporte(msg);
+    if (anexo) div.insertBefore(anexo, div.querySelector("small"));
 
     area.appendChild(
         div
@@ -1283,10 +1283,10 @@ function baixarTranscricao(chamadoId){
         ""
     ];
     for (const msg of mensagens) {
-        const autor = msg.remetente_tipo === "ia" ? "Nexora" : msg.remetente_tipo === "adm" ? (msg.remetente_nome || "Atendimento") : (chamado.nome || "Solicitante");
+        const autor = msg.remetente_tipo === "adm" ? (msg.remetente_nome || "Atendimento") : (chamado.nome || "Solicitante");
         linhas.push(`[${dataBR(msg.data_criacao) || "Horário não registrado"}] ${autor}:`);
         linhas.push(String(msg.mensagem || "[Mensagem sem texto]"));
-        if (msg.url) linhas.push(`Anexo: ${msg.url}`);
+        if (msg.url) linhas.push("[Anexo disponível no sistema]");
         linhas.push("");
     }
 
@@ -1522,8 +1522,6 @@ function iniciarRealtime(){
                         aviso(
                             "Nova mensagem de usuário"
                         );
-                } else if (area && msg.remetente_tipo === "ia") {
-                        aviso("A Nexora registrou uma resposta ou encaminhamento neste ticket.");
                 }
 
             }

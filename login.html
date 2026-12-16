@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050b18">
     <link rel="icon" type="image/png" href="./imagens/favicon.png">
-    <title>Entrar — SmartInspect</title>
+    <title>Entrar | SmartInspect</title>
+    <meta name="description" content="Entre no SmartInspect para acessar as obras, inspeções e o estoque da sua empresa.">
+    <link rel="canonical" href="https://www.smartinspect.com.br/login.html">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -23,7 +22,7 @@
             --si-muted: #91a8bd;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
 
         body {
             background-color: var(--si-bg);
@@ -59,8 +58,6 @@
             inset: 0;
             z-index: -1;
             background:
-                radial-gradient(circle at 10% 20%, rgba(34, 157, 255, 0.15), transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(155, 124, 255, 0.1), transparent 40%),
                 linear-gradient(135deg, rgba(5, 11, 24, 0.9), rgba(5, 11, 24, 0.7));
             pointer-events: none;
         }
@@ -97,8 +94,8 @@
         }
 
         .auth-brand-mark {
-            width: 48px;
-            height: 48px;
+            width: 60px;
+            height: auto;
             object-fit: contain;
             flex-shrink: 0;
         }
@@ -118,12 +115,7 @@
             letter-spacing: -2px;
         }
 
-        .auth-intro h1 span {
-            background: linear-gradient(90deg, var(--si-cyan), var(--si-blue));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        .auth-intro h1 span { color: var(--si-cyan); }
 
         .auth-intro-copy { font-size: 16px; line-height: 1.6; color: var(--si-muted); max-width: 400px; }
         .auth-feature-list { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
@@ -161,7 +153,7 @@
             min-height: 52px;
             border: none;
             border-radius: 12px;
-            background: linear-gradient(135deg, var(--si-cyan), var(--si-blue));
+            background: var(--si-cyan);
             color: #03111d;
             font-size: 15px;
             font-weight: 800;
@@ -202,29 +194,32 @@
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
         }
     </style>
+    <link rel="stylesheet" href="./css/acesso.css">
+    <link rel="stylesheet" href="./css/cookies.css">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./imagens/app-192.png">
 </head>
 
 <body class="auth-page login-page">
     <div class="bg-container" id="bg-container" aria-hidden="true">
-        <video class="login-background-video" autoplay muted loop playsinline preload="metadata" poster="./imagens/fundo.png">
-            <source src="./imagens/fundoglobo.mp4" type="video/mp4">
+        <video class="login-background-video" autoplay muted loop playsinline preload="metadata" poster="./imagens/globo.webp">
+            <source src="./imagens/globo.mp4" type="video/mp4" media="(min-width: 761px) and (prefers-reduced-motion: no-preference)">
         </video>
     </div>
     <div class="bg-shader" aria-hidden="true"></div>
 
     <main class="auth-shell">
         <section class="auth-intro">
-            <a class="auth-brand" href="./index.html" aria-label="SmartInspect — página inicial">
-                <img class="auth-brand-mark" src="./imagens/logo.png" alt="Logo SmartInspect AI">
-                <span class="auth-brand-name">SmartInspect<span></span>
+            <a class="auth-brand" href="./index.html" aria-label="SmartInspect, página inicial">
+                <img class="auth-brand-mark" src="./imagens/simbolo.svg" alt="" width="60" height="34">
+                <span class="auth-brand-name">SmartInspect</span>
             </a>
-            <div class="auth-eyebrow">Gestão inteligente de obras</div>
-        <h1>Sua obra <span>seu controle.<span></h1>
+        <h1>Entre para ver suas obras</h1>
 
         </section>
 
         <section class="auth-card" aria-labelledby="loginTitle">
-            <h2 id="loginTitle">Bem-vindo de volta</h2>
+            <h2 id="loginTitle" style="margin-bottom:20px">Entrar</h2>
             
     
 
@@ -241,7 +236,7 @@
                 </div>
                 <div class="auth-form-row">
                     <label class="auth-remember">
-                        <input id="rememberLogin" name="rememberLogin" type="checkbox" checked>
+                        <input id="rememberLogin" class="caixa" name="rememberLogin" type="checkbox" checked>
                         <span>Manter sessão iniciada</span>
                     </label>
                     <a class="auth-text-link" href="./recuperar-senha.html">Esqueci minha senha</a>
@@ -251,14 +246,17 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
                 </button>
             </form>
+            <div class="ou">ou</div>
+            <button id="entrarGoogle" class="google-button" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com o Google</span></button>
             <p class="auth-card-lead" style="margin: 20px 0 0; text-align: center;">
                 Não tem uma conta?
                 <a class="auth-text-link" href="./cadastro.html">Criar conta</a>
             </p>
+            <p class="auth-card-lead" style="margin:14px 0 0;text-align:center"><a class="auth-text-link" href="./privacidade.html">Privacidade</a> e <a class="auth-text-link" href="./termos.html">Termos</a></p>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="./js/supabase.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
@@ -303,6 +301,7 @@
                 setLoading(true);
 
                 try {
+                    window.smartInspectManterSessao?.(document.getElementById("rememberLogin").checked);
                     const { error } = await supabaseClient.auth.signInWithPassword({
                         email: emailInput.value.trim(),
                         password: passwordInput.value
@@ -312,11 +311,17 @@
                     window.location.replace("./painel-pessoal.html");
                 } catch (error) {
                     console.error("Erro ao fazer login:", error);
-                    showMessage(error?.message || "Erro ao fazer login. Verifique suas credenciais e tente novamente.");
+                    const detail = String(error?.message || "");
+                    showMessage(/invalid login credentials/i.test(detail) ? "E-mail ou senha incorretos."
+                        : /not confirmed/i.test(detail) ? "Confirme seu e-mail pelo link que enviamos antes de entrar."
+                        : /rate limit|too many/i.test(detail) ? "Muitas tentativas. Aguarde alguns minutos."
+                        : "Não foi possível entrar. Tente novamente.");
                     setLoading(false);
                 }
             });
         });
     </script>
+    <script src="./js/google.js"></script>
+    <script src="./js/cookies.js"></script>
 </body>
 </html>

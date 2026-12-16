@@ -1,37 +1,43 @@
-# SmartInspect AI — etapa de autenticação
+# SmartInspect
 
-Esta pasta contém uma versão inicial construída a partir da landing page HTML enviada anteriormente e do escopo em texto recebido. O ZIP do projeto original, os arquivos de imagem, a URL do novo projeto Supabase e sua chave pública não estavam disponíveis no ambiente.
+Site e painel do SmartInspect em HTML, CSS e JavaScript, com Supabase (banco, login e arquivos) e Cloudflare Workers (assistente Nexora).
 
-## Arquivos
+## Pastas
 
-- `index.html` — cópia preservada da landing page recebida; o CTA já aponta para `login.html`.
-- `login.html` — login com e-mail/senha, recuperação de senha e leitura do perfil/vínculo empresarial.
-- `cadastro.html` — cadastro com nome, e-mail, senha e confirmação.
-- `js/supabase.js` — inicialização Supabase JS v2 com placeholders; não contém credenciais reais.
-- `js/auth.js` — lógica compartilhada dos formulários.
-- `css/style.css` — estilos isolados das páginas de autenticação.
+- `*.html`: páginas públicas, acesso e painel pessoal. As públicas usam `css/site.css` e `js/site-ui.js`.
+- `ERP/`: ambiente da empresa. Todas as páginas com menu exigem login (`js/sidebar.js`).
+- `servidor/`: código do Worker da Nexora, com o prompt. Nunca vai para o site.
+- `supabase/`: SQL para rodar no painel do Supabase e a função `hotmart-webhook`. A ordem está em `documentos-internos/hotmart-passo-a-passo.md`.
+- `scripts/build.mjs`: gera a versão de produção.
+- `documentos-internos/`: pendências, plano de vazamento e proteção. Fora do site e do repositório.
 
-## Configuração Supabase
+## Testar
 
-1. Abra `js/supabase.js`.
-2. Substitua `https://SEU_PROJECT_REF.supabase.co` pela URL do projeto.
-3. Substitua `SUA_CHAVE_PUBLICA_ANON_OU_PUBLISHABLE` pela chave pública do projeto (anon/publishable).
-4. **Nunca coloque uma `service_role` key no frontend.**
-5. No painel Supabase, configure a URL do site e os Redirect URLs usados para confirmação de e-mail e recuperação de senha. Em desenvolvimento, inclua a origem local.
-6. Sirva a pasta por HTTP local (por exemplo, `python3 -m http.server 8000`) e abra `http://localhost:8000/login.html`; não teste fluxos de autenticação via `file://`.
+```
+python -m http.server 8123
+```
 
-## Fluxos implementados
+Abra `http://localhost:8123`. A Nexora só responde ao domínio oficial, salvo se `ALLOWED_ORIGINS` incluir o endereço local.
 
-- Login: `supabase.auth.signInWithPassword()`, consulta `perfis` para confirmar o perfil criado pelo trigger e consulta `membros_empresa` com a relação a `empresas`. Se houver exatamente uma empresa ativa, segue para `./dashboard.html`. Se não houver vínculo, informa que a criação da empresa/Base pertence a uma etapa posterior. Se houver mais de uma empresa, não escolhe uma automaticamente.
-- Recuperação: `supabase.auth.resetPasswordForEmail()`; o URL de retorno também precisa estar permitido no painel Supabase.
-- Cadastro: `supabase.auth.signUp()` com `options.data.nome` e URL de confirmação. O frontend **não** insere em `perfis`: `public.criar_perfil_usuario()` deve fazê-lo por meio do trigger já existente.
-- O cadastro não cria empresa, membro, convite nem configurações da Base.
+## Publicar
 
-## Limites e pendências conhecidas
+```
+node scripts/build.mjs
+```
 
-- Não foi recebido o ZIP/repositório original; a pasta não substitui a revisão do projeto completo. Somente o `index.html` enviado anteriormente foi preservado aqui.
-- Não foi enviado `dashboard.html`; portanto, o redirecionamento pós-login para esse arquivo pressupõe que ele exista quando esta etapa for integrada ao projeto completo.
-- Os arquivos reais de `imagens/logo.png`, `imagens/favicon.png` e o CSS global original não foram fornecidos. A referência existente na landing page foi mantida, sem inventar nem substituir a identidade visual.
-- Não foram criadas nem alteradas tabelas, funções, triggers ou políticas RLS. Antes de produção, confirme RLS e políticas seguras em `perfis`, `empresas`, `membros_empresa` e `convites_empresa`; sem políticas apropriadas, uma chave pública no navegador não torna esses dados protegidos.
-- As consultas frontend ajudam no fluxo, mas não são uma camada de autorização. A autorização real precisa vir do RLS no banco.
-- Não foi possível testar contra o projeto Supabase real porque URL/chave e ligação ao projeto não foram disponibilizadas. Os fluxos foram verificados estaticamente.
+Publique somente a pasta `dist`. O Vercel já faz isso pelo `vercel.json`. O comando para se encontrar chave secreta ou source map.
+
+## Logo
+
+`imagens/simbolo.svg` é a versão para fundo escuro, `favicon.png` a da aba e `compartilhar.png` a das redes sociais. `logo.png` é igual ao favicon e só continua no ar porque e-mails podem apontar para ela.
+
+## Dados da empresa
+
+Razão social, CNPJ, endereço e contatos ficam só em `empresa.json`. O comando de publicação coloca esses dados no rodapé e nos documentos e avisa o que falta.
+
+## Regras
+
+- Nunca coloque chave `service_role` ou `sb_secret_` no site.
+- Links enviados por e-mail usam `window.SMARTINSPECT_SITE_URL`, definido em `js/supabase.js`.
+- Ao trocar ou incluir um fornecedor, atualize `fornecedores.html` e `privacidade.html`.
+- Ao guardar algo novo no navegador, atualize `cookies.html`. Análise de audiência e publicidade só podem carregar depois do aceite (veja `js/cookies.js`).

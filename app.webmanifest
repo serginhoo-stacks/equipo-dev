@@ -1,0 +1,17 @@
+{
+  "name": "SmartInspect",
+  "short_name": "SmartInspect",
+  "description": "Obras, inspeções e estoque.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/painel-pessoal.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050b18",
+  "theme_color": "#050b18",
+  "icons": [
+    { "src": "/imagens/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/imagens/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/imagens/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

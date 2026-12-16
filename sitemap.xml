@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.smartinspect.com.br/</loc>
-  </url>
-  <url>
-    <loc>https://www.smartinspect.com.br/sobre.html</loc>
-  </url>
+  <url><loc>https://www.smartinspect.com.br/</loc></url>
+  <url><loc>https://www.smartinspect.com.br/sobre.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/planos.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/privacidade.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/termos.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/reembolso.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/cookies.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/acessibilidade.html</loc></url>
+  <url><loc>https://www.smartinspect.com.br/fornecedores.html</loc></url>
 </urlset>

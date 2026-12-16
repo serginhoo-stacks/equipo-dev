@@ -5,12 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050b18">
     <link rel="icon" type="image/png" href="./imagens/favicon.png">
-    <meta name="description" content="Recupere o acesso à sua conta SmartInspect AI.">
-    <title>Recuperar senha — SmartInspect AI</title>
+    <title>Recuperar senha | SmartInspect AI</title>
+    <meta name="description" content="Receba um código por e-mail e defina uma nova senha no SmartInspect.">
+    <meta name="robots" content="noindex">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -24,7 +22,7 @@
             --si-muted: #91a8bd;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
 
         body {
             background-color: var(--si-bg);
@@ -60,8 +58,6 @@
             inset: 0;
             z-index: -1;
             background:
-                radial-gradient(circle at 10% 20%, rgba(34, 157, 255, 0.15), transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(155, 124, 255, 0.1), transparent 40%),
                 linear-gradient(135deg, rgba(5, 11, 24, 0.9), rgba(5, 11, 24, 0.7));
             pointer-events: none;
         }
@@ -98,8 +94,8 @@
         }
 
         .auth-brand-mark {
-            width: 48px;
-            height: 48px;
+            width: 60px;
+            height: auto;
             object-fit: contain;
             flex-shrink: 0;
         }
@@ -119,12 +115,7 @@
             letter-spacing: -2px;
         }
 
-        .auth-intro h1 span {
-            background: linear-gradient(90deg, var(--si-cyan), var(--si-blue));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        .auth-intro h1 span { color: var(--si-cyan); }
 
         .auth-intro-copy { font-size: 16px; line-height: 1.6; color: var(--si-muted); max-width: 400px; }
         .auth-feature-list { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
@@ -162,7 +153,7 @@
             min-height: 52px;
             border: none;
             border-radius: 12px;
-            background: linear-gradient(135deg, var(--si-cyan), var(--si-blue));
+            background: var(--si-cyan);
             color: #03111d;
             font-size: 15px;
             font-weight: 800;
@@ -206,30 +197,28 @@
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
         }
     </style>
+    <link rel="stylesheet" href="./css/acesso.css">
+    <link rel="stylesheet" href="./css/cookies.css">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./imagens/app-192.png">
 </head>
 
 <body class="auth-page login-page">
     <div class="bg-container" id="bg-container" aria-hidden="true">
-        <video class="login-background-video" autoplay muted loop playsinline preload="metadata" poster="./imagens/fundo.png">
-            <source src="./imagens/fundoglobo.mp4" type="video/mp4">
+        <video class="login-background-video" autoplay muted loop playsinline preload="metadata" poster="./imagens/globo.webp">
+            <source src="./imagens/globo.mp4" type="video/mp4" media="(min-width: 761px) and (prefers-reduced-motion: no-preference)">
         </video>
     </div>
     <div class="bg-shader" aria-hidden="true"></div>
 
     <main class="auth-shell">
         <section class="auth-intro">
-            <a class="auth-brand" href="./index.html" aria-label="SmartInspect AI — página inicial">
-                <img class="auth-brand-mark" src="./imagens/logo.png" alt="Logo SmartInspect AI">
-                <span class="auth-brand-name">SmartInspect <span>AI</span></span>
+            <a class="auth-brand" href="./index.html" aria-label="SmartInspect AI, página inicial">
+                <img class="auth-brand-mark" src="./imagens/simbolo.svg" alt="" width="60" height="34">
+                <span class="auth-brand-name">SmartInspect</span>
             </a>
-            <div class="auth-eyebrow">Gestão inteligente de obras</div>
-            <h1>Sua obra, sob <span>controle.</span></h1>
-            <p class="auth-intro-copy">Entre para acompanhar as informações e a operação da sua empresa no SmartInspect AI.</p>
-            <ul class="auth-feature-list">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>Dados organizados em um único lugar</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>Acompanhamento de obras e inspeções</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>Acesso protegido pelo Supabase Auth</li>
-            </ul>
+            <h1>Recupere seu acesso</h1>
+            <p class="auth-intro-copy">Enviamos um código para o e-mail da conta. Nunca peça nem informe esse código a outra pessoa.</p>
         </section>
 
         <section class="auth-card" aria-labelledby="recoveryTitle">
@@ -248,9 +237,9 @@
                     <label for="recoveryCode">Código de recuperação</label>
                     <input id="recoveryCode" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Digite o código enviado por e-mail">
                     <label for="newPassword" style="margin-top: 10px;">Nova senha</label>
-                    <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo de 6 caracteres">
+                    <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo de 8 caracteres">
                     <label for="confirmPassword" style="margin-top: 10px;">Confirmar nova senha</label>
-                    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Digite novamente">
+                    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Digite novamente">
                     <button class="auth-text-link auth-link-button" type="button" id="resendCode" style="margin-top: 14px;">Enviar o código novamente</button>
                 </div>
 
@@ -266,10 +255,11 @@
             <p class="auth-card-lead" style="margin: 10px 0 0; text-align: center;">
                 Não tem uma conta? <a class="auth-text-link" href="./cadastro.html">Criar conta</a>
             </p>
+            <p class="auth-card-lead" style="margin: 10px 0 0; text-align: center;">Usamos o e-mail só para enviar o código. <a class="auth-text-link" href="./privacidade.html">Privacidade</a></p>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="./js/supabase.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
@@ -346,7 +336,7 @@
                         return;
                     }
                     if (!input.reportValidity()) {
-                        showMessage("Confira os campos: a senha precisa ter pelo menos 6 caracteres.");
+                        showMessage("Confira os campos: a senha precisa ter pelo menos 8 caracteres.");
                         input.focus();
                         return;
                     }
@@ -376,6 +366,10 @@
                     const { error } = await client.auth.updateUser({ password: passwordInput.value });
                     if (error) throw error;
 
+                    // Derruba todas as sessões abertas, inclusive a de quem tenha entrado sem permissão.
+                    const { error: signOutError } = await client.auth.signOut({ scope: "global" });
+                    if (signOutError) console.warn("Sessões antigas podem continuar abertas:", signOutError);
+
                     form.hidden = true;
                     document.getElementById("recoveryTitle").textContent = "Senha atualizada";
                     showMessage("Sua senha foi alterada. Agora você pode entrar com a nova senha.", true);
@@ -394,5 +388,6 @@
             });
         });
     </script>
+    <script src="./js/cookies.js"></script>
 </body>
 </html>
