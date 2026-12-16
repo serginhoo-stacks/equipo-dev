@@ -5,9 +5,9 @@
 
 <aside class="erp-sidebar" id="erpSidebar" aria-label="Navegação do SmartInspect AI">
   <div class="erp-sidebar-brand">
-    <a class="erp-sidebar-brand-link" href="dashboard.html" data-company-context aria-label="SmartInspect AI — início do ERP">
-      <img src="../imagens/logo.png" alt="" width="42" height="42">
-      <span><strong>SmartInspect</strong><small></small></span>
+    <a class="erp-sidebar-brand-link" href="dashboard.html" data-company-context aria-label="SmartInspect AI, início do ERP">
+      <img src="../imagens/simbolo.svg" alt="" width="42" height="24">
+      <span><strong>SmartInspect</strong></span>
     </a>
     <button class="erp-sidebar-collapse" type="button" data-sidebar-collapse aria-controls="erpSidebar" aria-expanded="true" aria-label="Recolher menu" title="Recolher menu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 18-6-6 6-6"></path></svg>
@@ -34,7 +34,7 @@
 
     <section class="erp-nav-section" aria-labelledby="navOperations">
       <h2 id="navOperations" class="erp-nav-heading">Operação</h2>
-      <a class="erp-nav-link" href="obras.html" data-pages="obras nova_obra obra_cadastrada detalhes_obra" data-company-context>
+      <a class="erp-nav-link" href="obras.html" data-pages="obras nova_obra  detalhes_obra" data-company-context>
         <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"></path></svg><span>Obras</span>
       </a>
       <a class="erp-nav-link" href="imoveis.html" data-pages="imoveis novo_imovel" data-company-context>
@@ -76,6 +76,9 @@
       <a class="erp-nav-link" href="suporte.html" data-pages="suporte" data-company-context>
         <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg><span>Suporte</span>
       </a>
+      <button class="erp-nav-link" id="abrirOpiniao" type="button" title="Dar opinião">
+        <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.2-3.3A8 8 0 1 1 21 12Z"></path><path d="M9 12h6M12 9v6"></path></svg><span>Dar opinião</span>
+      </button>
     </section>
 
     <section class="erp-nav-section" aria-labelledby="navSettings">
@@ -99,3 +102,19 @@
     </button>
   </footer>
 </aside>
+
+<dialog id="opiniaoDialog" class="opiniao-dialog" aria-labelledby="opiniaoTitulo">
+  <form id="opiniaoForm">
+    <button id="fecharOpiniao" class="opiniao-fechar" type="button" aria-label="Fechar">×</button>
+    <h2 id="opiniaoTitulo">Sua opinião</h2>
+    <fieldset><legend>Que nota você dá para o SmartInspect?</legend>
+      <div class="opiniao-notas"><label><input type="radio" name="nota" value="1" required><span>1</span></label><label><input type="radio" name="nota" value="2"><span>2</span></label><label><input type="radio" name="nota" value="3"><span>3</span></label><label><input type="radio" name="nota" value="4"><span>4</span></label><label><input type="radio" name="nota" value="5"><span>5</span></label></div>
+      <p class="opiniao-escala"><span>Ruim</span><span>Muito bom</span></p>
+    </fieldset>
+    <label for="opiniaoFalta">O que falta ou precisa melhorar?</label>
+    <textarea id="opiniaoFalta" name="falta" rows="5" maxlength="2000"></textarea>
+    <p class="nota-dados">A equipe do SmartInspect vê sua resposta com seu e-mail e sua empresa. Não coloque senhas nem dados de outras pessoas.</p>
+    <button class="opiniao-enviar" type="submit">Enviar opinião</button>
+    <p id="opiniaoStatus" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
