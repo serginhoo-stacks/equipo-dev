@@ -14,7 +14,7 @@
     return UUID_RE.test(candidate) ? candidate : "";
   }
 
-  async function request(mode, message = "") {
+  async function request(mode, message = "", extra = {}) {
     const base = workerUrl();
     if (!base) throw new Error("A URL do Worker ainda não foi configurada em js/config.js.");
     if (!window.banco?.auth) throw new Error("Não foi possível iniciar a conexão segura com o SmartInspect.");
@@ -23,8 +23,8 @@
     const token = data?.session?.access_token;
     if (error || !token) throw new Error("Sua sessão expirou. Entre novamente no SmartInspect.");
 
-    const payload = { modo: mode };
-    const selectedCompanyId = companyId();
+    const payload = { ...extra, modo: mode };
+    const selectedCompanyId = mode === "suporte" ? "" : companyId();
     if (selectedCompanyId) payload.empresaId = selectedCompanyId;
     if (mode === "chat") payload.mensagem = message;
 
@@ -39,7 +39,7 @@
         body: JSON.stringify(payload)
       });
     } catch {
-      throw new Error("Não foi possível conectar ao Worker da Nexora. Verifique a configuração e tente novamente.");
+      throw new Error("Não foi possível falar com a Nexora. Confira sua internet e tente de novo.");
     }
 
     let result;

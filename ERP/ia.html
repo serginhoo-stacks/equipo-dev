@@ -18,9 +18,9 @@
     <div class="nexora-shell">
       <header class="nexora-header">
         <div>
-          <p class="eyebrow">SmartInspect AI · assistente empresarial</p>
+          <p class="eyebrow">Inteligência artificial</p>
           <h1>Nexora</h1>
-          <p>Converse com a IA da sua empresa e peça uma leitura dos registros autorizados de obras, inspeções, estoque e imóveis.</p>
+          <p>Tire dúvidas, escreva textos, aprenda a usar o sistema e consulte os dados da sua empresa.</p>
         </div>
         <div class="nexora-header-actions">
           <a class="nexora-back-link" href="dashboard.html" data-company-context>Voltar ao dashboard</a>
@@ -31,24 +31,36 @@
         <section class="card nexora-chat" aria-label="Conversa com a Nexora">
           <div class="nexora-chat-head">
             <span class="nexora-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg></span>
-            <span><strong>Nexora</strong><small><span class="nexora-online-dot" aria-hidden="true"></span> Assistente da empresa selecionada</small></span>
+            <span><strong>Nexora</strong><small><span class="nexora-online-dot" aria-hidden="true"></span> Assistente do SmartInspect</small></span>
+            <button id="nexoraClear" class="nexora-clear" type="button" hidden>Nova conversa</button>
           </div>
 
           <div id="nexoraMessages" class="nexora-messages" role="log" aria-live="polite" aria-relevant="additions text">
-            <article class="nexora-message nexora-message--assistant">
+            <article class="nexora-message nexora-message--assistant" data-fixa>
               <span class="nexora-message-byline">Nexora</span>
-              <p>Olá! Sou a Nexora, assistente do SmartInspect. Posso ajudar a entender os dados disponíveis desta empresa e preparar uma visão rápida de obras, inspeções e estoque. O que você gostaria de consultar?</p>
+              <p>Olá! Sou a Nexora. Pode me perguntar sobre qualquer assunto: suas obras e inspeções, como usar o sistema, um texto que você precisa escrever ou uma dúvida do dia a dia. Também consigo olhar uma foto.</p>
             </article>
           </div>
 
+          <div id="nexoraSuggestions" class="nexora-suggestions" role="group" aria-label="Sugestões de pergunta">
+            <button type="button">O que está pendente nas minhas obras?</button>
+            <button type="button">Quais materiais estão acabando?</button>
+            <button type="button">Como faço uma nova inspeção?</button>
+            <button type="button">O que conferir em uma inspeção de alvenaria?</button>
+            <button type="button">Escreva uma mensagem ao cliente sobre o andamento da obra</button>
+          </div>
+
           <form id="nexoraForm" class="nexora-composer">
+            <div id="nexoraPreview" class="nexora-preview" hidden><img alt="Foto escolhida"><button id="nexoraPreviewRemove" type="button">Tirar foto</button></div>
             <div class="nexora-composer-row">
+              <input id="nexoraPhoto" type="file" accept="image/*" hidden>
+              <button id="nexoraPhotoButton" class="nexora-photo" type="button" aria-label="Enviar uma foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg></button>
               <label for="nexoraInput" class="sr-only">Mensagem para a Nexora</label>
-              <textarea id="nexoraInput" rows="1" maxlength="4000" placeholder="Pergunte sobre os dados da sua empresa…" autocomplete="off"></textarea>
+              <textarea id="nexoraInput" rows="1" maxlength="4000" placeholder="Pergunte qualquer coisa…" autocomplete="off"></textarea>
               <button id="nexoraSend" type="submit" aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
             </div>
             <div class="nexora-composer-hint"><span>Enter para enviar · Shift+Enter para nova linha</span><span id="nexoraStatus" class="nexora-status" role="status"></span></div>
-            <p class="nexora-composer-hint">Suas perguntas e um recorte dos registros da empresa são enviados à Cloudflare para gerar a resposta. Não são usados para treinar IA. As respostas podem conter erros.</p>
+            <p class="nexora-composer-hint">Suas perguntas, as fotos que você enviar e um recorte dos registros da empresa vão para a Cloudflare, só para gerar a resposta. Não são usados para treinar IA. A Nexora pode errar: confira antes de decidir.</p>
           </form>
         </section>
 

@@ -768,6 +768,7 @@ async function criarCard(chamado){
                 </div>
 
 
+                ${chamado.status === "pendente" ? `<p class="nexora-aviso">A Nexora faz o primeiro atendimento. Ela para assim que você assumir ou responder.</p>` : ""}
                 <div class="acoes">
 
                     ${chamado.status === "pendente" ? `<button type="button" class="btn-assumir" data-action="assume">${iconeAtendimento("equipe")} Assumir ticket</button>` : ""}
@@ -1036,18 +1037,8 @@ function adicionarMensagem(
         );
 
 
-    const adm =
-        msg.remetente_tipo ===
-        "adm";
-
-
-    div.className =
-        "mensagem " +
-        (
-            adm
-            ? "adm"
-            : "usuario"
-        );
+    const tipo = ["adm", "ia"].includes(msg.remetente_tipo) ? msg.remetente_tipo : "usuario";
+    div.className = "mensagem " + tipo;
 
 
     if(msg.id){
@@ -1064,11 +1055,7 @@ function adicionarMensagem(
 
         <small>
 
-            ${
-                adm
-                ? "Suporte"
-                : "Usuário"
-            }
+            ${{ adm: "Suporte", ia: "Nexora (IA)", usuario: "Usuário" }[tipo]}
 
             •
             ${dataBR(
@@ -1224,7 +1211,7 @@ function baixarTranscricao(chamadoId){
         ""
     ];
     for (const msg of mensagens) {
-        const autor = msg.remetente_tipo === "adm" ? (msg.remetente_nome || "Atendimento") : (chamado.nome || "Solicitante");
+        const autor = msg.remetente_tipo === "adm" ? (msg.remetente_nome || "Atendimento") : msg.remetente_tipo === "ia" ? "Nexora (IA)" : (chamado.nome || "Solicitante");
         linhas.push(`[${dataBR(msg.data_criacao) || "Horário não registrado"}] ${autor}:`);
         linhas.push(String(msg.mensagem || "[Mensagem sem texto]"));
         if (msg.url) linhas.push("[Anexo disponível no sistema]");

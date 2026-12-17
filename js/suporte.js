@@ -5,6 +5,8 @@ let usuarioAtual = null;
 let chamadoAtual = null;
 let chamados = [];
 let canalRealtime = null;
+let esperaNexora = null;
+let nexoraOcupada = false;
 
 function icone(nome){
     const caminhos={
@@ -132,7 +134,7 @@ function mostrarCriar(noCelularMostraDetalhe){
             <div class="form-grupo">
                 <label for="mensagemInicial">Mensagem</label>
                 <textarea id="mensagemInicial" placeholder="Descreva o que aconteceu..." aria-describedby="usoDados"></textarea>
-                <p id="usoDados" class="nota-dados">Usamos seu nome, e-mail e mensagem só para atender você. Não envie senhas nem documentos. <a href="${raiz}privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+                <p id="usoDados" class="nota-dados">Usamos seu nome, e-mail e mensagem só para atender você. Não envie senhas nem documentos. A Nexora, nossa assistente com inteligência artificial, pode fazer o primeiro atendimento. <a href="${raiz}privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
             </div>
             <button id="btnCriar" class="btn-criar" onclick="criarAtendimento()">${icone("enviar")} Abrir Atendimento</button>
         </div>
@@ -187,6 +189,7 @@ function mostrarChat(){
         </div>
         <div class="chat">
             <div id="mensagens" class="mensagens">${icone("espera")} Carregando...</div>
+            ${status === "pendente" ? `<p id="nexoraAviso" class="nexora-aviso" hidden>A Nexora usa inteligência artificial e pode errar. Quando alguém da equipe assumir, ela para de responder.</p>` : ""}
             ${status !== "resolvido"
                 ? `<div class="area-envio">
                     <label class="btn-arquivo" title="Anexar arquivo" aria-label="Anexar arquivo">${icone("arquivo")}<input id="arquivo" class="input-arquivo" type="file"></label>
@@ -278,23 +281,64 @@ async function carregarMensagens(){
     if(error){ console.error(error); return; }
     if(data){ data.forEach(adicionarMensagem); }
     rolarChat();
+    agendarNexora(1);
 }
 function adicionarMensagem(msg){
     const area = document.getElementById("mensagens");
     if(!area) return;
     if(msg.id && area.querySelector(`[data-id="${msg.id}"]`)){ return; }
     const div = document.createElement("div");
-    const adm = msg.remetente_tipo==="adm";
-    div.className = "mensagem " + (adm ? "adm":"usuario");
+    const ia = msg.remetente_tipo==="ia";
+    const adm = msg.remetente_tipo==="adm" || ia;
+    div.className = "mensagem " + (ia ? "adm ia" : adm ? "adm" : "usuario");
+    if(ia && document.getElementById("nexoraAviso")) document.getElementById("nexoraAviso").hidden = false;
     if(msg.id){ div.dataset.id=msg.id; }
     div.innerHTML=`
         <span class="mensagem-texto">${escapar(String(msg.mensagem || "").replace(/\n[ \t]+/g, "\n").trim())}</span>
-        <small>${icone(adm ? "suporte" : "pessoa")}${adm ? "Suporte" : "Você"} • ${dataBR(msg.data_criacao)}</small>
+        <small>${icone(adm ? "suporte" : "pessoa")}${ia ? "Nexora (IA)" : adm ? "Suporte" : "Você"} • ${dataBR(msg.data_criacao)}</small>
     `;
     const anexo = window.botaoAnexoSuporte(msg);
     if(anexo) div.insertBefore(anexo, div.querySelector("small"));
-    area.appendChild(div);
+    area.insertBefore(div, document.getElementById("nexoraEscrevendo"));
     rolarChat();
+}
+
+/* Primeiro atendimento da Nexora. O servidor decide se ela responde: na abertura do chamado
+   e, passados 5 minutos sem a equipe, a cada mensagem. Quando alguém assume, ela para. */
+function agendarNexora(segundos){
+    clearTimeout(esperaNexora);
+    if(!window.SmartInspectNexora || chamadoAtual?.status !== "pendente") return;
+    const chamadoId = chamadoAtual.id;
+    esperaNexora = setTimeout(() => chamarNexora(chamadoId), segundos * 1000);
+}
+async function chamarNexora(chamadoId){
+    if(chamadoAtual?.id !== chamadoId || chamadoAtual.status !== "pendente") return;
+    if(nexoraOcupada){ agendarNexora(3); return; }
+    const area = document.getElementById("mensagens");
+    const ultima = area.querySelector(".mensagem:last-of-type");
+    const passouDoPrazo = Date.now() - new Date(chamadoAtual.data_criacao) >= 5 * 60 * 1000;
+    if(!area.querySelector(".mensagem.ia") || (passouDoPrazo && ultima?.classList.contains("usuario"))){
+        const escrevendo = document.createElement("p");
+        escrevendo.id = "nexoraEscrevendo";
+        escrevendo.className = "nexora-escrevendo";
+        escrevendo.textContent = "Nexora está escrevendo…";
+        area.append(escrevendo);
+        rolarChat();
+    }
+    nexoraOcupada = true;
+    let esperar = 0;
+    try{
+        const resultado = await window.SmartInspectNexora.request("suporte", "", { chamadoId });
+        if(chamadoAtual?.id === chamadoId && resultado.mensagem) adicionarMensagem(resultado.mensagem);
+        esperar = Number(resultado.esperar) || 0;
+    }catch(erro){
+        // Sem a Nexora, o chamado segue normalmente com a equipe.
+        console.warn("A Nexora não respondeu ao chamado:", erro.message);
+    }finally{
+        nexoraOcupada = false;
+        document.getElementById("nexoraEscrevendo")?.remove();
+    }
+    if(esperar && chamadoAtual?.id === chamadoId) agendarNexora(esperar + 1);
 }
 async function enviarMensagem(){
     if(!chamadoAtual) return;
@@ -321,6 +365,7 @@ async function enviarMensagem(){
     }else{
         campo.value="";
         adicionarMensagem(enviada);
+        agendarNexora(4);
     }
     botao.disabled=false;
     botao.innerHTML=icone("enviar")+" Enviar";
@@ -368,7 +413,7 @@ function iniciarRealtime(){
         .channel("usuario-atendimento-" + chamadoAtual.id)
         .on("postgres_changes", { event:"INSERT", schema:"public", table:"suporte_mensagens", filter: "chamado_id=eq." + chamadoAtual.id }, payload => {
             adicionarMensagem(payload.new);
-            if(payload.new.remetente_tipo==="adm"){ aviso("Nova resposta do suporte!"); }
+            if(payload.new.remetente_tipo==="adm"){ clearTimeout(esperaNexora); aviso("Nova resposta do suporte!"); }
         })
         .on("postgres_changes", { event:"UPDATE", schema:"public", table:"solicitacoes_suporte", filter: "id=eq." + chamadoAtual.id }, payload => {
             chamados = chamados.map(chamado => chamado.id === payload.new.id ? { ...chamado, ...payload.new } : chamado);

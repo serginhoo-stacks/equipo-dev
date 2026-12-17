@@ -62,7 +62,8 @@
     });
     target.replaceChildren(charts);
     if (rows.some((row) => row.values[0] === 0)) target.append(element("p", "As torres crescem conforme você cadastra obras e inspeções.", "grafico-nota"));
-    requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(([bar, height]) => { bar.style.height = height; })));
+    void target.offsetHeight; // fixa a altura zero para as torres crescerem
+    bars.forEach(([bar, height]) => { bar.style.height = height; });
   }
 
   let turn = 0;

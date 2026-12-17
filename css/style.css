@@ -3185,3 +3185,38 @@ body.erp-page--suporte .chamado-resolvido { margin-top:14px; border:1px solid rg
 .avaliar p[role="status"] { margin:0; font-size:14px; }
 .avaliar-feito { margin:12px 0 0; color:#c1d4e6; font-size:15px; text-align:center; }
 .fila-avaliar { color:#5cecff; font-size:13px; font-weight:700; }
+
+/* Nexora: conversa, sugestões e foto */
+body.erp-page--ia .nexora-message :is(p,li) { color:var(--text,#e7f5ff); font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+body.erp-page--ia .nexora-message .nexora-text > * + * { margin-top:10px; }
+body.erp-page--ia .nexora-text p { white-space:normal; }
+body.erp-page--ia .nexora-text :is(ul,ol) { display:grid; gap:5px; margin-bottom:0; padding-left:22px; }
+body.erp-page--ia .nexora-message-byline { font-size:12px; }
+body.erp-page--ia .nexora-message--pending p { color:#a8bed0; }
+body.erp-page--ia .nexora-message-photo { display:block; width:auto; max-width:min(260px,100%); max-height:220px; margin-bottom:9px; border-radius:11px; object-fit:cover; }
+body.erp-page--ia .nexora-copy { min-height:32px; margin:8px 0 -4px -8px; padding:0 8px; border:0; border-radius:9px; color:#a8bed0; background:none; font:inherit; font-size:13px; cursor:pointer; }
+body.erp-page--ia .nexora-copy:hover { color:#e7f5ff; background:rgba(133,216,255,.1); }
+body.erp-page--ia .nexora-clear { min-height:44px; flex:none; margin-left:auto; padding:0 15px; border:1px solid rgba(133,216,255,.24); border-radius:13px; color:#e7f5ff; background:none; font:inherit; font-size:14px; cursor:pointer; }
+body.erp-page--ia .nexora-clear:hover { border-color:var(--cyan,#5cecff); }
+body.erp-page--ia .nexora-suggestions { display:flex; flex-wrap:wrap; gap:8px; padding:0 20px 18px; }
+body.erp-page--ia .nexora-suggestions button { min-height:44px; padding:8px 15px; border:1px solid rgba(133,216,255,.24); border-radius:14px; color:#dcecf8; background:rgba(92,236,255,.05); font:inherit; font-size:14px; line-height:1.35; text-align:left; cursor:pointer; }
+body.erp-page--ia .nexora-suggestions button:hover { border-color:var(--cyan,#5cecff); }
+body.erp-page--ia .nexora-composer textarea { font-size:16px; }
+body.erp-page--ia .nexora-composer .nexora-composer-row button { width:44px; height:44px; flex-basis:44px; }
+body.erp-page--ia .nexora-composer .nexora-photo { color:#cfe4f2; background:none; box-shadow:none; }
+body.erp-page--ia .nexora-composer .nexora-photo:hover { color:var(--cyan,#5cecff); background:rgba(92,236,255,.08); }
+body.erp-page--ia .nexora-photo svg { width:22px; height:22px; stroke-width:1.7; }
+body.erp-page--ia .nexora-composer-hint { font-size:12px; line-height:1.5; }
+body.erp-page--ia .nexora-status:empty { display:none; }
+body.erp-page--ia .nexora-preview { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+body.erp-page--ia .nexora-preview[hidden], body.erp-page--ia :is(.nexora-suggestions,.nexora-clear)[hidden] { display:none; }
+body.erp-page--ia .nexora-preview img { width:64px; height:64px; border-radius:11px; object-fit:cover; }
+body.erp-page--ia .nexora-preview button { width:auto; height:44px; flex:none; padding:0 14px; border:1px solid rgba(133,216,255,.24); color:#e7f5ff; background:none; box-shadow:none; font:inherit; font-size:14px; }
+@media(max-width:640px) { body.erp-page--ia .nexora-suggestions { padding:0 14px 14px; } body.erp-page--ia .nexora-suggestions button { flex:1 1 100%; } }
+
+/* Nexora no suporte: borda tracejada separa a resposta da IA da resposta da equipe. */
+body.erp-page--suporte .mensagem.ia { border:1px dashed rgba(92,236,255,.5); }
+body.erp-page--atendimento .mensagem.ia { align-self:flex-end; border:1px dashed rgba(92,236,255,.5); color:#e7f5ff; background:rgba(92,236,255,.06); }
+.nexora-aviso { margin:12px 0 0; color:#a3b7cb; font-size:13px; line-height:1.5; }
+.nexora-aviso[hidden] { display:none; }
+.nexora-escrevendo { flex:0 0 auto; margin:0; color:#a3b7cb; font-size:14px; }

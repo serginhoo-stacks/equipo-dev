@@ -132,7 +132,7 @@
     if (!supported || Notification.permission !== "granted") return;
     const options = {
       body: item.mensagem,
-      icon: new URL(`${root}imagens/favicon.png`, global.location.href).href,
+      icon: new URL(`${root}imagens/logo.png`, global.location.href).href,
       tag: String(item.id),
       data: { url: new URL(link(item) || `${root}painel-pessoal.html`, global.location.href).href },
     };

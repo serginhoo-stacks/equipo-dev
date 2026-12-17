@@ -129,7 +129,7 @@
     <button id="authRetry" type="button" hidden>Recarregar painel</button>
   </div>
 </div>
-<header class="personal-header"><a class="brand" href="./index.html"><img class="brand-symbol" src="./imagens/simbolo.svg" alt="" width="42" height="24"><strong>SmartInspect</strong></a><div class="header-actions perfil-raiz"><button id="perfilBotao" class="perfil-botao" type="button" aria-expanded="false" aria-controls="perfilMenu" aria-label="Abrir menu do perfil"><img id="profileCardAvatar" src="./imagens/favicon.png" alt=""><span id="avatarBadge" class="notification-badge" hidden>0</span></button>
+<header class="personal-header"><a class="brand" href="./index.html"><img class="brand-symbol" src="./imagens/simbolo.svg" alt="" width="42" height="24"><strong>SmartInspect</strong></a><div class="header-actions perfil-raiz"><button id="perfilBotao" class="perfil-botao" type="button" aria-expanded="false" aria-controls="perfilMenu" aria-label="Abrir menu do perfil"><img id="profileCardAvatar" src="./imagens/logo.png" alt=""><span id="avatarBadge" class="notification-badge" hidden>0</span></button>
 <nav id="perfilMenu" class="menu-list perfil-menu" aria-label="Menu do perfil" hidden><strong id="profileCardName" class="perfil-nome">Seu perfil</strong>
 <button id="panelNav" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3zM9 20v-6h6v6"></path></svg>Painel</button>
 <button id="notificationNav" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button>
@@ -172,7 +172,7 @@
   "use strict";
   const db = window.banco,
     $ = (id) => document.getElementById(id),
-    fallback = "./imagens/favicon.png";
+    fallback = "./imagens/logo.png";
   
   const st = {
     user: null,
