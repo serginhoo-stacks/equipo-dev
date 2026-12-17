@@ -245,7 +245,7 @@
             } catch (erro) {
                 console.error("Erro ao excluir material:", erro);
                 botao.disabled = false;
-                mostrarFeedback(erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem excluir." : "Não foi possível excluir o material. Ele pode ter movimentações vinculadas.", "is-error");
+                mostrarFeedback(erro.message === "SEM_PERMISSAO" ? "Seu cargo não permite excluir." : "Não foi possível excluir o material. Ele pode ter movimentações vinculadas.", "is-error");
             }
         });
 

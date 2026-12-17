@@ -3224,3 +3224,26 @@ body.erp-page--atendimento .mensagem.ia { align-self:flex-end; border:1px dashed
 .nexora-escrevendo { flex:0 0 auto; margin:0; color:#a3b7cb; font-size:14px; }
 .nexora-resumo { margin:0; padding:12px 18px; border-bottom:1px solid rgba(133,216,255,.14); color:#e7f5ff; background:rgba(92,236,255,.06); font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
 .nexora-resumo[hidden] { display:none; }
+
+/* Cargos: esconde o que a pessoa não usa. O banco confere de novo em cada pedido. */
+html[data-cargo]:not([data-gere]) :is([data-action="excluir"], #btnNovaObra, #btnNovoImovel, a[href*="financeiro.html"], a[href*="clientes.html"], a[href*="nova_obra.html"], a[href*="novo_imovel.html"], a[href*="novo_estoque.html"], a[href*="movimentar_estoque.html"]),
+html[data-cargo]:not([data-pessoas]) a[href*="convites.html"],
+html[data-cargo="contratante"] .menu-container a[data-company-context]:not([href*="suporte.html"], [href*="notificacoes.html"], [href*="configuracoes.html"]),
+html[data-cargo="contratante"] .erp-nav-section:not(:has(a[href*="suporte.html"], a[href*="configuracoes.html"])) { display: none !important; }
+body.erp-page--convites .erp-invites-form { align-items: flex-start; flex-wrap: wrap; }
+body.erp-page--convites .erp-invites-form #erpInviteUso { flex: 1 0 100%; margin: 0; }
+body.erp-page--convites .erp-invites-form input { min-height: 46px; }
+.campo-cargo[hidden] { display: none !important; }
+#andamentoArea { margin-top: 16px; }
+body.erp-page--convites .erp-invites-form label { min-width: min(100%, 220px); }
+.campo-cargo select { width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--border, rgba(133,216,255,.18)); border-radius: 13px; color: var(--text, #e7f5ff); background: #071426; color-scheme: dark; font: inherit; font-size: 16px; }
+.campo-cargo small { color: var(--muted, #91a8bd); font-size: 13px; font-weight: 400; line-height: 1.45; }
+body.erp-page--equipe .erp-team-card-actions { align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@media (min-width: 481px) {
+  body.erp-page--equipe .erp-team-card { flex-wrap: wrap; }
+  body.erp-page--equipe .erp-team-card-content { flex-basis: 180px; }
+  body.erp-page--equipe .erp-team-card-actions { flex: 1 0 100%; }
+}
+body.erp-page--equipe .erp-team-card-actions button { min-height: 44px; }
+body.erp-page--equipe .erp-team-role-button { padding: 7px 11px; border: 1px solid var(--border, rgba(133,216,255,.18)); border-radius: 13px; color: var(--text, #e7f5ff); background: rgba(92,236,255,.07); font: inherit; font-size: 13px; cursor: pointer; }
+body.erp-page--equipe .erp-team-role-button:hover { border-color: var(--cyan, #5cecff); }

@@ -8,6 +8,7 @@
 
     <!-- Fonte e identidade visual compartilhada do ERP -->
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/gestao.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
 <link rel="manifest" href="../app.webmanifest">
 <link rel="apple-touch-icon" href="../imagens/app-192.png">
@@ -67,6 +68,11 @@
             <p id="obraFeedback" class="obras-feedback" role="status" aria-live="polite"></p>
         </section>
 
+        <section id="andamentoArea" class="card obra-detail-card" aria-labelledby="andamentoTopo" hidden>
+            <div class="g-cartao-topo"><h2 id="andamentoTopo">Andamento</h2><button id="mudarAndamento" class="obras-secondary-button" type="button" hidden>Atualizar andamento</button></div>
+            <div id="andamentoDados"></div>
+        </section>
+
         <!-- RESUMO E ATALHOS -->
         <section class="obra-stats-grid" aria-label="Resumo da obra">
             <article class="card obra-stat-card">
@@ -117,10 +123,25 @@
         </section>
     </main>
 
+
+<dialog id="andamentoDialog" class="g-dialogo" aria-labelledby="andamentoTitulo"><form id="andamentoForm">
+  <h2 id="andamentoTitulo">Atualizar andamento</h2>
+  <div class="g-campos">
+    <label>Quanto já foi feito (%)<input name="andamento" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+    <label>Previsão de entrega<input name="previsao_entrega" type="date" min="2000-01-01" max="2100-12-31"></label>
+    <label class="g-largo">Situação<select name="status"></select></label>
+    <p class="g-nota g-largo" style="margin:0">O contratante da obra vê estas informações.</p>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+
     <!-- SCRIPTS DO SUPABASE E DO MENU -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/sidebar.js"></script>
+    <script src="../js/gestao.js"></script>
+    <script src="../js/andamento-obra.js"></script>
 
     <script>
         "use strict";

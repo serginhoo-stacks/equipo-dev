@@ -193,7 +193,7 @@
             } catch (erro) {
                 console.error("Erro ao excluir inspeção:", erro);
                 botao.disabled = false;
-                feedback.textContent = erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem excluir." : "Não foi possível excluir a inspeção. Tente novamente.";
+                feedback.textContent = erro.message === "SEM_PERMISSAO" ? "Seu cargo não permite excluir." : "Não foi possível excluir a inspeção. Tente novamente.";
                 feedback.className = "erp-ui-feedback is-error";
             }
         });

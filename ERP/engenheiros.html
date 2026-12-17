@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Registro no CREA, autorizações e documentos assinados à mão pelo profissional.">
+<title>Engenheiros - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--engenheiros">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <header class="g-topo">
+    <div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8.300V5h4v3.300M9 18v-4M15 18v-4M8 21h8"></path></svg></span><div><h1>Engenheiros</h1><p>Registro no CREA, autorizações e documentos assinados à mão pelo profissional.</p></div></div>
+  </header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="telas" hidden>
+    <div id="numeros" class="g-numeros"></div>
+    <div id="abas" class="g-abas" role="tablist" aria-label="Partes da tela">
+      <button id="abaDocumentos" type="button" role="tab" aria-controls="telaDocumentos" aria-selected="true">Autorizações e documentos</button>
+      <button id="abaEngenheiros" type="button" role="tab" aria-controls="telaEngenheiros" aria-selected="false" tabindex="-1">Registros no CREA</button>
+    </div>
+    <section id="telaDocumentos" role="tabpanel" aria-labelledby="abaDocumentos">
+      <div class="g-filtros">
+        <label class="g-cresce">Buscar<input id="filtroTexto" type="search" maxlength="100" placeholder="Título, obra ou engenheiro"></label>
+        <label>Situação<select id="filtroSituacao"><option value="">Todas</option><option value="meus">Para eu assinar</option><option value="aguardando">Aguardando assinatura</option><option value="assinado">Assinados</option><option value="recusado">Recusados</option><option value="cancelado">Cancelados</option></select></label>
+        <label>Obra<select id="filtroObra"></select></label>
+        <button id="pedir" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Pedir autorização</button>
+      </div>
+      <section class="card g-cartao"><h2>Documentos</h2><div id="documentosLista"></div></section>
+    </section>
+    <section id="telaEngenheiros" role="tabpanel" aria-labelledby="abaEngenheiros" hidden>
+      <section class="card g-cartao"><div class="g-cartao-topo"><h2>Meu registro</h2><button id="editarRegistro" class="g-botao g-botao--forte" type="button">Cadastrar meu CREA</button></div><div id="meuRegistro"></div></section>
+      <section class="card g-cartao"><h2>Profissionais da empresa</h2><div id="registrosLista"></div></section>
+    </section>
+    </div>
+  </div>
+</div>
+</main>
+
+<dialog id="registroDialog" class="g-dialogo" aria-labelledby="registroTitulo"><form id="registroForm">
+  <h2 id="registroTitulo">Meu registro profissional</h2>
+  <div class="g-campos">
+    <label class="g-largo">Nome completo, como está no registro<input name="nome" minlength="5" maxlength="120" autocomplete="name" required></label>
+    <label>Conselho<select name="conselho"><option value="CREA">CREA (engenharia)</option><option value="CAU">CAU (arquitetura)</option></select></label>
+    <label>Estado do registro<select name="uf" required></select></label>
+    <label>Número do registro<input name="numero" maxlength="20" autocomplete="off" required></label>
+    <label>Título<input name="titulo" minlength="3" maxlength="80" required placeholder="Ex.: Engenheiro civil"></label>
+    <p class="g-nota g-largo" style="margin:0">Se você mudar algum dado, o registro precisa ser conferido de novo. Seu nome, título e número aparecem para a equipe e nos documentos.</p>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<dialog id="conferirDialog" class="g-dialogo" aria-labelledby="conferirTitulo"><form id="conferirForm">
+  <h2 id="conferirTitulo">Conferir registro</h2>
+  <div class="g-campos">
+    <p id="conferirDados" class="g-largo" style="margin:0"></p>
+    <p id="conferirAjuda" class="g-nota g-largo" style="margin:0"></p>
+    <label class="g-marcar g-largo"><input type="checkbox" required>Conferi no site do conselho e os dados estão certos</label>
+    <p class="g-nota g-largo" style="margin:0">O SmartInspect não consulta o conselho sozinho. O seu nome fica guardado como quem conferiu.</p>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Liberar para assinar</button></div>
+</form></dialog>
+<dialog id="pedidoDialog" class="g-dialogo" aria-labelledby="pedidoTitulo"><form id="pedidoForm">
+  <h2 id="pedidoTitulo">Pedir autorização</h2>
+  <div class="g-campos">
+    <label>Tipo<select name="tipo" required></select></label>
+    <label>Quem vai assinar<select name="engenheiro_id" required></select></label>
+    <label class="g-largo">Obra<select name="obra_id"></select></label>
+    <label id="pedidoInspecao" class="g-largo" hidden>Preencher com uma inspeção<select name="inspecao"></select></label>
+    <label class="g-largo">Título<input name="titulo" minlength="3" maxlength="160" required placeholder="Ex.: Liberação para concretar a laje 2"></label>
+    <label class="g-largo">O que o engenheiro vai autorizar<textarea name="texto" minlength="10" maxlength="6000" rows="7" required></textarea></label>
+    <label class="g-largo">Número da ART ou RRT, se houver<input name="art" maxlength="40" autocomplete="off"></label>
+    <p class="g-nota g-largo" style="margin:0">Depois de enviado, o texto não pode ser mudado. Se algo estiver errado, cancele e faça outro pedido.</p>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Enviar para assinatura</button></div>
+</form></dialog>
+<dialog id="documentoDialog" class="g-dialogo g-dialogo--largo" aria-label="Documento">
+  <div id="documentoPapel"></div>
+  <p id="documentoIntegro" class="g-nota" role="status"></p>
+  <section id="assinar" hidden>
+    <h2>Sua assinatura</h2>
+    <p class="g-nota">Assine com o dedo, a caneta ou o mouse dentro do quadro.</p>
+    <div class="g-assinatura"><canvas id="assinaturaArea" width="900" height="450" role="img" aria-label="Quadro para desenhar a assinatura"></canvas><span id="assinaturaDica" aria-hidden="true">Assine aqui</span></div>
+    <button id="limparAssinatura" class="g-botao" type="button">Limpar</button>
+    <label class="g-marcar g-marcar--linha"><input id="li" type="checkbox">Li o documento e assino como responsável técnico</label>
+    <p class="g-nota">Esta é uma assinatura eletrônica com registro de conta, data e hora. Ela não usa certificado digital ICP-Brasil e não substitui a ART ou a RRT. Se o órgão ou o cliente exigir certificado, use o documento com ele.</p>
+    <div class="g-rodape"><button id="confirmarAssinatura" class="g-botao g-botao--forte" type="button">Assinar documento</button></div>
+    <details id="recusa" class="g-detalhes"><summary>Não concordo e quero recusar</summary>
+      <div class="g-campos"><label class="g-largo">Motivo<textarea id="motivo" maxlength="1000"></textarea></label></div>
+      <div class="g-rodape"><button id="confirmarRecusa" class="g-botao" type="button">Recusar documento</button></div>
+    </details>
+  </section>
+  <p id="documentoErro" class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button id="cancelarPedido" class="g-botao" type="button">Cancelar pedido</button><button id="imprimir" class="g-botao" type="button">Imprimir ou salvar em PDF</button><button id="fecharDocumento" class="g-botao" type="button">Fechar</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/engenheiros.js"></script>
+</body>
+</html>

@@ -13,12 +13,22 @@
   const COLLAPSED_KEY = "smartinspect:erp-sidebar-collapsed";
 
   // O que cada cargo do banco mostra na tela.
-  const ROLE_NAMES = { owner: "Administrador", admin: "Administrador", gestor: "Gestor", engenheiro: "Engenheiro", inspetor: "Inspetor", colaborador: "Colaborador" };
+  const ROLE_NAMES = { owner: "Dono", admin: "Gerente", gestor: "Supervisor", colaborador: "Funcionário", contratante: "Contratante da obra", engenheiro: "Supervisor", inspetor: "Funcionário" };
   window.smartInspectNomeDoCargo = (role) => ROLE_NAMES[String(role || "").toLowerCase()] || "Membro";
   // Páginas que funcionam sem empresa selecionada.
   const NO_COMPANY = /\/(suporte|perfil|nova-senha|configuracoes|notificacoes)(\.html)?$/i;
-  let informRole;
-  window.smartInspectCargo = new Promise((resolve) => { informRole = resolve; });
+  let finishRole;
+  window.smartInspectCargo = new Promise((resolve) => { finishRole = resolve; });
+  // Marca o cargo na página, para o estilo esconder o que ele não usa. Quem decide de verdade é o banco.
+  function informRole(role) {
+    const page = document.documentElement;
+    if (role) page.dataset.cargo = role;
+    page.toggleAttribute("data-gere", ["owner", "admin", "gestor", "engenheiro"].includes(role));
+    page.toggleAttribute("data-pessoas", ["owner", "admin"].includes(role));
+    finishRole(role);
+  }
+  // Telas de cadastro que só dono, gerente e supervisor usam, e para onde os outros cargos voltam.
+  const MANAGER_PAGES = { nova_obra: "obras", novo_imovel: "imoveis", novo_estoque: "estoque", movimentar_estoque: "estoque" };
 
   // Confere se a pessoa participa da empresa aberta. Se só tiver uma, abre essa.
   // Devolve true quando a página vai ser trocada.
@@ -30,6 +40,16 @@
       return false;
     }
     const current = (data || []).find((item) => item.empresa_id === window.smartInspectCompanyId);
+    if (current?.cargo === "contratante" && !NO_COMPANY.test(window.location.pathname)) {
+      informRole(current.cargo);
+      window.location.replace(new URL(`../acompanhar.html?empresa_id=${current.empresa_id}`, window.location.href).href);
+      return true;
+    }
+    const back = MANAGER_PAGES[window.location.pathname.split("/").pop().replace(/\.html$/, "")];
+    if (current && back && ["colaborador", "inspetor"].includes(current.cargo)) {
+      window.location.replace(new URL(`${back}.html?empresa_id=${current.empresa_id}`, window.location.href).href);
+      return true;
+    }
     if (current && !NO_COMPANY.test(window.location.pathname)) {
       const { data: plan } = await window.banco.rpc("minha_assinatura", { p_empresa_id: current.empresa_id });
       // Só é "false" depois do arquivo 12 do banco. Até lá, todas as empresas entram.

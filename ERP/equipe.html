@@ -6,6 +6,7 @@
     <meta name="description" content="Usuários cadastrados, níveis de acesso e presença da equipe SmartInspect AI.">
     <title>Equipe - SmartInspect AI</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/gestao.css">
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
 <link rel="manifest" href="../app.webmanifest">
 <link rel="apple-touch-icon" href="../imagens/app-192.png">
@@ -39,7 +40,19 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="../js/supabase.js"></script>
+
+<dialog id="cargoDialog" class="g-dialogo" aria-labelledby="cargoTitulo"><form id="cargoForm">
+  <h2 id="cargoTitulo">Mudar cargo</h2>
+  <div class="g-campos">
+    <p id="cargoPessoa" class="g-largo" style="margin:0"></p>
+    <label class="g-largo">Cargo<select name="cargo" required><option value="colaborador">Funcionário: envia fotos e resolve observações</option><option value="gestor">Supervisor: cuida de tudo, sem convidar pessoas</option><option value="admin">Gerente: acesso total, sem o pagamento</option><option value="contratante">Contratante da obra: só vê o andamento</option></select></label>
+    <fieldset id="cargoObras" class="g-lista-obras g-largo" hidden><legend>Obras que esta pessoa acompanha</legend><div id="cargoObrasLista"></div></fieldset>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
     <script src="../js/sidebar.js"></script>
+    <script src="../js/gestao.js"></script>
 
     <script>
         "use strict";
@@ -83,9 +96,12 @@
 
         // Descreve o que as regras do banco liberam hoje para cada cargo.
         function obterPermissoes(nivel) {
-            return ["owner", "admin"].includes(nivel)
-                ? ["Controle total da empresa"]
-                : ["Obras, imóveis e inspeções", "Relatórios", "Consulta ao estoque"];
+            return {
+                owner: ["Controle total da empresa", "Pagamento da assinatura"],
+                admin: ["Controle total da empresa", "Convites e cargos", "Sem acesso ao pagamento"],
+                gestor: ["Obras, inspeções e estoque", "Financeiro e clientes", "Não convida pessoas"],
+                contratante: ["Só o andamento da própria obra"]
+            }[nivel] || ["Envio de fotos e inspeções", "Resposta às observações", "Consulta de obras e estoque"];
         }
 
         function formatarData(data) {
@@ -195,13 +211,17 @@
 
             conteudo.append(ultimoAcesso, permissoesTitulo, permissoes);
             cartao.append(cabecalho, conteudo);
-            if (podeGerenciarEquipe && String(usuario.id) !== String(usuarioLogadoId)) {
+            if (podeGerenciarEquipe && usuario.nivel_acesso !== "owner" && String(usuario.id) !== String(usuarioLogadoId)) {
                 const acoes = criarElemento("div", "erp-team-card-actions");
                 const remover = criarElemento("button", "erp-team-remove-button");
                 remover.type = "button";
                 remover.append(criarIcone("remover"), document.createTextNode("Remover acesso"));
                 remover.addEventListener("click", () => removerAcesso(usuario));
-                acoes.append(remover);
+                const cargo = criarElemento("button", "erp-team-role-button", "Mudar cargo");
+                cargo.type = "button";
+                cargo.setAttribute("aria-label", `Mudar o cargo de ${usuario.nome || usuario.email || "esta pessoa"}`);
+                cargo.addEventListener("click", () => abrirCargo(usuario));
+                acoes.append(cargo, remover);
                 cartao.append(acoes);
             }
             return cartao;
@@ -311,6 +331,41 @@
                 feedback.className = "erp-team-feedback is-error";
                 feedback.textContent = erro.message || "Não foi possível remover o acesso.";
             }
+        }
+
+        /* Mudar o cargo de alguém. O contratante também precisa de pelo menos uma obra. */
+        const cargoForm = document.getElementById("cargoForm");
+        let pessoaDoCargo = null;
+        const cargoDialogo = Gestao.dialogForm(document.getElementById("cargoDialog"), async () => {
+            const cargo = cargoForm.elements.cargo.value;
+            const obras = cargo === "contratante" ? [...cargoForm.querySelectorAll("[name=obras]:checked")].map((item) => Number(item.value)) : [];
+            if (cargo === "contratante" && !obras.length) return "Escolha pelo menos uma obra.";
+            const { error } = await window.banco.rpc("definir_cargo", { p_empresa_id: window.smartInspectCompanyId, p_usuario_id: pessoaDoCargo.id, p_cargo: cargo, p_obras: obras });
+            if (error) throw error;
+            await carregarEquipe();
+            feedback.className = "erp-team-feedback is-success";
+            feedback.textContent = `${pessoaDoCargo.nome || "A pessoa"} agora é ${window.smartInspectNomeDoCargo(cargo)}.`;
+            return "";
+        });
+        const mostrarObras = () => { document.getElementById("cargoObras").hidden = cargoForm.elements.cargo.value !== "contratante"; };
+        cargoForm.elements.cargo.addEventListener("change", mostrarObras);
+        async function abrirCargo(usuario) {
+            pessoaDoCargo = usuario;
+            const [obras, ligadas] = await Promise.all([
+                window.banco.from("obras").select("id,nome").eq("empresa_id", window.smartInspectCompanyId).order("id"),
+                window.banco.from("obra_contratantes").select("obra_id").eq("usuario_id", usuario.id)
+            ]);
+            if (obras.error || ligadas.error) {
+                feedback.className = "erp-team-feedback is-error";
+                feedback.textContent = Gestao.explain(obras.error || ligadas.error, "Não foi possível abrir os cargos. Tente de novo.");
+                return;
+            }
+            const marcadas = new Set(ligadas.data.map((item) => item.obra_id));
+            document.getElementById("cargoPessoa").textContent = usuario.nome || usuario.email || "";
+            cargoDialogo.open({ cargo: { engenheiro: "gestor", inspetor: "colaborador" }[usuario.nivel_acesso] || usuario.nivel_acesso });
+            document.getElementById("cargoObrasLista").replaceChildren(...(obras.data.length ? obras.data.map((obra) =>
+                Gestao.el("label", { class: "g-marcar g-marcar--linha" }, Gestao.el("input", { type: "checkbox", name: "obras", value: String(obra.id), checked: marcadas.has(obra.id) }), obra.nome)) : [Gestao.empty("Cadastre uma obra antes.")]));
+            mostrarObras();
         }
 
         async function iniciarPresenca() {

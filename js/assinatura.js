@@ -9,7 +9,8 @@
   const CHOICE = "smartinspect:plano-escolhido";
   const money = (value) => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const day = (value) => new Date(value).toLocaleDateString("pt-BR");
-  const isAdmin = (row) => ["owner", "admin"].includes(row.cargo);
+  // Só o dono paga. Quem criou a empresa antes do arquivo 18 do banco ainda aparece como "admin".
+  const isOwner = (row) => row.cargo === "owner" || (row.cargo === "admin" && row.criada_por_mim);
   const asked = new URLSearchParams(window.location.search).get("assinar");
   let options = null;
   let companies = [];
@@ -32,7 +33,7 @@
   async function update(row, card) {
     let plan = await read(row.empresa_id);
     if (!plan) return;
-    if (plan.situacao !== "ativa" && isAdmin(row)) {
+    if (plan.situacao !== "ativa" && isOwner(row)) {
       // Procura um teste liberado ou uma compra feita com o e-mail desta conta.
       const { data: found } = await db.rpc("ativar_meu_acesso", { p_empresa_id: row.empresa_id });
       if (found === "teste" || found === "compra") {
@@ -47,7 +48,7 @@
     card.querySelector("[data-company-text]").append(text);
     // Sem pagamento confirmado, a empresa aparece na lista, mas não abre.
     if (plan.liberada === false) card.querySelector("[data-company-enter]").hidden = true;
-    if (isAdmin(row) && options.length && (plan.situacao !== "ativa" || plan.teste)) {
+    if (isOwner(row) && options.length && (plan.situacao !== "ativa" || plan.teste)) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "secondary-button";
@@ -58,7 +59,8 @@
   }
 
   document.addEventListener("smartinspect:empresas", async (event) => {
-    companies = event.detail.map((row) => ({ ...row }));
+    // O contratante da obra não vê nada da assinatura.
+    companies = event.detail.filter((row) => row.cargo !== "contratante").map((row) => ({ ...row }));
     try {
       await loadOptions();
       await Promise.all(companies.map((row) => {
@@ -71,10 +73,10 @@
     }
     if (opened) return;
     if (!companies.length && savedChoice() && !document.querySelector("dialog[open]")) { opened = true; void newCompany(); return; }
-    const target = companies.find((row) => row.empresa_id === asked) || (savedChoice() && companies.filter(isAdmin).length === 1 ? companies.find(isAdmin) : null);
+    const target = companies.find((row) => row.empresa_id === asked) || (savedChoice() && companies.filter(isOwner).length === 1 ? companies.find(isOwner) : null);
     if (!target?.plan || (target.plan.situacao === "ativa" && !target.plan.teste)) return;
     opened = true;
-    if (!isAdmin(target)) { $("pageMessage").textContent = "A assinatura desta empresa não está ativa. Fale com o administrador dela."; return; }
+    if (!isOwner(target)) { $("pageMessage").textContent = "A assinatura desta empresa não está ativa. Fale com o dono dela."; return; }
     if (!options.length) { $("pageMessage").textContent = "Esta empresa está sem assinatura ativa. Fale com o suporte para liberar o acesso."; return; }
     open(target.empresa_id);
   });
@@ -94,7 +96,7 @@
   const payer = (row) => row.plan?.contrato_empresa_id || row.empresa_id;
 
   function open(companyId) {
-    const admin = companies.filter(isAdmin);
+    const admin = companies.filter(isOwner);
     const selected = payer(admin.find((row) => row.empresa_id === companyId));
     const payers = [...new Set(admin.map(payer))];
     $("assinarEmpresa").replaceChildren(...payers.map((id) => {

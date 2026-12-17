@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Anunciar produtos | SmartInspect</title>
+<meta name="description" content="Mostre seus produtos e preços para construtoras e engenheiros no SmartInspect.">
+<link rel="stylesheet" href="./css/efeitos.css">
+<link rel="stylesheet" href="./css/gestao.css">
+<link rel="icon" type="image/png" href="./imagens/favicon.png">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./imagens/app-192.png">
+</head>
+<body class="g-sozinha">
+<main class="g-tela">
+  <a class="g-voltar" href="./painel-pessoal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"></path></svg>Voltar ao painel</a>
+  <header class="g-topo"><div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"></path></svg></span><div><h1>Anunciar produtos</h1><p>Mostre seus preços para quem está comprando para uma obra.</p></div></div></header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <section id="analise" class="card g-cartao" hidden><h2>Fornecedores para conferir</h2><p class="g-nota">Só o administrador do SmartInspect vê esta parte. Libere depois de confirmar o CNPJ e o pagamento.</p><div id="analiseLista"></div></section>
+    <section class="card g-cartao"><h2>Sua empresa</h2><p id="situacao" class="g-nota"></p>
+      <form id="empresaForm" class="g-form"><div class="g-campos">
+        <label>Nome da empresa<input name="nome" minlength="2" maxlength="120" autocomplete="organization" required></label>
+        <label>CNPJ<input name="cnpj" maxlength="18" autocomplete="off" required placeholder="00.000.000/0000-00"></label>
+        <label>WhatsApp com DDD<input name="telefone" type="tel" maxlength="20" autocomplete="tel" required></label>
+        <label>E-mail para pedidos<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+        <label>Cidade<input name="cidade" minlength="2" maxlength="80" required></label>
+        <label>Estado<select name="uf" required></select></label>
+        <label class="g-largo">Onde entrega<input name="entrega" maxlength="160" placeholder="Ex.: Grande Belo Horizonte"></label>
+        <label class="g-largo">Sobre a empresa<textarea name="descricao" maxlength="600"></textarea></label>
+      </div>
+      <p class="g-nota">Nome, cidade, WhatsApp, e-mail e preços ficam visíveis para quem usa o SmartInspect. O CNPJ é visto só pela nossa equipe.</p>
+      <p id="empresaErro" class="g-erro" role="alert"></p>
+      <div class="g-rodape"><button id="salvarEmpresa" class="g-botao g-botao--forte" type="submit">Enviar para análise</button></div></form>
+    </section>
+    <section id="produtosArea" class="card g-cartao" hidden><div class="g-cartao-topo"><h2>Seus produtos</h2><button id="novoProduto" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo produto</button></div><div id="produtosLista"></div></section>
+  </div>
+</main>
+
+<dialog id="produtoDialog" class="g-dialogo" aria-labelledby="produtoTitulo"><form id="produtoForm">
+  <h2 id="produtoTitulo">Novo produto</h2>
+  <div class="g-campos">
+    <label class="g-largo">Produto ou serviço<input name="nome" minlength="2" maxlength="120" pattern=".*[^ ].*" required placeholder="Ex.: Cimento CP II 50 kg"></label>
+    <label>Categoria<select name="categoria" required></select></label>
+    <label>Vendido por<select name="unidade" required></select></label>
+    <label class="g-largo">Preço (R$)<input name="preco" inputmode="decimal" maxlength="18" required placeholder="0,00"></label>
+    <label class="g-largo">Detalhes<textarea name="descricao" maxlength="300" placeholder="Marca, quantidade mínima, prazo de entrega"></textarea></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="./js/supabase.js"></script>
+<script src="./js/efeitos.js"></script>
+<script src="./js/gestao.js"></script>
+<script src="./js/anunciar.js"></script>
+</body>
+</html>

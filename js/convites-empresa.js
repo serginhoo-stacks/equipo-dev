@@ -22,9 +22,47 @@
     }
     return error?.message || "Não foi possível enviar o convite.";
   }
-  async function sendInvite(companyId, email) {
+  // Campos de cargo e obra, usados no painel pessoal e no ERP.
+  const ROLES = [
+    ["colaborador", "Funcionário", "Envia fotos e resolve as observações das inspeções."],
+    ["gestor", "Supervisor", "Cuida de obras, estoque, financeiro e clientes. Não convida pessoas."],
+    ["admin", "Gerente", "Acesso total, com convites e cargos. Não cuida do pagamento."],
+    ["contratante", "Contratante da obra", "Só acompanha o andamento da obra escolhida."],
+  ];
+  const ROLE_LABEL = { ...Object.fromEntries(ROLES.map(([id, name]) => [id, name])), engenheiro: "Supervisor", inspetor: "Funcionário" };
+  function roleFields(emailInput) {
+    const role = document.createElement("label"), work = document.createElement("label");
+    const choice = document.createElement("select"), works = document.createElement("select"), about = document.createElement("small");
+    choice.name = "cargo";
+    works.name = "obra";
+    choice.append(...ROLES.map(([id, name]) => new Option(name, id)));
+    role.className = work.className = "campo-cargo";
+    role.append("Cargo", choice, about);
+    work.append("Obra que vai acompanhar", works);
+    emailInput.closest("label").after(role, work);
+    let companyId = "";
+    const update = async () => {
+      about.textContent = ROLES.find(([id]) => id === choice.value)[2];
+      work.hidden = choice.value !== "contratante";
+      works.required = !work.hidden;
+      if (work.hidden) return;
+      works.replaceChildren(new Option("Carregando obras…", ""));
+      const asked = companyId;
+      const { data, error } = asked ? await db.from("obras").select("id,nome").eq("empresa_id", asked).order("id") : { data: [] };
+      if (asked !== companyId) return;
+      works.replaceChildren(new Option(error ? "Não foi possível carregar as obras" : data.length ? "Escolha a obra" : asked ? "Cadastre uma obra antes" : "Escolha a empresa antes", ""), ...(data || []).map((item) => new Option(item.nome, item.id)));
+    };
+    choice.addEventListener("change", update);
+    void update();
+    return { company(id) { companyId = id; void update(); }, get role() { return choice.value; }, get work() { return work.hidden ? null : Number(works.value) || null; } };
+  }
+  async function sendInvite(companyId, email, fields) {
     const normalizedEmail = String(email || "").trim().toLowerCase();
     if (!companyId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new Error("Informe uma empresa e um e-mail válido.");
+    // O convite é guardado com o cargo antes do e-mail sair.
+    const { error: failed } = await db.rpc("convidar_pessoa", { p_empresa_id: companyId, p_email: normalizedEmail, p_cargo: fields.role, p_obra_id: fields.work });
+    if (failed?.code === "PGRST202") throw new Error("Os cargos ainda estão sendo ativados. Tente mais tarde.");
+    if (failed) throw new Error(failed.message || "Não foi possível criar o convite.");
     const { data, error } = await db.functions.invoke("enviar-convite-empresa", {
       body: { empresa_id: companyId, email: normalizedEmail },
     });
@@ -45,7 +83,7 @@
     const target = el("companyInvitationsList");
     if (!target) return;
     target.replaceChildren();
-    const { data, error } = await db.from("convites_empresa").select("id,empresa_id,email,status,token,expires_at").ilike("email", user.email || "").eq("status", "pendente").limit(100);
+    const { data, error } = await db.from("convites_empresa").select("id,empresa_id,email,status,token,expires_at,cargo").ilike("email", user.email || "").eq("status", "pendente").limit(100);
     if (error) {
       target.innerHTML = '<p class="invite-empty">Não foi possível carregar os convites. Confira as políticas de acesso do Supabase.</p>';
       return;
@@ -58,7 +96,7 @@
       const name = await companyLabel(invite.empresa_id);
       const card = document.createElement("article");
       card.className = "invite-card";
-      card.innerHTML = `<div class="invite-copy"><strong>${esc(name)}</strong><span>Convite para ${esc(invite.email)}</span></div><div class="invite-actions"><button class="invite-accept" type="button">Aceitar convite</button><button class="invite-decline" type="button">Recusar</button></div>`;
+      card.innerHTML = `<div class="invite-copy"><strong>${esc(name)}</strong><span>Cargo: ${esc(ROLE_LABEL[invite.cargo] || "Membro")}</span></div><div class="invite-actions"><button class="invite-accept" type="button">Aceitar convite</button><button class="invite-decline" type="button">Recusar</button></div>`;
       const update = async (accepted) => {
         card.querySelectorAll("button").forEach((button) => { button.disabled = true; });
         try {
@@ -94,6 +132,8 @@
       const select = el("personalInviteCompany");
       const status = el("personalInviteStatus");
       if (!form || !select) return;
+      const fields = roleFields(el("personalInviteEmail"));
+      select.addEventListener("change", () => fields.company(select.value));
       const { data, error } = await db.from("membros_empresa").select("empresa_id,cargo,empresa:empresas(id,nome)").eq("usuario_id", user.id).eq("ativo", true).limit(100);
       if (!error) {
         const managed = (data || []).filter((row) => ["adm", "admin", "administrador", "administradora", "proprietario", "proprietária", "owner"].includes(String(row.cargo || "").toLocaleLowerCase("pt-BR")));
@@ -112,9 +152,10 @@
         const button = form.querySelector("button[type=submit]"); button.disabled = true;
         status.textContent = "Registrando convite…"; status.classList.remove("is-error");
         try {
-          const result = await sendInvite(select.value, el("personalInviteEmail").value);
+          const result = await sendInvite(select.value, el("personalInviteEmail").value, fields);
           status.textContent = result.email_sent ? "Convite enviado por e-mail." : (result.message || "Convite registrado, mas o e-mail não foi enviado.");
           form.reset();
+          fields.company("");
           await renderPersonalInvites(user);
         } catch (err) { status.textContent = err.message || "Não foi possível enviar o convite."; status.classList.add("is-error"); }
         finally { if (select.options.length > 1) button.disabled = false; }
@@ -139,13 +180,15 @@
       const permitted = !memberError && member && ["adm", "admin", "administrador", "administradora", "proprietario", "proprietária", "owner"].includes(String(member.cargo || "").toLocaleLowerCase("pt-BR"));
       if (!permitted) {
         form.hidden = true;
-        el("erpInviteAccessNote").textContent = "Somente proprietários e administradores ativos podem convidar pessoas para esta empresa.";
+        el("erpInviteAccessNote").textContent = "Só o dono e o gerente podem convidar pessoas para esta empresa.";
       } else {
         el("erpInviteAccessNote").textContent = "Convide uma pessoa pelo e-mail que ela usa no SmartInspect. O convite ficará disponível no painel pessoal dela.";
+        const fields = roleFields(el("erpInviteEmail"));
+        fields.company(companyId);
         form.addEventListener("submit", async (event) => {
           event.preventDefault(); const button = form.querySelector("button[type=submit]"); button.disabled = true;
           const status = el("erpInviteStatus"); status.textContent = "Registrando convite…"; status.classList.remove("is-error");
-          try { const result = await sendInvite(companyId, el("erpInviteEmail").value); status.textContent = result.email_sent ? "Convite enviado por e-mail." : (result.message || "Convite registrado, mas o e-mail não foi enviado."); form.reset(); await loadSentInvites(companyId, list); }
+          try { const result = await sendInvite(companyId, el("erpInviteEmail").value, fields); status.textContent = result.email_sent ? "Convite enviado por e-mail." : (result.message || "Convite registrado, mas o e-mail não foi enviado."); form.reset(); fields.company(companyId); await loadSentInvites(companyId, list); }
           catch (err) { status.textContent = err.message || "Não foi possível enviar o convite."; status.classList.add("is-error"); }
           finally { button.disabled = false; }
         });
@@ -154,7 +197,7 @@
     } catch (error) { list.innerHTML = `<p class="invite-empty">${esc(error.message || "Não foi possível carregar os convites.")}</p>`; }
   }
   async function loadSentInvites(companyId, list) {
-    const { data, error } = await db.from("convites_empresa").select("id,email,status").eq("empresa_id", companyId).order("id", { ascending: false }).limit(100);
+    const { data, error } = await db.from("convites_empresa").select("id,email,status,cargo").eq("empresa_id", companyId).order("id", { ascending: false }).limit(100);
     list.replaceChildren();
     if (error) { list.innerHTML = '<p class="invite-empty">Não foi possível consultar os convites. Verifique as políticas RLS no Supabase.</p>'; return; }
     const rows = data || [];
@@ -162,7 +205,7 @@
     for (const row of rows) {
       const item = document.createElement("article"); item.className = "invite-card";
       const state = row.status === "pendente" ? "Pendente" : row.status === "aceito" ? "Aceito" : row.status || "Encerrado";
-      item.innerHTML = `<div class="invite-copy"><strong>${esc(row.email)}</strong><span>Convite de acesso à equipe</span></div><span class="invite-state ${row.status === "pendente" ? "pending" : "done"}">${esc(state)}</span>`;
+      item.innerHTML = `<div class="invite-copy"><strong>${esc(row.email)}</strong><span>${esc(ROLE_LABEL[row.cargo] || "Membro")}</span></div><span class="invite-state ${row.status === "pendente" ? "pending" : "done"}">${esc(state)}</span>`;
       list.append(item);
     }
   }

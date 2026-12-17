@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Andamento da obra | SmartInspect</title>
+<meta name="description" content="Acompanhe o andamento, as fotos e a previsão de entrega da sua obra.">
+<link rel="stylesheet" href="./css/efeitos.css">
+<link rel="stylesheet" href="./css/gestao.css">
+<link rel="icon" type="image/png" href="./imagens/favicon.png">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./imagens/app-192.png">
+</head>
+<body class="g-sozinha">
+<main class="g-tela">
+  <a class="g-voltar" href="./painel-pessoal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"></path></svg>Voltar ao painel</a>
+  <header class="g-topo"><div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h4v4"></path></svg></span><div><h1>Andamento da obra</h1><p id="empresa">Fotos, inspeções e previsão de entrega.</p></div></div></header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo"><p>Carregando a obra…</p></div>
+</main>
+<dialog id="fotoDialog" class="g-dialogo g-dialogo--largo" aria-label="Foto da obra">
+  <img id="fotoImagem" class="g-foto-grande" src="data:," alt="">
+  <p id="fotoTexto" class="g-nota" aria-live="polite"></p>
+  <div class="g-rodape"><button id="fotoAnterior" class="g-botao" type="button">Anterior</button><button id="fotoProxima" class="g-botao" type="button">Próxima</button><button id="fotoFechar" class="g-botao g-botao--forte" type="button">Fechar</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="./js/supabase.js"></script>
+<script src="./js/efeitos.js"></script>
+<script src="./js/gestao.js"></script>
+<script src="./js/acompanhar.js"></script>
+</body>
+</html>

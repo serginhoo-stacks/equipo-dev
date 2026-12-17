@@ -205,7 +205,7 @@
                 window.setTimeout(() => { window.location.href = "estoque.html"; }, erroLog ? 2400 : 1400);
             } catch (erro) {
                 console.error("Erro ao atualizar movimentação:", erro);
-                mostrarMensagem(erro.message === "SEM_PERMISSAO" ? "Só administradores da empresa podem movimentar o estoque." : "Não foi possível atualizar o estoque. Confira a conexão e tente novamente.", "is-error");
+                mostrarMensagem(erro.message === "SEM_PERMISSAO" ? "Seu cargo não permite movimentar o estoque." : "Não foi possível atualizar o estoque. Confira a conexão e tente novamente.", "is-error");
                 botao.disabled = false;
                 textoBotao.textContent = "Salvar movimentação";
             }
