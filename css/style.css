@@ -3193,6 +3193,8 @@ body.erp-page--ia .nexora-text p { white-space:normal; }
 body.erp-page--ia .nexora-text :is(ul,ol) { display:grid; gap:5px; margin-bottom:0; padding-left:22px; }
 body.erp-page--ia .nexora-message-byline { font-size:12px; }
 body.erp-page--ia .nexora-message--pending p { color:#a8bed0; }
+body.erp-page--ia .nexora-message--pending small { display:block; margin-top:6px; color:#a8bed0; font-size:13px; line-height:1.45; }
+body.erp-page--ia .nexora-suggestions button:disabled { opacity:.55; cursor:default; }
 body.erp-page--ia .nexora-message-photo { display:block; width:auto; max-width:min(260px,100%); max-height:220px; margin-bottom:9px; border-radius:11px; object-fit:cover; }
 body.erp-page--ia .nexora-copy { min-height:32px; margin:8px 0 -4px -8px; padding:0 8px; border:0; border-radius:9px; color:#a8bed0; background:none; font:inherit; font-size:13px; cursor:pointer; }
 body.erp-page--ia .nexora-copy:hover { color:#e7f5ff; background:rgba(133,216,255,.1); }

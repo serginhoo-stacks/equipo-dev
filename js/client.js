@@ -28,18 +28,23 @@
     if (selectedCompanyId) payload.empresaId = selectedCompanyId;
     if (mode === "chat") payload.mensagem = message;
 
+    const body = JSON.stringify(payload);
     let response;
     try {
       response = await fetch(base, {
         method: "POST",
+        // A pergunta chega ao servidor mesmo se a pessoa trocar de tela logo depois de enviar.
+        keepalive: mode === "chat" && body.length < 15_000,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify(payload)
+        body
       });
     } catch {
-      throw new Error("Não foi possível falar com a Nexora. Confira sua internet e tente de novo.");
+      const error = new Error("Não foi possível falar com a Nexora. Confira sua internet e tente de novo.");
+      error.semConexao = true;
+      throw error;
     }
 
     let result;
@@ -58,5 +63,5 @@
     return result;
   }
 
-  window.SmartInspectNexora = Object.freeze({ request });
+  window.SmartInspectNexora = Object.freeze({ request, companyId });
 })();
