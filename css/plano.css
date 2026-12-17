@@ -69,7 +69,12 @@
 /* Chat */
 .erp-page--chat #aviso:not(:empty) { position: fixed; z-index: 1300; top: 14px; right: 12px; left: 12px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .z-chat .z-pontos svg { stroke-width: 3.4; }
-.erp-page--chat .g-tela { width: min(100%, 1400px); }
+.erp-page--chat .g-tela { width: 100%; max-width: none; }
+/* No computador, o chat ocupa todo o espaço ao lado do menu, sem moldura. */
+@media (min-width: 901px) {
+  body.erp-page--chat.has-erp-sidebar main.content { padding: 0; }
+  .erp-page--chat .z-chat { height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+}
 .z-chat { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); height: calc(100dvh - 64px); min-height: 420px; overflow: hidden; border: 1px solid var(--border, rgba(133,216,255,.18)); border-radius: 20px; background: #081527; }
 .z-chat ul, .z-pessoas { margin: 0; padding: 0; list-style: none; }
 .z-chat svg, .z-menu svg, .z-pessoas svg, .z-arquivo svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -203,7 +208,7 @@ button.z-arquivo { cursor: pointer; }
 :is(.z-menu, .a-foto) button:focus-visible { outline: 2px solid var(--cyan, #5cecff); outline-offset: -2px; }
 
 @media (max-width: 900px) {
-  .z-chat { display: block; height: calc(100dvh - 92px); }
+  .z-chat { display: block; height: calc(100dvh - 96px); }
   .z-lista, .z-conversa { height: 100%; }
   .z-lista { border: 0; }
   .z-conversa, .z-chat.is-aberta .z-lista { display: none; }

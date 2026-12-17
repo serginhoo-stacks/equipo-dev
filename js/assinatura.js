@@ -7,6 +7,7 @@
   if (!db || !$("assinarDialog")) return;
 
   const CHOICE = "smartinspect:plano-escolhido";
+  const COMING = ["Micro-empresarial", "Empresarial"];
   const money = (value) => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const day = (value) => new Date(value).toLocaleDateString("pt-BR");
   // Só o dono paga. Quem criou a empresa antes do arquivo 18 do banco ainda aparece como "admin".
@@ -133,6 +134,14 @@
         const plans = [...new Map(options.map((item) => [item.codigo, item.plano]))];
         const selected = plans.some(([code]) => code === choice?.plano) ? choice.plano : plans[0][0];
         plan.replaceChildren(...plans.map(([code, name]) => new Option(name, code, false, code === selected)));
+        // Planos sem pagamento ainda aparecem, mas não podem ser escolhidos.
+        const names = plans.map(([, name]) => name);
+        for (const name of COMING) {
+          if (names.includes(name)) continue;
+          const soon = new Option(`${name} (em desenvolvimento)`, "");
+          soon.disabled = true;
+          plan.append(soon);
+        }
         showTerms(choice?.meses);
       },
     };
