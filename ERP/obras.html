@@ -173,7 +173,7 @@
                 return;
             }
 
-            if (action !== "excluir" || !window.confirm("Deseja excluir esta obra?")) return;
+            if (action !== "excluir" || !(await (window.SmartInspectEfeitos?.segurar || window.confirm)("A obra, as inspeções e as fotos dela serão excluídas. Não dá para desfazer.", "excluir"))) return;
 
             botao.disabled = true;
             try {

@@ -39,7 +39,7 @@
       button.className = "secondary-button";
       button.setAttribute("aria-label", `Encerrar o teste de ${item.email}`);
       button.addEventListener("click", async () => {
-        if (!confirm(`Encerrar o teste de ${item.email}? Os dados da empresa continuam guardados.`)) return;
+        if (!(await (window.SmartInspectEfeitos?.segurar || window.confirm)(`O teste de ${item.email} termina agora. Os dados da empresa continuam guardados.`, "encerrar"))) return;
         button.disabled = true;
         const { error: failed } = await db.rpc("encerrar_teste", { p_id: item.id });
         if (failed) { console.error(failed); say("O teste não foi encerrado. Tente de novo.", true); button.disabled = false; return; }

@@ -93,7 +93,7 @@
 
     <div id="areaAtendimento" class="atendimento-area">
         <section class="fila" aria-label="Chamados">
-            <input id="buscaChamado" class="fila-busca" type="search" placeholder="Buscar por assunto, nome ou e-mail" aria-label="Buscar chamado">
+            <label class="busca-suave" title="Buscar chamado"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="buscaChamado" class="fila-busca" type="search" placeholder="Buscar por assunto, nome ou e-mail" aria-label="Buscar chamado"></label>
             <div id="lista" class="lista" aria-live="polite"><p class="fila-vazia">Carregando atendimentos…</p></div>
         </section>
         <section id="detalhe" class="detalhe" aria-label="Chamado aberto"></section>
@@ -112,6 +112,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
 <script src="./js/supabase.js"></script>
+<script src="./js/efeitos.js"></script>
 <script src="./js/anexos.js"></script>
 
 
@@ -1254,9 +1255,7 @@ async function encerrar(
 ){
 
     const confirmar =
-        confirm(
-            "Deseja realmente encerrar este atendimento?"
-        );
+        await (window.SmartInspectEfeitos?.segurar || window.confirm)("O chamado vai para Resolvidos e o cliente é avisado.", "encerrar");
 
 
     if(!confirmar){

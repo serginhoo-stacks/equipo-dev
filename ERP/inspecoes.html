@@ -177,7 +177,7 @@
             }
 
             if (botao.dataset.action !== "excluir") return;
-            const confirmou = window.confirm("Tem certeza que deseja excluir esta inspeção? As informações e fotos vinculadas serão removidas.");
+            const confirmou = await (window.SmartInspectEfeitos?.segurar || window.confirm)("A inspeção e as fotos dela serão excluídas. Não dá para desfazer.", "excluir");
             if (!confirmou) return;
 
             botao.disabled = true;

@@ -356,7 +356,7 @@
             return tipos[arquivo.type] || "img";
         }
 
-        async function enviarFotos(inspecaoId) {
+        async function enviarFotos(inspecaoId, aoAvancar) {
             if (!fotos.length) return 0;
             const cliente = window.banco;
             if (!cliente.storage?.from) return fotos.length;
@@ -375,6 +375,7 @@
                     console.error("Erro ao enviar foto da inspeção:", erro);
                     falhas += 1;
                 }
+                aoAvancar?.((indice + 1) / fotos.length);
             }
 
             if (registros.length) {
@@ -434,7 +435,11 @@
             }
 
             let falhasFotos = 0;
-            if (inspecao?.id) falhasFotos = await enviarFotos(inspecao.id);
+            if (inspecao?.id) {
+                const barra = fotos.length ? window.SmartInspectEfeitos?.progresso(botao) : null;
+                falhasFotos = await enviarFotos(inspecao.id, barra?.set);
+                await barra?.end();
+            }
             fecharCamera();
             limparFotos();
             if (falhasFotos) {

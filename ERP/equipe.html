@@ -299,7 +299,7 @@
         }
 
         async function removerAcesso(usuario) {
-            if (!usuario?.id || !window.confirm(`Remover o acesso de ${usuario.nome || usuario.email || "esta pessoa"}?`)) return;
+            if (!usuario?.id || !(await (window.SmartInspectEfeitos?.segurar || window.confirm)(`${usuario.nome || usuario.email || "Esta pessoa"} perde o acesso a esta empresa.`, "remover"))) return;
             try {
                 const { error } = await window.banco.rpc("remover_membro_empresa", { p_empresa_id: window.smartInspectCompanyId, p_usuario_id: usuario.id });
                 if (error) throw error;

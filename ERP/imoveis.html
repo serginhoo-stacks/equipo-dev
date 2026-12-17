@@ -204,7 +204,7 @@
             const botao = evento.target.closest('button[data-action="excluir"]');
             if (!botao || !listaImoveis.contains(botao)) return;
             const id = botao.dataset.id;
-            if (!window.confirm("Tem certeza que deseja excluir este imóvel?")) return;
+            if (!(await (window.SmartInspectEfeitos?.segurar || window.confirm)("O imóvel será excluído. Não dá para desfazer.", "excluir"))) return;
 
             botao.disabled = true;
             try {

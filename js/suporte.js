@@ -49,7 +49,7 @@ async function carregar(){
     }
     const { data, error } = await banco
         .from("solicitacoes_suporte")
-        .select("id,usuario_id,nome,email,assunto,mensagem,status,lido_adm,data_criacao,data_atualizacao")
+        .select("id,usuario_id,nome,email,assunto,mensagem,status,lido_adm,data_criacao,data_atualizacao,fechado_em,avaliacao_atendimento")
         .eq("usuario_id", usuarioAtual.id)
         .order("data_criacao", { ascending:false });
 
@@ -60,12 +60,16 @@ async function carregar(){
     }
     chamados = data || [];
     const aberto = chamados.find(chamado => chamado.status !== "resolvido");
-    if(aberto) abrirChamado(aberto.id);
+    // Sem chamado aberto, o resolvido na última semana aparece para a pessoa avaliar.
+    const paraAvaliar = chamados.find(chamado => faltaAvaliar(chamado) && Date.now() - new Date(chamado.fechado_em) < 7 * 864e5);
+    if(aberto || paraAvaliar) abrirChamado((aberto || paraAvaliar).id);
     else mostrarCriar(false);
 }
 
 /* Lista à esquerda e conversa à direita, como na tela de Atendimento. */
 const textosStatus = { pendente:"Pendente", atendimento:"Em atendimento", resolvido:"Resolvido" };
+
+const faltaAvaliar = chamado => chamado.status === "resolvido" && !chamado.avaliacao_atendimento;
 
 function montarArea(noCelularMostraDetalhe){
     const conteudo = document.getElementById("conteudo");
@@ -98,7 +102,7 @@ function mostrarFila(){
         item.type="button";
         item.className="fila-item";
         if(chamado.id === chamadoAtual?.id) item.setAttribute("aria-current","true");
-        item.innerHTML=`<strong>${escapar(chamado.assunto)}</strong><small>${escapar(dataBR(chamado.data_criacao))}</small><span class="status status-${escapar(chamado.status)}">${escapar(textosStatus[chamado.status] || "Pendente")}</span>`;
+        item.innerHTML=`<strong>${escapar(chamado.assunto)}</strong><small>${escapar(dataBR(chamado.data_criacao))}</small><span class="status status-${escapar(chamado.status)}">${escapar(textosStatus[chamado.status] || "Pendente")}</span>${faltaAvaliar(chamado) ? `<span class="fila-avaliar">Avalie o atendimento</span>` : ""}`;
         item.addEventListener("click", () => abrirChamado(chamado.id));
         fila.append(item);
     }
@@ -189,10 +193,11 @@ function mostrarChat(){
                     <textarea id="resposta" aria-label="Mensagem" placeholder="Digite sua mensagem..."></textarea>
                     <button class="btn-enviar" id="btnEnviar" onclick="enviarMensagem()">${icone("enviar")} Enviar</button>
                    </div>`
-                : `<div class="chamado-resolvido">${icone("ok")} Este atendimento foi resolvido.</div>`
+                : `<div class="chamado-resolvido">${icone("ok")} Este atendimento foi resolvido.</div>${avaliacaoHTML()}`
             }
         </div>
     `;
+    document.getElementById("avaliarForm")?.addEventListener("submit", avaliar);
     const campo = document.getElementById("resposta");
     if(campo){
         campo.dataset.chamado = chamadoAtual.id;
@@ -206,6 +211,49 @@ function mostrarChat(){
     }
     const arquivo = document.getElementById("arquivo");
     if(arquivo){ arquivo.addEventListener("change", enviarArquivo); }
+}
+/* Nota do cliente. O banco aceita uma por chamado resolvido, e só de quem abriu. */
+function avaliacaoHTML(){
+    if(chamadoAtual.avaliacao_atendimento) return `<p class="avaliar-feito">Você deu nota ${Number(chamadoAtual.avaliacao_atendimento)} de 5. Obrigado por avaliar.</p>`;
+    const forma = "M12 21S3.5 15.7 3.5 9.6A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.9C20.5 15.7 12 21 12 21z";
+    const onda = "M-24 0q3-1.6 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0V26H-24z";
+    const notas = [1,2,3,4,5].map(nota => `<label><input type="radio" name="nota" value="${nota}" required><span>${nota}</span></label>`).join("");
+    return `<form id="avaliarForm" class="avaliar">
+        <fieldset><legend>O que você achou do atendimento?</legend>
+            <div class="opiniao-notas">${notas}</div>
+            <p class="opiniao-escala"><span>Ruim</span><span>Muito bom</span></p>
+            <svg class="coracao" viewBox="2 2.5 20 20" aria-hidden="true"><defs><clipPath id="avaliarForma"><path d="${forma}"/></clipPath></defs><path class="coracao-fundo" d="${forma}"/><g clip-path="url(#avaliarForma)"><g class="coracao-nivel"><path class="coracao-onda coracao-onda--atras" d="${onda}"/><path class="coracao-onda" d="${onda}"/></g></g><path class="coracao-linha" d="${forma}"/></svg>
+        </fieldset>
+        <label for="avaliarComentario">Quer contar mais? (opcional)</label>
+        <textarea id="avaliarComentario" maxlength="1000"></textarea>
+        <button class="opiniao-enviar" type="submit">Enviar avaliação</button>
+        <p id="avaliarStatus" role="status"></p>
+    </form>`;
+}
+async function avaliar(evento){
+    evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const botao = formulario.querySelector("button");
+    const chamado = chamadoAtual;
+    const nota = Number(new FormData(formulario).get("nota"));
+    botao.disabled = true;
+    const { error } = await banco.rpc("suporte_avaliar_atendimento", {
+        p_chamado_id: chamado.id,
+        p_nota: nota,
+        p_comentario: document.getElementById("avaliarComentario").value.trim() || null
+    });
+    if(error){
+        console.error("Avaliação não enviada:", error);
+        formulario.querySelector("#avaliarStatus").textContent = "Não foi possível enviar sua avaliação. Tente de novo.";
+        botao.disabled = false;
+        return;
+    }
+    chamados = chamados.map(item => item.id === chamado.id ? { ...item, avaliacao_atendimento: nota } : item);
+    aviso("Avaliação enviada. Obrigado!");
+    if(chamadoAtual?.id !== chamado.id){ mostrarFila(); return; }
+    chamadoAtual = chamados.find(item => item.id === chamado.id);
+    mostrarChat();
+    carregarMensagens();
 }
 async function carregarMensagens(){
     if(!chamadoAtual) return;

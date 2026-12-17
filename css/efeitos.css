@@ -1,0 +1,96 @@
+/* Animações usadas no site, no painel e no ERP. O comportamento fica em js/efeitos.js. */
+
+/* Menu com destaque que desliza */
+.tem-desliza { position: relative; }
+.desliza { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 12px; background: rgba(92, 236, 255, .1); opacity: 0; pointer-events: none; transition: transform .34s cubic-bezier(.3, 1.25, .5, 1), width .34s cubic-bezier(.3, 1.25, .5, 1), height .2s, opacity .2s; }
+.desliza.is-parado { transition: opacity .2s; }
+.tem-desliza > :not(.desliza) { position: relative; z-index: 1; }
+.config-abas.tem-desliza > button[aria-selected="true"], .config-abas.tem-desliza > button:hover { background: none !important; }
+.config-abas .desliza { background: #5cecff; }
+.erp-sidebar-nav .desliza { border: 1px solid rgba(92, 236, 255, .24); border-radius: 13px; box-sizing: border-box; }
+.erp-sidebar .tem-desliza :is(.erp-nav-link, .erp-nav-sublink):is(:hover, .active) { border-color: transparent; background: none; }
+@media (min-width: 761px) {
+  .nav.tem-desliza > a:not(.button), .nav.tem-desliza .menu-button { background: none !important; }
+}
+@media (max-width: 760px) {
+  .nav .desliza { display: none; }
+}
+
+/* Menu que nasce do botão */
+.menu-list { transform-origin: 28px 0; transition: opacity .18s, scale .26s cubic-bezier(.2, 1.2, .4, 1), display .2s allow-discrete; }
+.menu-list[hidden] { opacity: 0; scale: .55 .3; }
+@starting-style { .menu-list:not([hidden]) { opacity: 0; scale: .55 .3; } }
+@media (max-width: 760px) {
+  .js .nav { clip-path: inset(0); }
+  .js .nav.is-open { animation: nascer-do-botao .3s cubic-bezier(.2, .8, .3, 1); }
+}
+@keyframes nascer-do-botao { from { opacity: .3; clip-path: circle(0 at calc(100% - 42px) 0); } to { opacity: 1; clip-path: circle(150% at calc(100% - 42px) 0); } }
+
+/* Barra que acompanha a leitura */
+.site-header::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #5cecff; content: ""; transform: scaleX(var(--lido, 0)); transform-origin: 0 50%; }
+
+/* Botão de liga que estica */
+body.erp-page--configuracoes .switch .slider::before { border-radius: 11px; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1), width .18s; }
+body.erp-page--configuracoes .switch:active .slider::before { width: 31px; }
+body.erp-page--configuracoes .switch:active input:checked + .slider::before { transform: translateX(15px); }
+.personal-page .marketing-opcao input.liga { position: relative; flex: 0 0 52px; width: 52px; height: 28px; min-height: 28px; margin: 0; padding: 0; border: 0; border-radius: 14px; background: #3a4d66; appearance: none; cursor: pointer; transition: background .2s; }
+.liga::before { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: #fff; content: ""; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1), width .18s; }
+.personal-page .marketing-opcao input.liga:checked { background: #168fb0; }
+.liga:checked::before { transform: translateX(24px); }
+.marketing-opcao:active .liga:not(:disabled)::before { width: 31px; }
+.marketing-opcao:active .liga:checked:not(:disabled)::before { transform: translateX(15px); }
+.liga:focus-visible { outline: 2px solid #5cecff; outline-offset: 3px; }
+
+/* Segurar para confirmar */
+dialog.segurar-dialog { position: fixed; inset: 0; width: min(420px, calc(100vw - 32px)); height: fit-content; margin: auto; padding: 24px; box-sizing: border-box; border: 1px solid rgba(133, 216, 255, .24); border-radius: 22px; color: #e7f5ff; background: #0c1c33; font-family: inherit; }
+.segurar-dialog::backdrop { background: rgba(2, 8, 18, .72); }
+.segurar-dialog h2 { margin: 0 0 8px; color: #e7f5ff; font-size: 20px; }
+.segurar-dialog p { margin: 0; color: #c1d4e6; font-size: 15px; line-height: 1.5; }
+.segurar-acoes { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 20px; }
+.segurar-acoes button { position: relative; overflow: hidden; min-height: 48px; padding: 0 14px; border: 1px solid rgba(133, 216, 255, .3); border-radius: 13px; color: #e7f5ff; background: none; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.segurar-acoes button:focus-visible { outline: 2px solid #5cecff; outline-offset: 3px; }
+.segurar-acoes .segurar-botao { border-color: #ff8799; color: #ffd5da; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.segurar-botao::before { position: absolute; inset: 0; background: #a82f43; content: ""; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
+.segurar-botao.is-segurando::before { transform: scaleX(1); transition: transform .9s linear; }
+.segurar-botao span { position: relative; }
+
+/* Carregamento de conteúdo */
+.esqueleto { color: transparent !important; border-radius: 10px; background: linear-gradient(100deg, rgba(133, 216, 255, .09) 35%, rgba(133, 216, 255, .22) 50%, rgba(133, 216, 255, .09) 65%) 0 0 / 250% 100% !important; animation: esqueleto 1.5s linear infinite; user-select: none; }
+.esqueleto > * { visibility: hidden; }
+.esqueleto--lista { display: block !important; grid-column: 1 / -1; box-sizing: border-box; width: 100%; height: 192px; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; mask-image: repeating-linear-gradient(#000 0 56px, transparent 56px 68px); -webkit-mask-image: repeating-linear-gradient(#000 0 56px, transparent 56px 68px); }
+@keyframes esqueleto { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+
+/* Botão que vira barra de progresso */
+button.vira-barra { position: relative; border-color: transparent !important; color: transparent !important; background: none !important; box-shadow: none !important; opacity: 1 !important; transform: none !important; }
+button.vira-barra > :not(.barra) { visibility: hidden; }
+.barra { position: absolute; inset: calc(50% - 5px) 0; overflow: hidden; border-radius: 5px; background: rgba(133, 216, 255, .2); animation: virar-barra .3s ease-out; }
+.barra::before { position: absolute; inset: 0; border-radius: inherit; background: #5cecff; content: ""; transform: translateX(calc(-100% + var(--feito, 0) * 100%)); transition: transform .3s ease-out; }
+@keyframes virar-barra { from { inset: 0; border-radius: 13px; } }
+
+/* Busca que abre suave: um botão com a lupa que cresce ao clicar */
+.busca-suave { position: relative; display: block; width: 44px; height: 44px; margin: 0 0 10px auto; overflow: hidden; border: 1px solid rgba(133, 216, 255, .24); border-radius: 13px; background: rgba(3, 11, 23, .5); transition: width .38s cubic-bezier(.2, .9, .3, 1), border-color .2s; }
+.busca-suave > svg { position: absolute; top: 12px; left: 12px; width: 18px; height: 18px; fill: none; stroke: #9feefb; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.busca-suave:is(:hover, :focus-within) { border-color: #5cecff; }
+.busca-suave:is(:focus-within, :has(input:not(:placeholder-shown))) { width: 100%; }
+body.erp-page .busca-suave .fila-busca, .busca-suave .fila-busca.fila-busca.fila-busca { width: 100%; height: 42px; min-height: 42px; margin: 0; padding: 0 12px 0 42px; border: 0; background: none; box-shadow: none; opacity: 0; transition: opacity .2s; }
+.busca-suave:is(:focus-within, :has(input:not(:placeholder-shown))) .fila-busca.fila-busca.fila-busca { opacity: 1; }
+@media (min-width: 901px) {
+  body.erp-page--dashboard.dashboard-page .dashboard-search { box-sizing: border-box; width: 44px; height: 44px; padding: 9px 13px; overflow: hidden; transition: width .38s cubic-bezier(.2, .9, .3, 1), border-color .2s; }
+  body.erp-page--dashboard.dashboard-page .dashboard-search > svg { flex: 0 0 16px; }
+  body.erp-page--dashboard.dashboard-page .dashboard-search:is(:hover, :focus-within) { border-color: #5cecff !important; }
+  body.erp-page--dashboard.dashboard-page .dashboard-search:is(:focus-within, :has(input:not(:placeholder-shown))) { width: min(260px, 30vw); }
+}
+
+/* Coração de líquido: enche conforme a nota */
+.coracao { display: block; width: 92px; height: 92px; margin: 4px auto 0; }
+.coracao-fundo { fill: rgba(133, 216, 255, .08); }
+.coracao-linha { fill: none; stroke: #5cecff; stroke-width: 1; stroke-linejoin: round; }
+.coracao-nivel { transform: translateY(calc(22px - var(--nota, 0) * 3.8px)); transition: transform .9s cubic-bezier(.3, 1.2, .5, 1); }
+.coracao-onda { fill: #5cecff; animation: coracao-onda 2.4s linear infinite; }
+.coracao-onda--atras { opacity: .45; animation-duration: 3.6s; animation-direction: reverse; }
+@keyframes coracao-onda { to { transform: translateX(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .desliza, .menu-list, .busca-suave, .coracao-nivel, .liga::before, .barra::before { transition: none !important; }
+  .esqueleto, .barra, .coracao-onda, .js .nav.is-open { animation: none !important; }
+}

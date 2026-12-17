@@ -12,6 +12,8 @@
   const onScroll = () => {
     header?.classList.toggle("is-scrolled", window.scrollY > 8);
     toTop?.classList.toggle("is-visible", window.scrollY > 600);
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    header?.style.setProperty("--lido", total > 0 ? Math.min(1, window.scrollY / total).toFixed(4) : "0");
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -138,16 +140,5 @@
       card.style.transform = `perspective(900px) rotateX(${(-y * (6 + settle)).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
     });
     card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-  });
-
-  /* Botão magnético: desloca no máximo 6 px */
-  document.querySelectorAll("[data-magnetic]").forEach((button) => {
-    button.addEventListener("pointermove", (event) => {
-      const box = button.getBoundingClientRect();
-      const x = ((event.clientX - box.left) / box.width - 0.5) * 12;
-      const y = ((event.clientY - box.top) / box.height - 0.5) * 8;
-      button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    });
-    button.addEventListener("pointerleave", () => { button.style.transform = ""; });
   });
 })();

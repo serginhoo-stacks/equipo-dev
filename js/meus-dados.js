@@ -49,8 +49,10 @@
     if (error) throw error;
   }
 
-  async function collect(user) {
+  async function collect(user, onProgress) {
     const missing = [];
+    let done = 0, total = 12;
+    const step = () => onProgress?.(++done / total);
     const read = async (label, query) => {
       try {
         const { data, error } = await query;
@@ -60,6 +62,8 @@
         console.warn(`Exportação: ${label} não foi lido.`, error);
         missing.push(label);
         return null;
+      } finally {
+        step();
       }
     };
     const own = (table) => db.from(table).select("*").eq("usuario_id", user.id);
@@ -80,6 +84,7 @@
       ? await read("mensagens de suporte", db.from("suporte_mensagens").select("*").in("chamado_id", ticketIds))
       : [];
     const conversas = [];
+    total = 12 + (empresas || []).filter((item) => item.ativo).length;
     for (const company of (empresas || []).filter((item) => item.ativo)) {
       try {
         const result = await nexora("exportar_historico", company.empresa_id);
@@ -88,6 +93,7 @@
         console.warn("Exportação: conversa da Nexora não foi lida.", error);
         if (!missing.includes("conversas com a Nexora")) missing.push("conversas com a Nexora");
       }
+      step();
     }
     return {
       missing,
@@ -105,8 +111,10 @@
     const button = event.currentTarget;
     button.disabled = true;
     say("meusDadosStatus", "Reunindo seus dados…");
+    const bar = window.SmartInspectEfeitos?.progresso(button);
     try {
-      const { content, missing } = await collect(await currentUser());
+      const { content, missing } = await collect(await currentUser(), bar?.set);
+      await bar?.end();
       const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
@@ -117,6 +125,7 @@
         ? `Arquivo gerado, mas faltou: ${missing.join(", ")}. Peça essa parte pelo suporte.`
         : "Arquivo gerado com todos os seus dados.", missing.length > 0);
     } catch (error) {
+      void bar?.end(false);
       say("meusDadosStatus", error.message || "Não foi possível gerar o arquivo.", true);
     } finally {
       button.disabled = false;

@@ -233,7 +233,7 @@
         lista.addEventListener("click", async (evento) => {
             const botao = evento.target.closest('button[data-action="excluir"]');
             if (!botao || !lista.contains(botao)) return;
-            if (!window.confirm("Deseja realmente excluir este material?")) return;
+            if (!(await (window.SmartInspectEfeitos?.segurar || window.confirm)("O material sai do estoque. Não dá para desfazer.", "excluir"))) return;
 
             botao.disabled = true;
             try {

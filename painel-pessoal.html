@@ -5,16 +5,6 @@
 <link rel="icon" href="./imagens/favicon.png"><link rel="stylesheet" href="./css/painel-pessoal.css">
 <style>
 [hidden]{display:none!important}
-.app-nav{display:flex;gap:8px}
-.app-nav button,.profile-summary{border:1px solid var(--border);border-radius:12px;color:var(--text);background:rgba(255,255,255,.045);cursor:pointer;transition:.2s}
-.app-nav button{padding:9px 13px;font-size:12px;font-weight:700}
-.app-nav button[aria-current=page]{color:var(--cyan);border-color:rgba(92,236,255,.5);background:rgba(92,236,255,.1)}
-.profile-summary{--pointer-x:50%;--pointer-y:12%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;width:100%;padding:17px 20px;margin-bottom:18px;text-align:left;background-image:radial-gradient(ellipse at var(--pointer-x) var(--pointer-y),rgba(92,236,255,.105),transparent 42%),linear-gradient(135deg,rgba(17,43,74,.8),rgba(7,18,35,.86));backdrop-filter:blur(18px)}
-.profile-summary:hover,.app-nav button:hover{transform:translateY(-2px);border-color:var(--cyan)}
-.profile-summary img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#081426;border:1px solid rgba(92,236,255,.35)}
-.profile-summary strong{display:block;color:#fff;font-size:16px}
-.profile-summary small{display:block;margin-top:4px;color:var(--cyan);font-size:11px}
-.profile-summary .profile-hint{color:var(--muted);font-size:11px;white-space:nowrap}
 .app-dialog{width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto}
 .profile-dialog{max-height:none;overflow:visible}
 .app-dialog form{display:grid;gap:13px}
@@ -31,12 +21,7 @@
 .company-data-card strong{display:block;color:#fff}
 .company-data-card small{display:block;margin-top:4px;color:var(--muted)}@media(max-width:640px){
 .personal-header{width:calc(100% - 22px);height:auto;min-height:65px;gap:8px}
-.header-email{display:none}
-.app-nav{gap:4px}
-.app-nav button{padding:7px 8px;font-size:10px}
 .personal-shell{width:calc(100% - 22px)}
-.profile-summary{grid-template-columns:auto 1fr;gap:11px;padding:13px}
-.profile-summary .profile-hint{grid-column:2}
 .profile-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){
 *,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .msg{position:relative;padding:12px 14px;max-width:min(82%,680px)}
@@ -105,10 +90,6 @@
 .personal-invite-panel .personal-invite-icon svg{width:17px;height:17px}}
 @media(max-width:640px){
 .personal-shell{width:calc(100% - 22px)}}
-.app-nav .app-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;background:rgba(255,255,255,.045);font-size:12px;font-weight:700;transition:.2s}
-.app-nav .app-nav-link:hover,.app-nav .app-nav-link:focus-visible{transform:translateY(-2px);border-color:var(--cyan);outline:none}
-.app-nav .app-nav-link[hidden]{display:none!important}@media(max-width:640px){
-.app-nav .app-nav-link{flex:1;min-height:44px;padding:7px 8px;font-size:10px}}
 .personal-page .brand{gap:12px;align-items:center}
 .personal-page .brand-symbol{width:42px;height:auto;flex:0 0 42px}
 #cancelarDialog .modal-close,#excluirDialog .modal-close{justify-self:end;margin-left:auto}
@@ -148,15 +129,26 @@
     <button id="authRetry" type="button" hidden>Recarregar painel</button>
   </div>
 </div>
-<header class="personal-header"><a class="brand" href="./index.html"><img class="brand-symbol" src="./imagens/simbolo.svg" alt="" width="42" height="24"><strong>SmartInspect</strong></a><nav class="app-nav" aria-label="Navegação"><button id="panelNav" type="button" aria-current="page">Painel</button><button id="notificationNav" type="button">Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button><a id="supportNav" class="app-nav-link" href="./suporte.html" aria-label="Abrir suporte">Suporte</a><a id="attendantNav" class="app-nav-link" href="./Atendimento.html" hidden>Atendimento</a><a id="testesNav" class="app-nav-link" href="./testes.html" hidden>Testes e opiniões</a></nav><div class="header-actions"><button id="instalarApp" class="secondary-button" type="button" hidden>Instalar aplicativo</button><span id="headerEmail" class="header-email"></span><button id="logoutButton" class="ghost-button" type="button">Sair</button></div></header>
+<header class="personal-header"><a class="brand" href="./index.html"><img class="brand-symbol" src="./imagens/simbolo.svg" alt="" width="42" height="24"><strong>SmartInspect</strong></a><div class="header-actions perfil-raiz"><button id="perfilBotao" class="perfil-botao" type="button" aria-expanded="false" aria-controls="perfilMenu" aria-label="Abrir menu do perfil"><img id="profileCardAvatar" src="./imagens/favicon.png" alt=""><span id="avatarBadge" class="notification-badge" hidden>0</span></button>
+<nav id="perfilMenu" class="menu-list perfil-menu" aria-label="Menu do perfil" hidden><strong id="profileCardName" class="perfil-nome">Seu perfil</strong>
+<button id="panelNav" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3zM9 20v-6h6v6"></path></svg>Painel</button>
+<button id="notificationNav" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>Notificações <span id="notificationBadge" class="notification-badge" hidden>0</span></button>
+<a id="supportNav" href="./suporte.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.400A8 8 0 1 1 21 12z"></path></svg>Suporte</a>
+<a id="attendantNav" href="./Atendimento.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5h-4v-6h4M4 13v5h4v-6H4"></path></svg>Atendimento</a>
+<a id="testesNav" href="./testes.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"></path></svg>Testes e opiniões</a>
+<hr>
+<button id="profileOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0"></path></svg>Perfil e configurações</button>
+<button id="instalarApp" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"></path></svg>Instalar aplicativo</button>
+<hr>
+<button id="logoutButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-5"></path></svg><span id="logoutLabel">Sair</span></button></nav></div></header>
 <main id="panelView" class="personal-shell"><a class="secondary-button voltar-inicio" href="./index.html"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"></path></svg>Página inicial</a>
 <section class="welcome-row"><div><h1>Olá, <span id="userName">usuário</span></h1></div></div></section>
 <div id="pageMessage" class="page-message" role="status" aria-live="polite"></div>
 <section class="summary-grid" aria-label="Resumo da conta"><article class="summary-card"><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V5h14v16M8 8h2m4 0h2M8 12h2m4 0h2M8 16h2m4 0h2"></path></svg></span><span>Empresas vinculadas</span><strong id="companyCount">-</strong></article><article class="summary-card"><span class="summary-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 7l8 6 8-6"></path></svg></span><span>Convites recebidos</span><strong id="inviteCount">-</strong></article><article class="summary-card"><span class="summary-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span><span>Solicitações pendentes</span><strong id="requestCount">-</strong></article></section>
-<button id="profileOpen" class="profile-summary" type="button" aria-haspopup="dialog" data-spotlight><img id="profileCardAvatar" src="./imagens/favicon.png" alt="Foto de perfil"><span><strong id="profileCardName">Carregando perfil…</strong><small id="profileCardHandle">Adicione seu telefone</small><small id="profileCardEmail">Seu perfil SmartInspect</small></span><span class="profile-hint">Perfil e configurações</span></button>
+<section id="empresasGrafico" class="panel-card grafico-empresas" aria-labelledby="graficoTitulo" hidden><p class="eyebrow">DESEMPENHO</p><h2 id="graficoTitulo">Suas empresas</h2><div id="graficoDados"></div></section>
 <div class="content-grid"><section class="panel-card main-panel" aria-labelledby="companiesTitle"><div class="panel-heading"><div><p class="eyebrow">AMBIENTES AUTORIZADOS</p><h2 id="companiesTitle">Meus Contratos</h2></div><button id="refreshButton" class="icon-button" type="button" title="Atualizar" aria-label="Atualizar"><svg class="contract-refresh-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L4 9m0 0V4m0 5h5M4 13a8 8 0 0 0 14.7 4L20 15m0 0v5m0-5h-5"></path></svg></button></div><div id="companiesList" class="companies-list"><div class="loading-state">Carregando seus vínculos…</div></div><div id="emptyCompanies" class="empty-state" hidden><div class="empty-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></div><h3>Você ainda não está vinculado a uma empresa</h3><p>Você pode criar uma nova empresa ou solicitar vínculo a uma já existente.</p><div class="empty-actions"><button id="createCompanyButton" class="primary-button" type="button">Criar minha empresa</button><button id="requestCompanyButton" class="secondary-button" type="button">Solicitar vínculo</button></div></div></section></div>
-<section class="panel-card personal-invite-panel" aria-labelledby="personalInviteTitle"><div class="panel-heading"><div><p class="eyebrow">CONVITES</p><h2 id="personalInviteTitle">Convide pessoas</h2></div><button id="openPersonalInvite" class="primary-button invite-open-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"></path></svg>Convidar por e-mail</button></div><p class="invite-empty"></p></section><section class="panel-card personal-invite-panel" aria-labelledby="receivedInvitesTitle"><div class="panel-heading"><div><p class="eyebrow">ACESSOS</p><h2 id="receivedInvitesTitle">Convites recebidos</h2></div><span class="personal-invite-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 7l8 6 8-6"></path></svg></span></div><div id="companyInvitationsList" class="personal-invitations-list" aria-live="polite"><p class="invite-empty">Carregando convites…</p></div></section>
-<section class="panel-card create-company-card" aria-labelledby="createCompanyTitle"><div class="panel-heading"><div><p class="eyebrow">COMECE POR AQUI</p><h2 id="createCompanyTitle">Crie sua empresa</h2></div><button id="createCompanyQuickButton" class="primary-button" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Criar empresa</button></div></section>
+<section class="panel-card personal-invite-panel" aria-labelledby="personalInviteTitle"><div class="panel-heading"><div><p class="eyebrow">CONVITES</p><h2 id="personalInviteTitle">Convide pessoas</h2></div><button id="openPersonalInvite" data-magnetic class="primary-button invite-open-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"></path></svg>Convidar por e-mail</button></div><p class="invite-empty"></p></section><section class="panel-card personal-invite-panel" aria-labelledby="receivedInvitesTitle"><div class="panel-heading"><div><p class="eyebrow">ACESSOS</p><h2 id="receivedInvitesTitle">Convites recebidos</h2></div><span class="personal-invite-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 7l8 6 8-6"></path></svg></span></div><div id="companyInvitationsList" class="personal-invitations-list" aria-live="polite"><p class="invite-empty">Carregando convites…</p></div></section>
+<section class="panel-card create-company-card" aria-labelledby="createCompanyTitle"><div class="panel-heading"><div><p class="eyebrow">COMECE POR AQUI</p><h2 id="createCompanyTitle">Crie sua empresa</h2></div><button id="createCompanyQuickButton" data-magnetic class="primary-button" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Criar empresa</button></div></section>
 </main>
 <dialog id="aceiteDialog" class="modal-card app-dialog"><form id="aceiteForm"><h2>Antes de continuar</h2><p class="modal-copy">Confirme para usar sua conta do SmartInspect.</p><fieldset class="aceites"><legend>Confirmações</legend><label><input id="dialogTermos" class="caixa" type="checkbox" required><span>Li e aceito os <a href="./termos.html" target="_blank" rel="noopener">termos e condições</a> e estou ciente da <a href="./privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label><label><input id="dialogIdade" class="caixa" type="checkbox" required><span>Tenho 18 anos ou mais.</span></label><label><input id="dialogMarketing" class="caixa" type="checkbox"><span>Quero receber novidades e ofertas por e-mail. Opcional.</span></label></fieldset><button id="aceiteContinuar" class="primary-button" type="submit" disabled>Continuar</button><button id="aceiteSair" class="secondary-button" type="button">Sair</button><p id="aceiteStatus" class="modal-status" role="alert"></p></form></dialog>
 <dialog id="dadosDialog" class="modal-card app-dialog"><form id="dadosForm" novalidate><h2>Complete seu cadastro</h2><p class="modal-copy">Usamos o CPF e a data só para identificar quem é dono da conta e confirmar a idade. Sua equipe não vê esses dados. Veja a <a href="./privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</p><label>CPF<input id="dadosCpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label><label>Data de nascimento<input id="dadosNascimento" type="date" autocomplete="bday" min="1900-01-01" required></label><button id="dadosSalvar" class="primary-button" type="submit">Salvar e continuar</button><button id="dadosSair" class="secondary-button" type="button">Sair</button><p id="dadosStatus" class="modal-status error-text" role="alert"></p></form></dialog>
@@ -164,14 +156,16 @@
 <dialog id="excluirDialog" class="modal-card app-dialog"><form id="excluirForm"><button class="modal-close" type="button" data-fechar aria-label="Fechar">×</button><h2>Excluir conta</h2><p class="modal-copy">Apaga seu perfil, vínculos, notificações e chamados de suporte. Não dá para desfazer. Os registros de obra continuam com a empresa. Se quiser uma cópia, baixe seus dados antes.</p><label id="excluirSenhaCampo">Sua senha<input id="excluirSenha" type="password" autocomplete="current-password" required></label><label>Digite EXCLUIR<input id="excluirPalavra" autocomplete="off" required></label><button class="primary-button meus-dados-excluir" type="submit">Excluir minha conta</button><p id="excluirStatus" class="modal-status" role="status" aria-live="polite"></p></form></dialog>
 <dialog id="personalInviteDialog" class="modal-card app-dialog personal-invite-dialog"><form id="personalInviteForm" class="personal-invite-form"><button class="modal-close" type="button" id="closePersonalInvite" aria-label="Fechar">×</button><p class="eyebrow">CONVITE DE EQUIPE</p><h2>Convidar por e-mail</h2><p class="modal-copy">Escolha a empresa e informe o e-mail usado pela pessoa no SmartInspect. Ele serve só para enviar o convite.</p><label for="personalInviteCompany">Empresa<select id="personalInviteCompany" required><option value="">Carregando empresas…</option></select></label><label for="personalInviteEmail">E-mail da pessoa<input id="personalInviteEmail" type="email" autocomplete="email" maxlength="254" placeholder="nome@empresa.com.br" required></label><button class="primary-button" type="submit">Enviar convite</button><p id="personalInviteStatus" class="personal-invite-status" role="status" aria-live="polite"></p></form></dialog>
 <main id="notificationsView" class="notifications-view" hidden><div class="notifications-head"><div><h1>Notificações</h1></div><button id="notificationsBack" class="secondary-button" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"></path></svg>Voltar ao painel</button></div><section class="panel-card notification-panel" aria-label="Sua lista de notificações"><div class="notification-settings"><div><strong>Notificações no dispositivo</strong><p id="notificationPermissionStatus" class="side-copy"></div><button id="notificationPermissionButton" class="secondary-button" type="button">Avisos neste aparelho</button></div><div class="notification-tools"><button id="notificationUnread" class="secondary-button" type="button" aria-pressed="false">Só não lidas</button><button id="notificationReadAll" class="secondary-button" type="button" disabled>Marcar todas como lidas</button></div><div id="notificationList" class="notification-list" aria-live="polite"><div class="empty-state"><div class="empty-orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></div><h3>Carregando notificações…</h3></div></div></section></main>
-<dialog id="profileDialog" class="modal-card app-dialog profile-dialog" aria-labelledby="profileTitle"><div class="config-topo"><h2 id="profileTitle">Perfil e configurações</h2><button class="modal-close" type="button" data-close="profileDialog" aria-label="Fechar">×</button></div><div class="config-abas" role="tablist" aria-label="Configurações"><button id="abaPerfil" type="button" role="tab" aria-selected="true" aria-controls="profileForm">Perfil</button><button id="abaAcesso" type="button" role="tab" aria-selected="false" aria-controls="configAcesso" tabindex="-1">Senha</button><button id="abaDados" type="button" role="tab" aria-selected="false" aria-controls="meusDados" tabindex="-1">Dados e assinatura</button></div><form id="profileForm" role="tabpanel" aria-labelledby="abaPerfil"><div class="avatar-edit"><img id="profileAvatarPreview" alt="Prévia da foto de perfil"><label>Escolher foto<input id="profileAvatar" type="file" accept="image/png,image/jpeg,image/webp"></label><span class="modal-note">Até 5 MB</span></div><div class="profile-grid"><label>Nome completo<input id="profileName" maxlength="120" autocomplete="name" required></label><label>Telefone (opcional)<input id="profilePhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(00) 00000-0000"></label></div><button id="saveProfile" class="primary-button" type="submit">Salvar perfil</button><p id="profileStatus" class="modal-status" role="status" aria-live="polite"></p></form><section id="configAcesso" role="tabpanel" aria-labelledby="abaAcesso" hidden><p class="side-copy">Enviamos um código para o seu e-mail. Com ele, você cria uma senha nova. Quem entra com o Google não precisa de senha.</p><a class="secondary-button config-link" href="./recuperar-senha.html">Trocar minha senha</a></section><section id="meusDados" role="tabpanel" aria-labelledby="abaDados" hidden><p class="side-copy">Baixe uma cópia, cancele a assinatura ou exclua a conta.</p><div class="meus-dados-acoes"><button id="baixarDados" class="secondary-button" type="button">Baixar meus dados</button><button id="abrirCancelamento" class="secondary-button" type="button">Cancelar assinatura</button><button id="abrirExclusao" class="secondary-button meus-dados-excluir" type="button">Excluir conta</button></div><label id="marketingOpcao" class="marketing-opcao" hidden><input id="marketingAceito" class="caixa" type="checkbox"><span>Receber novidades e ofertas por e-mail</span></label><p id="meusDadosStatus" class="modal-status" role="status" aria-live="polite"></p><p class="side-copy"><a href="./privacidade.html">Privacidade</a> | <a href="./termos.html">Termos</a> | <a href="./reembolso.html">Cancelamento e reembolso</a></p></section></dialog>
+<dialog id="profileDialog" class="modal-card app-dialog profile-dialog" aria-labelledby="profileTitle"><div class="config-topo"><h2 id="profileTitle">Perfil e configurações</h2><button class="modal-close" type="button" data-close="profileDialog" aria-label="Fechar">×</button></div><div class="config-abas" role="tablist" aria-label="Configurações"><button id="abaPerfil" type="button" role="tab" aria-selected="true" aria-controls="profileForm">Perfil</button><button id="abaAcesso" type="button" role="tab" aria-selected="false" aria-controls="configAcesso" tabindex="-1">Senha</button><button id="abaDados" type="button" role="tab" aria-selected="false" aria-controls="meusDados" tabindex="-1">Dados e assinatura</button></div><form id="profileForm" role="tabpanel" aria-labelledby="abaPerfil"><div class="avatar-edit"><img id="profileAvatarPreview" alt="Prévia da foto de perfil"><label>Escolher foto<input id="profileAvatar" type="file" accept="image/png,image/jpeg,image/webp"></label><span class="modal-note">Até 5 MB</span></div><div class="profile-grid"><label>Nome completo<input id="profileName" maxlength="120" autocomplete="name" required></label><label>Telefone (opcional)<input id="profilePhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(00) 00000-0000"></label></div><button id="saveProfile" class="primary-button" type="submit">Salvar perfil</button><p id="profileStatus" class="modal-status" role="status" aria-live="polite"></p></form><section id="configAcesso" role="tabpanel" aria-labelledby="abaAcesso" hidden><p class="side-copy">Enviamos um código para o seu e-mail. Com ele, você cria uma senha nova. Quem entra com o Google não precisa de senha.</p><a class="secondary-button config-link" href="./recuperar-senha.html">Trocar minha senha</a></section><section id="meusDados" role="tabpanel" aria-labelledby="abaDados" hidden><p class="side-copy">Baixe uma cópia, cancele a assinatura ou exclua a conta.</p><div class="meus-dados-acoes"><button id="baixarDados" class="secondary-button" type="button">Baixar meus dados</button><button id="abrirCancelamento" class="secondary-button" type="button">Cancelar assinatura</button><button id="abrirExclusao" class="secondary-button meus-dados-excluir" type="button">Excluir conta</button></div><label id="marketingOpcao" class="marketing-opcao" hidden><input id="marketingAceito" class="liga" role="switch" type="checkbox"><span>Receber novidades e ofertas por e-mail</span></label><p id="meusDadosStatus" class="modal-status" role="status" aria-live="polite"></p><p class="side-copy"><a href="./privacidade.html">Privacidade</a> | <a href="./termos.html">Termos</a> | <a href="./reembolso.html">Cancelamento e reembolso</a></p></section></dialog>
 <dialog id="companyDialog" class="modal-card app-dialog"><form id="companyForm"><button class="modal-close" type="button" data-close="companyDialog" aria-label="Fechar">×</button><p class="eyebrow">NOVA EMPRESA</p><h2>Criar uma empresa</h2><p id="companyNota" class="modal-copy">Crie o ambiente da sua empresa para acessar o painel de gestão e inspeções.</p><label>Nome da empresa<input id="companyName" maxlength="160" placeholder="Ex.: Construtora Horizonte" required></label><label>CNPJ <span class="optional">opcional</span><input id="companyCnpj" maxlength="18" placeholder="00.000.000/0000-00"></label><fieldset id="companyPlanoCampos" class="plano-campos" hidden disabled><label>Plano<select id="companyPlano" required></select></label><label>Prazo<select id="companyPrazo" required></select></label><p id="companyTotal" class="assinar-total" aria-live="polite"></p><p class="modal-copy">O pagamento é feito na página da Hotmart. A empresa é liberada quando ela aprovar. Veja os <a href="./termos.html" target="_blank" rel="noopener">termos</a> e a <a href="./reembolso.html" target="_blank" rel="noopener">política de reembolso</a>.</p></fieldset><button id="submitCompanyBtn" class="primary-button" type="submit">Criar empresa e entrar</button><p id="companyStatus" class="modal-status" role="status" aria-live="polite"></p></form></dialog>
 <dialog id="assinarDialog" class="modal-card app-dialog"><form id="assinarForm"><button id="assinarFechar" class="modal-close" type="button" aria-label="Fechar">×</button><h2>Assinar</h2><label>Empresa<select id="assinarEmpresa" required></select></label><label>Plano<select id="assinarPlano" required></select></label><label>Prazo<select id="assinarPrazo" required></select></label><p id="assinarTotal" class="assinar-total" aria-live="polite"></p><p class="modal-copy">O pagamento é feito na página da Hotmart. O SmartInspect não recebe os dados do seu cartão. Quando ela aprovar, o acesso é liberado sozinho. Veja os <a href="./termos.html" target="_blank" rel="noopener">termos</a> e a <a href="./reembolso.html" target="_blank" rel="noopener">política de reembolso</a>.</p><button class="primary-button" type="submit">Ir para o pagamento</button></form></dialog>
 <dialog id="requestDialog" class="modal-card app-dialog"><form id="requestForm"><button class="modal-close" type="button" data-close="requestDialog" aria-label="Fechar">×</button><p class="eyebrow">EMPRESAS</p><h2>Entrar em uma empresa</h2><p class="modal-copy">Peça ao administrador da empresa um convite para este e-mail. O convite aparece aqui no painel para você aceitar.</p><label>Seu e-mail<input id="requestEmail" type="email" readonly></label><button id="submitRequest" class="primary-button" type="submit">Copiar e-mail</button><p id="requestStatus" class="modal-status" role="status" aria-live="polite"></p></form></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script src="./js/supabase.js"></script>
+<script src="./js/efeitos.js"></script>
 <script src="./js/instalar.js"></script>
 <script src="./js/notificacoes.js"></script>
 <script src="./js/assinatura.js"></script>
+<script src="./js/grafico-empresas.js"></script>
 
 <script>
 (() => {
@@ -235,6 +229,15 @@
       proxima.focus();
     };
   });
+  // Menu que abre na foto do perfil
+  const perfilMenu = $("perfilMenu"), perfilBotao = $("perfilBotao");
+  const abrirMenu = (aberto) => { perfilMenu.hidden = !aberto; perfilBotao.setAttribute("aria-expanded", String(aberto)); };
+  perfilBotao.onclick = () => abrirMenu(perfilMenu.hidden);
+  perfilMenu.addEventListener("click", (event) => { if (event.target.closest("a, button:not(#logoutButton)")) abrirMenu(false); });
+  document.addEventListener("click", (event) => { if (!event.target.closest(".perfil-raiz")) abrirMenu(false); });
+  document.querySelector(".perfil-raiz").addEventListener("focusout", (event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) abrirMenu(false); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !perfilMenu.hidden) { abrirMenu(false); perfilBotao.focus(); } });
+
   $("profileOpen").onclick = () => { abrirAba(abas[0]); open("profileDialog"); };
   $("refreshButton").onclick = loadBusinessSummary;
   $("requestCompanyButton").onclick = () => { $("requestEmail").value = st.user?.email || ""; status("requestStatus", ""); open("requestDialog"); };
@@ -322,8 +325,6 @@
       // Mantém os dados locais atualizados após renovação/alteração do usuário.
       if (st.authReady && session?.user && ["TOKEN_REFRESHED", "USER_UPDATED"].includes(event)) {
         st.user = session.user;
-        if ($("headerEmail")) $("headerEmail").textContent = session.user.email || "Sessão ativa";
-        
       }
     });
 
@@ -381,15 +382,13 @@
         console.warn("Não foi possível validar a equipe global do ERP:", erroEquipe);
       }
 
-      $("headerEmail").textContent = st.user.email || "Sessão ativa";
-
       $("logoutButton").onclick = async () => {
         if (st.signingOut || st.redirecting) return;
 
         st.signingOut = true;
         const logoutButton = $("logoutButton");
         logoutButton.disabled = true;
-        logoutButton.textContent = "Saindo…";
+        $("logoutLabel").textContent = "Saindo…";
 
         try {
           const { error: signOutError } = await db.auth.signOut();
@@ -400,7 +399,7 @@
           console.error("Erro ao encerrar sessão:", logoutError);
           st.signingOut = false;
           logoutButton.disabled = false;
-          logoutButton.textContent = "Sair";
+          $("logoutLabel").textContent = "Sair";
           status("pageMessage", logoutError?.message || "Não foi possível encerrar a sessão.", true);
         }
       };
@@ -442,7 +441,7 @@
     const list = $("companiesList");
     if (!st.user || !list) return;
     const [m, inv, req] = await Promise.all([
-      db.from("membros_empresa").select("empresa_id,cargo,empresa:empresas(id,nome,status)").eq("usuario_id", st.user.id).eq("ativo", true).limit(100),
+      db.from("membros_empresa").select("empresa_id,cargo,empresa:empresas(id,nome,status,criado_por)").eq("usuario_id", st.user.id).eq("ativo", true).limit(100),
       db.from("convites_empresa").select("id,status").eq("email", st.user.email || "").limit(100),
       db.from("solicitacoes_empresa").select("id,status").eq("usuario_id", st.user.id).limit(100),
     ]);
@@ -509,7 +508,10 @@
       list.append(p);
     }
     
-    document.dispatchEvent(new CustomEvent("smartinspect:empresas", { detail: rows.filter((row) => row.empresa).map((row) => ({ empresa_id: row.empresa_id, cargo: row.cargo, nome: (Array.isArray(row.empresa) ? row.empresa[0] : row.empresa).nome })) }));
+    document.dispatchEvent(new CustomEvent("smartinspect:empresas", { detail: rows.filter((row) => row.empresa).map((row) => {
+      const empresa = Array.isArray(row.empresa) ? row.empresa[0] : row.empresa;
+      return { empresa_id: row.empresa_id, cargo: row.cargo, nome: empresa.nome, criada_por_mim: empresa.criado_por === st.user.id || row.cargo === "owner" };
+    }) }));
 
     if (!inv.error) $("inviteCount").textContent = String((inv.data || []).filter((x) => x.status === "pendente").length);
     if (!req.error) $("requestCount").textContent = String((req.data || []).filter((x) => x.status === "pendente").length);
@@ -528,8 +530,6 @@
     $("profilePhone").value = p.telefone || "";
     $("profileCardName").textContent = p.nome || st.user.email?.split("@")[0] || "Seu perfil";
     $("userName").textContent = (p.nome || "usuário").split(" ")[0];
-    $("profileCardHandle").textContent = p.telefone || "Adicione seu telefone";
-    $("profileCardEmail").textContent = "Clique para abrir e editar seu perfil";
     for (const id of ["profileCardAvatar", "profileAvatarPreview"]) setAvatar($(id), p.avatar_url);
     
   }
@@ -596,8 +596,11 @@
     const list = $("notificationList");
     const tools = window.SmartInspectNotifications;
     const unread = st.notifications.filter((item) => !item.lida).length;
-    $("notificationBadge").textContent = unread > 99 ? "99+" : String(unread);
-    $("notificationBadge").hidden = unread === 0;
+    for (const id of ["notificationBadge", "avatarBadge"]) {
+      $(id).textContent = unread > 99 ? "99+" : String(unread);
+      $(id).hidden = unread === 0;
+    }
+    perfilBotao.setAttribute("aria-label", unread ? `Abrir menu do perfil, ${unread} ${unread === 1 ? "notificação não lida" : "notificações não lidas"}` : "Abrir menu do perfil");
     $("notificationReadAll").disabled = unread === 0;
     const onlyUnread = $("notificationUnread").getAttribute("aria-pressed") === "true";
     const rows = st.notifications.filter((item) => !onlyUnread || !item.lida);

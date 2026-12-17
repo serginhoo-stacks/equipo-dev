@@ -145,7 +145,7 @@
     }
 
     async function excluirNotificacao(id) {
-      if (!confirm("Deseja excluir esta notificação?")) return;
+      if (!(await (window.SmartInspectEfeitos?.segurar || window.confirm)("A notificação será excluída.", "excluir"))) return;
       try {
         await window.SmartInspectNotifications.remove(banco, id);
       } catch (error) {

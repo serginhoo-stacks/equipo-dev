@@ -1,6 +1,11 @@
 (() => {
   "use strict";
 
+  // Animações do ERP: todas as telas com menu lateral recebem daqui.
+  const effects = document.createElement("script");
+  effects.src = new URL("../js/efeitos.js", window.location.href).href;
+  document.head.append(effects);
+
   const HOST_SELECTOR = ".menu-container";
   const SIDEBAR_URL = new URL("../componentes/sidebar.html", window.location.href);
   const LOGIN_URL = new URL("../login.html", window.location.href);
@@ -395,6 +400,7 @@
       sidebar.dataset.seed = DRAWER_SEED;
       addCompanyContext(host);
       setActiveLink(host);
+      window.SmartInspectEfeitos?.deslizar();
       bindCollapse(host);
       bindDrawer(host);
       bindLogout(host);
