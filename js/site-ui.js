@@ -20,6 +20,15 @@
     document.querySelector(".brand")?.focus({ preventScroll: true });
   });
 
+  /* Quem já entrou volta para o painel por aqui, sem precisar sair da conta */
+  try {
+    const enter = document.querySelector('.site-header a[href$="login.html"]');
+    if (enter && [localStorage, sessionStorage].some((store) => Object.keys(store).some((key) => /^sb-.+-auth-token$/.test(key)))) {
+      enter.href = enter.getAttribute("href").replace("login.html", "painel-pessoal.html");
+      enter.textContent = "Meu painel";
+    }
+  } catch { /* sem armazenamento, fica o botão Entrar */ }
+
   /* Menu suspenso */
   const menus = [...document.querySelectorAll(".menu")].map((root) => {
     const button = root.querySelector(".menu-button");
@@ -77,7 +86,37 @@
     items.forEach((item) => observer.observe(item));
   }
 
-  if (reduced) document.querySelector(".hero-video")?.pause();
+  /* Abertura: o vídeo e a caixa se movem sempre, e o botão pausa os dois. */
+  const hero = document.querySelector(".hero");
+  const video = hero?.querySelector(".hero-video");
+  const pause = hero?.querySelector(".hero-pause");
+  if (video && pause) {
+    const setPaused = (paused) => {
+      hero.classList.toggle("is-paused", paused);
+      pause.setAttribute("aria-label", paused ? "Continuar o movimento" : "Pausar o movimento");
+      if (paused) video.pause();
+      else video.play().catch(() => {});
+    };
+    pause.addEventListener("click", () => setPaused(!hero.classList.contains("is-paused")));
+    setPaused(false);
+    /* Alguns celulares só liberam o vídeo depois do primeiro toque. */
+    document.addEventListener("pointerdown", () => {
+      if (video.paused && !hero.classList.contains("is-paused")) video.play().catch(() => {});
+    }, { once: true });
+  }
+
+  /* Prévia: cada quadro da caixa abre a explicação */
+  const dialog = document.getElementById("previa");
+  if (dialog) {
+    document.querySelectorAll(".preview-card").forEach((card) => card.addEventListener("click", () => {
+      dialog.querySelector("h2").textContent = card.querySelector("small").textContent;
+      dialog.querySelector("p").textContent = card.dataset.detail;
+      dialog.showModal();
+    }));
+    dialog.querySelector("button").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  }
+
   if (!mouse) return;
 
   /* Luz dentro do cartão */

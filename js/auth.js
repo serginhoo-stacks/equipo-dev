@@ -7,7 +7,10 @@
   const emailInput = document.getElementById("email");
   const passwordInput = document.getElementById("senha");
   const confirmInput = document.getElementById("confirmarSenha");
+  const cpfInput = document.getElementById("cpf");
+  const birthInput = document.getElementById("nascimento");
   if (!form || !messageBox) return;
+  window.smartInspectDados.mask(cpfInput);
 
   const showMessage = (text, isError = false) => {
     messageBox.textContent = text;
@@ -18,6 +21,8 @@
 
   const readableError = (error) => {
     const text = String(error?.message || "");
+    const personal = window.smartInspectDados.message(error);
+    if (personal) return personal;
     if (/already registered|user already registered/i.test(text)) {
       return "Este e-mail já possui uma conta. Entre ou recupere sua senha.";
     }
@@ -44,6 +49,12 @@
 
     if (!name || !email || !password || !confirmation) {
       showMessage("Preencha todos os campos para continuar.", true);
+      return;
+    }
+    const problem = window.smartInspectDados.check(cpfInput.value, birthInput.value);
+    if (problem) {
+      showMessage(window.smartInspectDados.message(problem), true);
+      (problem === "CPF_INVALIDO" ? cpfInput : birthInput).focus();
       return;
     }
     if (password !== confirmation) {
@@ -83,12 +94,21 @@
 
     try {
       const redirectUrl = `${window.SMARTINSPECT_SITE_URL}/login.html`;
+      // O CPF vai direto para o banco. Na conta fica só este código, que não revela nada.
+      const signupId = crypto.randomUUID();
+      const { error: dataError } = await banco.rpc("guardar_dados_do_cadastro", {
+        p_id: signupId, p_cpf: window.smartInspectDados.digits(cpfInput.value), p_nascimento: birthInput.value,
+      });
+      // Sem o arquivo 14 no banco, o cadastro continua e o painel pede os dados depois.
+      if (dataError && dataError.code !== "PGRST202") throw dataError;
+
       const { data, error } = await banco.auth.signUp({
         email,
         password,
         options: {
           data: {
             nome: name,
+            cadastro_id: signupId,
             aceite_termos_versao: window.SMARTINSPECT_TERMS_VERSION,
             maior_de_18: true,
             aceita_marketing: document.getElementById("aceitaMarketing")?.checked === true,

@@ -1,3 +1,4 @@
+@import url("cursor.css");
 /* Login e cadastro: confirmações, botão do Google e cantos arredondados. */
 .auth-page .auth-card, main .auth-card { border-radius: 28px; }
 .auth-field input:not([type="checkbox"]) { border-radius: 18px; }
@@ -16,6 +17,8 @@
 .aceites label:hover { border-color: rgba(92, 236, 255, .5); }
 .aceites label:has(:checked) { border-color: rgba(92, 236, 255, .6); background: rgba(92, 236, 255, .07); }
 .aceites a { color: #5cecff; font-weight: 600; text-underline-offset: 3px; }
+.auth-dica { color: #a3b7cb; font-size: 13px; line-height: 1.5; }
+.auth-field input[type="date"] { color-scheme: dark; }
 .aceites-dica { margin: 0; color: #a3b7cb; font-size: 13px; text-align: center; }
 
 .auth-submit:disabled:not([aria-busy="true"]), .google-button:disabled { cursor: not-allowed; opacity: .45; box-shadow: none; }
@@ -25,3 +28,6 @@
 .google-button:hover:not(:disabled) { background: #eef3fb; }
 .google-button:focus-visible { outline: 2px solid #5cecff; outline-offset: 3px; }
 .google-button svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.auth-back-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 8px; color: #a3b7cb; font-size: 13px; text-decoration: none; }
+.auth-back-link:hover { color: #fff; }
+.auth-back-link svg { width: 16px; height: 16px; }

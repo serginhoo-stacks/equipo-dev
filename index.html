@@ -47,24 +47,33 @@
   </header>
   <main id="conteudo">
     <section class="hero">
-      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="./imagens/globo.webp" aria-hidden="true" tabindex="-1"><source src="./imagens/globo.mp4" type="video/mp4" media="(min-width: 761px) and (prefers-reduced-motion: no-preference)"></video>
+      <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="./imagens/globo.webp" aria-hidden="true" tabindex="-1"><source src="./imagens/globo.mp4" type="video/mp4"></video>
       <div class="wrap">
         <div>
           <h1>Obras, inspeções e estoque no mesmo sistema</h1>
           <p>Registre a inspeção com fotos no canteiro, acompanhe o que ficou pendente e envie o relatório em PDF. A equipe da empresa consulta os mesmos dados.</p>
           <div class="actions"><a class="button button--primary" href="./cadastro.html" data-magnetic>Criar conta</a><a class="button" href="#recursos" data-magnetic>Ver recursos</a></div>
         </div>
-        <div class="modules">
-          <h2>O que você registra</h2>
-          <dl>
-            <div><dt>Obra</dt><dd>Endereço, responsável, data de início e situação</dd></div>
-            <div><dt>Inspeção</dt><dd>Tipo, data, observações e até 10 fotos</dd></div>
-            <div><dt>Pendência</dt><dd>Problema, prioridade e obra relacionada</dd></div>
-            <div><dt>Material</dt><dd>Quantidade, estoque mínimo, entradas e saídas</dd></div>
-          </dl>
+        <div class="preview">
+          <div class="preview-box">
+            <div class="preview-top"><h2>SmartInspect</h2><span>Exemplo</span></div>
+            <div class="preview-cards">
+              <button class="preview-card" type="button" aria-haspopup="dialog" data-detail="Resumo das obras em andamento, com acesso a progresso, prazos e responsáveis."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3"/></svg><small>Obras ativas</small><strong>12</strong></button>
+              <button class="preview-card" type="button" aria-haspopup="dialog" data-detail="Mostra inspeções registradas e facilita acompanhar resultados, observações e histórico."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M8 10h8M8 14h8M8 18h5"/></svg><small>Inspeções</small><strong>48</strong></button>
+              <button class="preview-card" type="button" aria-haspopup="dialog" data-detail="Reúne itens que precisam de atenção, para identificar o que está em aberto e acompanhar a resolução."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg><small>Pendências</small><strong>07</strong></button>
+              <button class="preview-card" type="button" aria-haspopup="dialog" data-detail="Apresenta o resumo de materiais cadastrados e ajuda a consultar disponibilidade e estoque."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3 7 9 4 9-4m-9 4v10"/></svg><small>Materiais</small><strong>126</strong></button>
+            </div>
+            <div class="preview-chart" role="img" aria-label="Gráfico de exemplo com atividade crescente"><svg viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true"><polyline points="4,62 58,52 106,58 155,34 206,43 255,23 308,31 360,10 416,16"/></svg></div>
+          </div>
         </div>
       </div>
+      <button class="hero-pause" type="button" aria-label="Pausar o movimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5.5v13l10-6.5z"/></svg></button>
     </section>
+    <dialog class="metric-dialog" id="previa" aria-labelledby="previa-titulo" aria-describedby="previa-texto">
+      <button class="metric-dialog-close" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <h2 id="previa-titulo"></h2>
+      <p id="previa-texto"></p>
+    </dialog>
     <section class="section" id="recursos">
       <div class="wrap">
         <div class="section-head" data-reveal><h2>Recursos do sistema</h2><p>Cada empresa tem o próprio ambiente e decide quem entra nele.</p></div>
@@ -83,7 +92,7 @@
         <div class="section-head" data-reveal><h2>Como funciona</h2></div>
         <ol class="steps">
           <li data-reveal><h3>Crie a conta</h3><p>Use seu nome e e-mail e confirme o endereço.</p></li>
-          <li data-reveal><h3>Cadastre a empresa</h3><p>Ou aceite o convite de uma empresa que já usa o sistema.</p></li>
+          <li data-reveal><h3>Crie a empresa</h3><p>Escolha o plano nessa hora, ou aceite o convite de uma empresa que já usa o sistema.</p></li>
           <li data-reveal><h3>Registre a obra</h3><p>Depois inclua as inspeções e os materiais.</p></li>
           <li data-reveal><h3>Acompanhe</h3><p>O painel reúne as pendências e o estoque da empresa.</p></li>
         </ol>

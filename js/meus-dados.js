@@ -63,7 +63,7 @@
       }
     };
     const own = (table) => db.from(table).select("*").eq("usuario_id", user.id);
-    const [perfil, empresas, convites, solicitacoes, chamados, notificacoes, presenca, aceites, opinioes] = await Promise.all([
+    const [perfil, empresas, convites, solicitacoes, chamados, notificacoes, presenca, aceites, opinioes, pessoais] = await Promise.all([
       read("perfil", db.rpc("perfil_obter_meu")),
       read("vínculos com empresas", db.from("membros_empresa").select("empresa_id,cargo,ativo,empresa:empresas(nome)").eq("usuario_id", user.id)),
       read("convites", db.from("convites_empresa").select("id,empresa_id,email,status").eq("email", user.email || "")),
@@ -73,6 +73,7 @@
       read("último acesso", own("presenca_equipe")),
       read("aceites", own("aceites")),
       read("opiniões", own("opinioes")),
+      read("CPF e data de nascimento", own("perfil_dados_pessoais")),
     ]);
     const ticketIds = (chamados || []).map((ticket) => ticket.id);
     const mensagens = ticketIds.length
@@ -94,7 +95,7 @@
         gerado_em: new Date().toISOString(),
         conta: { id: user.id, email: user.email, criada_em: user.created_at, ultimo_login: user.last_sign_in_at, dados_do_cadastro: user.user_metadata },
         perfil, empresas, convites, solicitacoes_de_vinculo: solicitacoes, chamados_de_suporte: chamados,
-        mensagens_de_suporte: mensagens, notificacoes, ultimo_acesso: presenca, aceites, opinioes, conversas_com_a_nexora: conversas,
+        mensagens_de_suporte: mensagens, notificacoes, ultimo_acesso: presenca, aceites, opinioes, cpf_e_nascimento: pessoais, conversas_com_a_nexora: conversas,
         nao_incluidos: missing,
       },
     };

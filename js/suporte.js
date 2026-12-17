@@ -3,6 +3,7 @@ const raiz = /\/ERP\//.test(window.location.pathname) ? "../" : "./";
 const painel = `${raiz}painel-pessoal.html`;
 let usuarioAtual = null;
 let chamadoAtual = null;
+let chamados = [];
 let canalRealtime = null;
 
 function icone(nome){
@@ -50,28 +51,76 @@ async function carregar(){
         .from("solicitacoes_suporte")
         .select("id,usuario_id,nome,email,assunto,mensagem,status,lido_adm,data_criacao,data_atualizacao")
         .eq("usuario_id", usuarioAtual.id)
-        .neq("status", "resolvido")
-        .order("data_criacao", { ascending:false })
-        .limit(1)
-        .maybeSingle();
+        .order("data_criacao", { ascending:false });
+
     if(error){
         console.error(error);
         mostrarErro(error.message);
         return;
     }
-    if(data){
-        chamadoAtual=data;
-        mostrarChat();
-        carregarMensagens();
-        iniciarRealtime();
-    }else{
-        mostrarCriar();
+    chamados = data || [];
+    const aberto = chamados.find(chamado => chamado.status !== "resolvido");
+    if(aberto) abrirChamado(aberto.id);
+    else mostrarCriar(false);
+}
+
+/* Lista à esquerda e conversa à direita, como na tela de Atendimento. */
+const textosStatus = { pendente:"Pendente", atendimento:"Em atendimento", resolvido:"Resolvido" };
+
+function montarArea(noCelularMostraDetalhe){
+    const conteudo = document.getElementById("conteudo");
+    if(!chamados.length){ conteudo.className="card-suporte"; conteudo.innerHTML=""; return conteudo; }
+    conteudo.className = "card-suporte atendimento-area" + (noCelularMostraDetalhe ? " com-chamado" : "");
+    if(!document.getElementById("detalheSuporte")){
+        conteudo.innerHTML=`<section class="fila" id="filaSuporte" aria-label="Seus chamados"></section><section class="detalhe" id="detalheSuporte" aria-label="Chamado aberto"></section>`;
+    }
+    mostrarFila();
+    const detalhe = document.getElementById("detalheSuporte");
+    detalhe.innerHTML="";
+    return detalhe;
+}
+
+function mostrarFila(){
+    const fila = document.getElementById("filaSuporte");
+    if(!fila) return;
+    fila.replaceChildren();
+    // Um chamado aberto por vez: o novo aparece quando o anterior foi resolvido.
+    if(chamados.every(chamado => chamado.status === "resolvido")){
+        const novo = document.createElement("button");
+        novo.type="button";
+        novo.className="novo-chamado";
+        novo.innerHTML=icone("novo")+" Novo chamado";
+        novo.addEventListener("click", () => mostrarCriar(true));
+        fila.append(novo);
+    }
+    for(const chamado of chamados){
+        const item = document.createElement("button");
+        item.type="button";
+        item.className="fila-item";
+        if(chamado.id === chamadoAtual?.id) item.setAttribute("aria-current","true");
+        item.innerHTML=`<strong>${escapar(chamado.assunto)}</strong><small>${escapar(dataBR(chamado.data_criacao))}</small><span class="status status-${escapar(chamado.status)}">${escapar(textosStatus[chamado.status] || "Pendente")}</span>`;
+        item.addEventListener("click", () => abrirChamado(chamado.id));
+        fila.append(item);
     }
 }
-function mostrarCriar(){
-    document.getElementById("conteudo").innerHTML=`
+
+function botaoLista(){
+    return chamados.length ? `<button type="button" class="detalhe-voltar" onclick="document.getElementById('conteudo').classList.remove('com-chamado')">Voltar à lista</button>` : "";
+}
+
+function abrirChamado(id){
+    chamadoAtual = chamados.find(chamado => chamado.id === id);
+    mostrarChat();
+    carregarMensagens();
+    iniciarRealtime();
+}
+
+function mostrarCriar(noCelularMostraDetalhe){
+    chamadoAtual = null;
+    if(canalRealtime){ banco.removeChannel(canalRealtime); canalRealtime = null; }
+    montarArea(noCelularMostraDetalhe).innerHTML=`${botaoLista()}
         <div class="criar-atendimento">
-            <h2>${icone("novo")}Fale Conosco</h2>
+            <h2>${icone("novo")}Novo chamado</h2>
             <div class="form-grupo">
                 <label for="assunto">Assunto</label>
                 <input id="assunto" type="text" placeholder="Ex: Problema no relatório">
@@ -113,18 +162,18 @@ async function criarAtendimento(){
         botao.innerHTML=icone("enviar")+" Abrir Atendimento";
         return;
     }
-    chamadoAtual=data;
-    aviso("Atendimento criado!");
-    mostrarChat();
-    carregarMensagens();
-    iniciarRealtime();
+    chamados.unshift(data);
+    aviso("Chamado aberto!");
+    abrirChamado(data.id);
 }
 function mostrarChat(){
     const status = chamadoAtual.status || "pendente";
-    let textoStatus="Pendente";
-    if(status==="atendimento") textoStatus="Em atendimento";
-    if(status==="resolvido") textoStatus="Resolvido";
-    document.getElementById("conteudo").innerHTML=`
+    const textoStatus = textosStatus[status] || "Pendente";
+    // Uma atualização do chamado não apaga a mensagem que está sendo escrita.
+    const anterior = document.getElementById("resposta");
+    const rascunho = anterior?.dataset.chamado === chamadoAtual.id ? anterior.value : "";
+
+    montarArea(true).innerHTML=`${botaoLista()}
         <div class="info-chamado">
             <div>
                 <h2>${escapar(chamadoAtual.assunto)}</h2>
@@ -146,6 +195,8 @@ function mostrarChat(){
     `;
     const campo = document.getElementById("resposta");
     if(campo){
+        campo.dataset.chamado = chamadoAtual.id;
+        campo.value = rascunho;
         campo.addEventListener("keydown", function(event){
             if(event.key==="Enter" && !event.shiftKey){
                 event.preventDefault();
@@ -158,6 +209,7 @@ function mostrarChat(){
 }
 async function carregarMensagens(){
     if(!chamadoAtual) return;
+    const chamadoId = chamadoAtual.id;
     const area = document.getElementById("mensagens");
     if(!area) return;
     area.innerHTML="";
@@ -173,6 +225,8 @@ async function carregarMensagens(){
         .select("*")
         .eq("chamado_id", chamadoAtual.id)
         .order("data_criacao", { ascending:true });
+    // A pessoa pode ter aberto outro chamado enquanto este carregava.
+    if(chamadoAtual?.id !== chamadoId) return;
     if(error){ console.error(error); return; }
     if(data){ data.forEach(adicionarMensagem); }
     rolarChat();
@@ -186,7 +240,7 @@ function adicionarMensagem(msg){
     div.className = "mensagem " + (adm ? "adm":"usuario");
     if(msg.id){ div.dataset.id=msg.id; }
     div.innerHTML=`
-        ${escapar(msg.mensagem)}
+        <span class="mensagem-texto">${escapar(String(msg.mensagem || "").replace(/\n[ \t]+/g, "\n").trim())}</span>
         <small>${icone(adm ? "suporte" : "pessoa")}${adm ? "Suporte" : "Você"} • ${dataBR(msg.data_criacao)}</small>
     `;
     const anexo = window.botaoAnexoSuporte(msg);
@@ -202,7 +256,7 @@ async function enviarMensagem(){
     if(!texto) return;
     botao.disabled=true;
     botao.innerHTML=icone("espera");
-    const { error } = await banco
+    const { data:enviada, error } = await banco
         .from("suporte_mensagens")
         .insert({
             chamado_id: chamadoAtual.id,
@@ -210,12 +264,15 @@ async function enviarMensagem(){
             remetente_id: usuarioAtual.id,
             mensagem: texto,
             tipo: "texto"
-        });
+        })
+        .select("*")
+        .single();
     if(error){
         console.error(error);
         aviso(error.message);
     }else{
         campo.value="";
+        adicionarMensagem(enviada);
     }
     botao.disabled=false;
     botao.innerHTML=icone("enviar")+" Enviar";
@@ -234,7 +291,7 @@ async function enviarArquivo(){
         input.value="";
         return;
     }
-    const { error:erroMensagem } = await banco
+    const { data:anexada, error:erroMensagem } = await banco
         .from("suporte_mensagens")
         .insert({
             chamado_id: chamadoAtual.id,
@@ -252,6 +309,7 @@ async function enviarArquivo(){
         input.value="";
         return;
     }
+    adicionarMensagem(anexada);
     aviso("Arquivo enviado!");
     input.value="";
 }
@@ -265,7 +323,8 @@ function iniciarRealtime(){
             if(payload.new.remetente_tipo==="adm"){ aviso("Nova resposta do suporte!"); }
         })
         .on("postgres_changes", { event:"UPDATE", schema:"public", table:"solicitacoes_suporte", filter: "id=eq." + chamadoAtual.id }, payload => {
-            chamadoAtual = payload.new;
+            chamados = chamados.map(chamado => chamado.id === payload.new.id ? { ...chamado, ...payload.new } : chamado);
+            chamadoAtual = chamados.find(chamado => chamado.id === payload.new.id);
             mostrarChat();
             carregarMensagens();
         })
@@ -277,7 +336,9 @@ function rolarChat(){
     setTimeout(()=>{ area.scrollTop = area.scrollHeight; }, 50);
 }
 function mostrarErro(erro){
-    document.getElementById("conteudo").innerHTML=`
+    const conteudo = document.getElementById("conteudo");
+    conteudo.className="card-suporte";
+    conteudo.innerHTML=`
         <div class="support-state support-state--error">
             ${icone("erro")} Não foi possível carregar o suporte.
             <br><br>

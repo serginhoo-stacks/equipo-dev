@@ -46,6 +46,15 @@
                     <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@empresa.com.br" required>
                 </div>
                 <div class="auth-field">
+                    <label for="cpf">CPF</label>
+                    <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" aria-describedby="dadosDica" required>
+                </div>
+                <div class="auth-field">
+                    <label for="nascimento">Data de nascimento</label>
+                    <input id="nascimento" name="nascimento" type="date" autocomplete="bday" min="1900-01-01" aria-describedby="dadosDica" required>
+                    <small id="dadosDica" class="auth-dica">Usamos o CPF e a data só para identificar quem é dono da conta e confirmar a idade. Sua equipe não vê esses dados.</small>
+                </div>
+                <div class="auth-field">
                     <label for="senha">Senha</label>
                     <input id="senha" name="senha" type="password" autocomplete="new-password" placeholder="Crie uma senha" minlength="8" required>
                 </div>
@@ -77,6 +86,7 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="./js/supabase.js"></script>
+    <script src="./js/dados-pessoais.js"></script>
     <script src="./js/auth.js"></script>
     <script src="./js/google.js"></script>
     <script src="./js/cookies.js"></script>

@@ -39,13 +39,13 @@
 <div class="conteudo" role="main">
 
 
+    <a class="atendimento-voltar" href="./painel-pessoal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"></path></svg>Voltar ao painel</a>
+
     <div class="cabecalho">
 
         <h1><svg class="erp-atendimento-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg>Atendimento</h1>
 
-        <p>
-            Gestão de Atendimento do SmartInspect.
-        </p>
+        <p>Escolha um chamado na lista para ler a conversa e responder.</p>
 
     </div>
 
@@ -91,19 +91,13 @@
 
     <!-- LISTA -->
 
-    <div
-        id="lista"
-        class="lista"
-    >
-
-        <div class="vazio">
-
-            Carregando atendimentos...
-
-        </div>
-
+    <div id="areaAtendimento" class="atendimento-area">
+        <section class="fila" aria-label="Chamados">
+            <input id="buscaChamado" class="fila-busca" type="search" placeholder="Buscar por assunto, nome ou e-mail" aria-label="Buscar chamado">
+            <div id="lista" class="lista" aria-live="polite"><p class="fila-vazia">Carregando atendimentos…</p></div>
+        </section>
+        <section id="detalhe" class="detalhe" aria-label="Chamado aberto"></section>
     </div>
-
 
 </div>
 
@@ -134,13 +128,18 @@ let canalRealtime = null;
 const chamadosAtuais = new Map();
 const mensagensPorChamado = new Map();
 let filtroStatusAtivo = null;
+let chamadoAberto = null;
+let cargaAtual = 0;
+const naoLidos = new Set();
 
 document.querySelectorAll(".resumo-card[data-filtro]").forEach(tile => {
     const ativar = () => {
         const statusFiltro = tile.dataset.filtro;
         if (statusFiltro === "resolvido" && String(usuarioADM?.papel || "").toLowerCase() !== "adm") return;
-        filtroStatusAtivo = filtroStatusAtivo === statusFiltro ? null : statusFiltro;
-        aplicarFiltroStatus();
+        filtroStatusAtivo = statusFiltro;
+        if (chamadosAtuais.get(chamadoAberto)?.status !== statusFiltro) chamadoAberto = null;
+        mostrarLista();
+        void mostrarDetalhe();
     };
     tile.addEventListener("click", ativar);
     tile.addEventListener("keydown", event => {
@@ -150,6 +149,8 @@ document.querySelectorAll(".resumo-card[data-filtro]").forEach(tile => {
         }
     });
 });
+
+document.getElementById("buscaChamado").addEventListener("input", () => mostrarLista());
 
 function iconeAtendimento(nome, classe = "erp-atendimento-action-icon") {
     const paths = {
@@ -364,6 +365,9 @@ async function adicionarMembroEquipeERP(event){
 
 async function carregar(){
 
+    // Se outra atualização começar antes desta terminar, só a mais nova vale.
+    const carga = ++cargaAtual;
+
     const lista =
         document.getElementById(
             "lista"
@@ -374,6 +378,7 @@ async function carregar(){
         banco.rpc("equipe_erp_listar_chamados"),
         banco.rpc("equipe_erp_contar_resolvidos")
     ]);
+    if (carga !== cargaAtual) return;
     const { data, error } = chamadosResult;
     const { data: totalResolvidos, error: erroTotalResolvidos } = resolvidosResult;
 
@@ -385,19 +390,7 @@ async function carregar(){
             error
         );
 
-        lista.innerHTML = `
-
-            <div class="vazio">
-
-                Erro ao carregar os atendimentos.
-
-                <br><br>
-
-                ${escapar(error.message)}
-
-            </div>
-
-        `;
+        lista.innerHTML = `<p class="fila-vazia">Não foi possível carregar os chamados. Atualize a página.</p>`;
 
         return;
 
@@ -416,68 +409,98 @@ async function carregar(){
     }
 
 
-    if(
-        !data ||
-        data.length === 0
-    ){
-
-        lista.innerHTML = `
-
-            <div class="vazio">
-
-                Nenhum atendimento no momento.
-
-            </div>
-
-        `;
-
-        return;
-
+    // Na primeira vez, abre a aba que tem trabalho a fazer.
+    if (!filtroStatusAtivo) {
+        const tem = status => (data || []).some(chamado => chamado.status === status);
+        filtroStatusAtivo = !tem("pendente") && tem("atendimento") ? "atendimento" : "pendente";
     }
-
-
-    lista.innerHTML = "";
-
-
-    for(
-        const chamado of data
-    ){
-
-        await criarCard(
-            chamado
-        );
-
-    }
-    aplicarFiltroStatus();
+    if (!chamadosAtuais.has(chamadoAberto)) chamadoAberto = null;
+    mostrarLista();
+    await mostrarDetalhe();
 
 }
 
 
-function aplicarFiltroStatus(){
-    const labels = { pendente: "pendentes", atendimento: "em atendimento", resolvido: "resolvidos" };
-    const cards = [...document.querySelectorAll("#lista .card")];
-    let visiveis = 0;
-    for (const card of cards) {
-        const ocultar = Boolean(filtroStatusAtivo && card.dataset.status !== filtroStatusAtivo);
-        card.hidden = ocultar;
-        if (!ocultar) visiveis++;
-    }
+/* =====================================================
+   LISTA DA ABA ATUAL
+===================================================== */
+
+function mostrarLista(){
+    const lista = document.getElementById("lista");
+    const vazios = { pendente: "Nenhum chamado pendente.", atendimento: "Nenhum chamado em atendimento.", resolvido: "Nenhum chamado resolvido." };
+    const ehAdm = String(usuarioADM?.papel || "").toLowerCase() === "adm";
     document.querySelectorAll(".resumo-card[data-filtro]").forEach(tile => {
         tile.setAttribute("aria-pressed", String(tile.dataset.filtro === filtroStatusAtivo));
-        if (tile.dataset.filtro === "resolvido" && String(usuarioADM?.papel || "").toLowerCase() !== "adm") {
+        const bloqueado = tile.dataset.filtro === "resolvido" && !ehAdm;
+        tile.toggleAttribute("aria-disabled", bloqueado);
+        if (bloqueado) {
             tile.setAttribute("aria-disabled", "true");
-        } else {
-            tile.removeAttribute("aria-disabled");
+            tile.title = "Só administradores abrem os chamados resolvidos.";
         }
     });
-    document.getElementById("listaFiltroVazio")?.remove();
-    if (cards.length && !visiveis) {
-        const vazio = document.createElement("div");
-        vazio.id = "listaFiltroVazio";
-        vazio.className = "vazio";
-        vazio.textContent = `Nenhum ticket ${labels[filtroStatusAtivo] || "encontrado"}.`;
-        document.getElementById("lista")?.append(vazio);
+
+    const busca = document.getElementById("buscaChamado").value.trim().toLocaleLowerCase("pt-BR");
+    const daAba = [...chamadosAtuais.values()].filter(chamado => chamado.status === filtroStatusAtivo);
+    const visiveis = daAba.filter(chamado => !busca || [chamado.assunto, chamado.nome, chamado.email].some(texto => String(texto || "").toLocaleLowerCase("pt-BR").includes(busca)));
+    // Pendentes: quem espera há mais tempo vem primeiro. Nas outras abas, o mais novo.
+    const ordem = filtroStatusAtivo === "pendente" ? 1 : -1;
+    visiveis.sort((a, b) => ordem * (new Date(a.data_criacao) - new Date(b.data_criacao)));
+
+    lista.replaceChildren();
+    if (!visiveis.length) {
+        const vazio = document.createElement("p");
+        vazio.className = "fila-vazia";
+        vazio.textContent = daAba.length ? "Nenhum chamado encontrado na busca." : vazios[filtroStatusAtivo];
+        lista.append(vazio);
+        return;
     }
+    for (const chamado of visiveis) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "fila-item";
+        item.dataset.chamado = chamado.id;
+        if (chamado.id === chamadoAberto) item.setAttribute("aria-current", "true");
+        item.innerHTML = `
+            <strong>${escapar(chamado.assunto || "Atendimento")}${naoLidos.has(chamado.id) ? '<em>Nova mensagem</em>' : ""}</strong>
+            <span>${escapar(chamado.nome || "Nome não informado")}</span>
+            <small>${escapar(dataBR(chamado.data_criacao))}${chamado.status !== "pendente" && chamado.assumido_por_nome ? ` | ${escapar(chamado.assumido_por_nome)}` : ""}</small>`;
+        item.addEventListener("click", () => abrirChamado(chamado.id));
+        lista.append(item);
+    }
+}
+
+function abrirChamado(id){
+    chamadoAberto = id;
+    naoLidos.delete(id);
+    mostrarLista();
+    void mostrarDetalhe();
+    if (window.matchMedia("(max-width: 900px)").matches) window.scrollTo({ top: 0 });
+}
+
+
+/* =====================================================
+   CHAMADO ABERTO
+===================================================== */
+
+async function mostrarDetalhe(){
+    const detalhe = document.getElementById("detalhe");
+    const chamado = chamadosAtuais.get(chamadoAberto);
+    document.getElementById("areaAtendimento").classList.toggle("com-chamado", Boolean(chamado));
+    if (!chamado) {
+        detalhe.innerHTML = `<p class="detalhe-vazio">Nenhum chamado aberto. Escolha um na lista.</p>`;
+        return;
+    }
+    const versao = [chamado.id, chamado.status, chamado.assumido_por_nome, chamado.fechado_em, chamado.avaliado_em].join("|");
+    const atual = detalhe.querySelector(".card");
+    if (atual?.dataset.versao === versao) return;
+    // Uma atualização não apaga o que já foi digitado na resposta.
+    const rascunho = atual?.id === `chamado-${chamado.id}` ? atual.querySelector("textarea")?.value : "";
+    detalhe.replaceChildren();
+    const pronto = criarCard(chamado);
+    detalhe.querySelector(".card").dataset.versao = versao;
+    const campo = detalhe.querySelector("textarea");
+    if (campo && rascunho) campo.value = rascunho;
+    await pronto;
 }
 
 
@@ -555,16 +578,9 @@ function atualizarResumo(
    CRIAR CARD
 ===================================================== */
 
-async function criarCard(
-    chamado,
-    colocarNoInicio = false
-){
+async function criarCard(chamado){
 
-    const lista =
-        document.getElementById(
-            "lista"
-        );
-
+    const detalhe = document.getElementById("detalhe");
 
     const card =
         document.createElement(
@@ -621,83 +637,29 @@ async function criarCard(
             <div class="card-topo">
                 <div><h2>${escapar(chamado.nome || "Nome não informado")}</h2></div>
             </div>`;
-        const existente = document.getElementById(card.id);
-        if (existente) existente.replaceWith(card);
-        else if (colocarNoInicio) lista.prepend(card);
-        else lista.appendChild(card);
+        detalhe.append(card);
         return;
     }
 
     const nota = Number(chamado.avaliacao_atendimento);
     const avaliacaoHTML = String(usuarioADM?.papel || "").toLowerCase() === "adm" && chamado.status === "resolvido"
-        ? `<br><br><strong>Avaliação do cliente:</strong> ${Number.isInteger(nota) && nota >= 1 && nota <= 5 ? `${nota} de 5` : "Ainda não avaliado"}${chamado.avaliacao_comentario ? `<br><span>${escapar(chamado.avaliacao_comentario)}</span>` : ""}${chamado.avaliado_em ? `<br><small>Avaliado em ${escapar(dataBR(chamado.avaliado_em))}</small>` : ""}`
+        ? `<div><dt>Avaliação do cliente</dt><dd>${Number.isInteger(nota) && nota >= 1 && nota <= 5 ? `${nota} de 5` : "Ainda não avaliado"}${chamado.avaliacao_comentario ? `<br>${escapar(chamado.avaliacao_comentario)}` : ""}</dd></div>`
         : "";
+    const quem = (nome, data, falta) => nome ? `${escapar(nome)}${data ? `<br><small>${escapar(dataBR(data))}</small>` : ""}` : falta;
 
     card.innerHTML = `
 
+        <button type="button" class="detalhe-voltar" data-action="back">Voltar à lista</button>
         <div class="card-topo">
-
-            <div>
-
-                <h2>
-                    ${escapar(
-                        chamado.assunto ||
-                        "Atendimento"
-                    )}
-                </h2>
-
-                <div class="dados">
-
-                    ${iconeAtendimento("pessoa", "erp-atendimento-detail-icon")} <strong>
-                        ${escapar(
-                            chamado.nome ||
-                            "Nome não informado"
-                        )}
-                    </strong>
-
-                    <br>
-
-                    ${iconeAtendimento("mail", "erp-atendimento-detail-icon")} E-mail: ${escapar(
-                        chamado.email ||
-                        "E-mail não informado"
-                    )}
-
-                    <br>
-
-                    ${iconeAtendimento("tipo", "erp-atendimento-detail-icon")} Tipo: ${escapar(
-                        chamado.tipo ||
-                        "Suporte"
-                    )}
-
-                    <br>
-
-                    ${iconeAtendimento("data", "erp-atendimento-detail-icon")} Data: ${dataBR(
-                        chamado.data_criacao
-                    )}
-
-                    <br>
-
-                    ${iconeAtendimento("pessoa", "erp-atendimento-detail-icon")} Assumido por: ${escapar(chamado.assumido_por_nome || (chamado.status === "pendente" ? "Ainda não assumido" : "Não registrado"))}${chamado.assumido_em ? ` • ${escapar(dataBR(chamado.assumido_em))}` : ""}
-
-                    <br>
-
-                    ${iconeAtendimento("pessoa", "erp-atendimento-detail-icon")} Fechado por: ${escapar(chamado.fechado_por_nome || (chamado.status === "resolvido" ? "Não registrado" : "Ainda não fechado"))}${chamado.fechado_em ? ` • ${escapar(dataBR(chamado.fechado_em))}` : ""}
-
-                    ${avaliacaoHTML}
-
-                </div>
-
-            </div>
-
-
-            <span
-                class="status ${classeStatus}"
-            >
-
-                ${textoStatus}
-
-            </span>
-
+            <h2>${escapar(chamado.assunto || "Atendimento")}</h2>
+            <span class="status ${classeStatus}">${textoStatus}</span>
+            <dl class="dados">
+                <div><dt>Cliente</dt><dd>${escapar(chamado.nome || "Nome não informado")}<br><small>${escapar(chamado.email || "E-mail não informado")}</small></dd></div>
+                <div><dt>Aberto em</dt><dd>${escapar(dataBR(chamado.data_criacao))}</dd></div>
+                <div><dt>Assumido por</dt><dd>${quem(chamado.assumido_por_nome, chamado.assumido_em, chamado.status === "pendente" ? "Ninguém ainda" : "Não registrado")}</dd></div>
+                ${chamado.status === "resolvido" ? `<div><dt>Fechado por</dt><dd>${quem(chamado.fechado_por_nome, chamado.fechado_em, "Não registrado")}</dd></div>` : ""}
+                ${avaliacaoHTML}
+            </dl>
         </div>
 
 
@@ -720,13 +682,8 @@ async function criarCard(
 
                 `
 
-                <div class="presets">
-
-                    <div class="presets-titulo">
-
-                        Respostas rápidas
-
-                    </div>
+                <details class="presets">
+                    <summary class="presets-titulo">Respostas rápidas</summary>
 
                     <div class="presets-grid">
 
@@ -788,7 +745,7 @@ async function criarCard(
 
                     </div>
 
-                </div>
+                </details>
 
 
                 <div class="resposta">
@@ -851,7 +808,8 @@ async function criarCard(
     card.addEventListener("click", event => {
         const button = event.target.closest("button[data-preset], button[data-action]");
         if (!button || !card.contains(button)) return;
-        if (button.dataset.preset) void usarPreset(chamado.id, button.dataset.preset);
+        if (button.dataset.action === "back") { chamadoAberto = null; mostrarLista(); void mostrarDetalhe(); }
+        else if (button.dataset.preset) void usarPreset(chamado.id, button.dataset.preset);
         else if (button.dataset.action === "send") void enviarMensagem(chamado.id);
         else if (button.dataset.action === "close") void encerrar(chamado.id);
         else if (button.dataset.action === "assume") void assumirChamado(chamado.id);
@@ -864,15 +822,7 @@ async function criarCard(
         }
     });
 
-    const cardExistente = document.getElementById(card.id);
-    if (cardExistente) {
-        cardExistente.replaceWith(card);
-    } else if (colocarNoInicio) {
-        lista.prepend(card);
-    } else {
-        lista.appendChild(card);
-    }
-
+    detalhe.append(card);
 
     await carregarMensagens(
         chamado.id,
@@ -919,6 +869,7 @@ ${apresentacao} Vou acompanhar seu atendimento. Para começar, você pode me con
     const campo = document.getElementById(`resposta-${chamadoId}`);
     if (!campo) return;
     campo.value = mensagens[tipo] || "";
+    campo.closest(".conversa").querySelector("details.presets").open = false;
     campo.focus();
 }
 
@@ -1108,9 +1059,7 @@ function adicionarMensagem(
 
     div.innerHTML = `
 
-        ${escapar(
-            msg.mensagem
-        )}
+        <span class="mensagem-texto">${escapar(String(msg.mensagem || "").replace(/\n[ \t]+/g, "\n").trim())}</span>
 
         <small>
 
@@ -1193,18 +1142,8 @@ async function enviarMensagem(chamadoId){
         return;
     }
 
-    const chamadoAtual = chamadosAtuais.get(chamadoId);
-    if (chamadoAtual) {
-        chamadoAtual.status = "atendimento";
-        chamadosAtuais.set(chamadoId, chamadoAtual);
-        atualizarResumo([...chamadosAtuais.values()]);
-    }
-    const statusEl = document.getElementById(`chamado-${chamadoId}`)?.querySelector(".card-topo .status");
-    if (statusEl) {
-        statusEl.classList.remove("status-pendente");
-        statusEl.classList.add("status-atendimento");
-        statusEl.textContent = "Em atendimento";
-    }
+    // O chamado passa para "Em atendimento" e continua aberto na tela.
+    filtroStatusAtivo = "atendimento";
     await carregar();
     aviso("Mensagem enviada!");
 }
@@ -1238,6 +1177,7 @@ async function assumirChamado(chamadoId){
         return;
     }
 
+    filtroStatusAtivo = "atendimento";
     await carregar();
     aviso("Ticket assumido por você.");
 }
@@ -1366,15 +1306,12 @@ async function encerrar(
         "usuário";
 
 
-    const mensagemEncerramento =
-
-        `Olá, ${nome}!
-
-        Seu atendimento foi encerrado.
-
-        Agradecemos por entrar em contato com o suporte do SmartInspect AI.
-
-        Caso precise de ajuda novamente, estaremos à disposição.`;
+    const mensagemEncerramento = [
+        `Olá, ${nome}!`,
+        "Seu atendimento foi encerrado.",
+        "Agradecemos por entrar em contato com o suporte do SmartInspect AI.",
+        "Caso precise de ajuda novamente, estaremos à disposição."
+    ].join("\n");
 
 
     const {
@@ -1461,6 +1398,7 @@ async function encerrar(
     );
 
 
+    chamadoAberto = null;
     await carregar();
 
 }
@@ -1515,13 +1453,11 @@ function iniciarRealtime(){
                     payload.new;
 
 
-                const area = document.getElementById(`mensagens-${msg.chamado_id}`);
-                if (area) adicionarMensagem(msg.chamado_id, msg);
-
-                if (area && msg.remetente_tipo === "usuario") {
-                        aviso(
-                            "Nova mensagem de usuário"
-                        );
+                if (!chamadosAtuais.has(msg.chamado_id)) return;
+                if (msg.chamado_id === chamadoAberto) adicionarMensagem(msg.chamado_id, msg);
+                if (msg.remetente_tipo === "usuario") {
+                    if (msg.chamado_id !== chamadoAberto) { naoLidos.add(msg.chamado_id); mostrarLista(); }
+                    aviso("Nova mensagem de usuário");
                 }
 
             }
@@ -1551,7 +1487,6 @@ function iniciarRealtime(){
             async payload => {
                 const chamado = payload.new;
                 if (!chamado?.id || chamadosAtuais.has(chamado.id)) return;
-                chamadosAtuais.set(chamado.id, chamado);
                 await carregar();
                 aviso("Novo chamado de suporte!");
             }
