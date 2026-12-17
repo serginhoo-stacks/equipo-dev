@@ -30,6 +30,18 @@
   // Telas de cadastro que só dono, gerente e supervisor usam, e para onde os outros cargos voltam.
   const MANAGER_PAGES = { nova_obra: "obras", novo_imovel: "imoveis", novo_estoque: "estoque", movimentar_estoque: "estoque" };
 
+  // Cada plano tem a própria pasta: ERP (Autônomo), ERP2 (Micro-empresarial) e ERP3 (Empresarial).
+  // Teste gratuito e empresa sem plano ativo usam a ERP.
+  function planFolder(plan) {
+    const name = plan.situacao === "ativa" ? String(plan.plano || "").toLowerCase() : "";
+    if (name.includes("micro")) return "ERP2";
+    return name.includes("empresarial") ? "ERP3" : "ERP";
+  }
+
+  // Telas que só existem nas pastas ERP2 e ERP3. Na ERP, elas levam ao Dashboard.
+  const PLAN_PAGES = /\/(chat|checklist|registros|calculadora)(\.html)?$/i;
+  const inPlanFolder = /\/ERP[23]\//.test(window.location.pathname);
+
   // Confere se a pessoa participa da empresa aberta. Se só tiver uma, abre essa.
   // Devolve true quando a página vai ser trocada.
   async function resolveCompany(userId) {
@@ -57,6 +69,20 @@
         informRole(current.cargo);
         window.location.replace(new URL(`../painel-pessoal.html?assinar=${current.empresa_id}`, window.location.href).href);
         return true;
+      }
+      // Quem abre a pasta de outro plano vai para a mesma tela na pasta certa.
+      if (plan?.[0]) {
+        const target = new URL(window.location.href);
+        target.pathname = target.pathname.replace(/\/ERP[23]?\/(?=[^/]*$)/, `/${planFolder(plan[0])}/`);
+        if (target.pathname !== window.location.pathname) {
+          if (/\/ERP\//.test(target.pathname) && PLAN_PAGES.test(target.pathname)) {
+            target.pathname = target.pathname.replace(PLAN_PAGES, "/dashboard.html");
+            target.searchParams.delete("id");
+          }
+          window.location.replace(target.href);
+          return true;
+        }
+        if (plan[0].situacao === "ativa" && plan[0].plano) window.smartInspectPlano = plan[0].plano;
       }
     }
     if (current || NO_COMPANY.test(window.location.pathname)) {
@@ -226,11 +252,16 @@
       const { data, error } = await db.from("empresas").select("id,nome").eq("id", companyId).maybeSingle();
       if (error) throw error;
       label.textContent = data?.nome || "Empresa em uso";
+      await window.smartInspectCargo;
+      const planLabel = root.querySelector("[data-sidebar-plan]");
+      if (planLabel && window.smartInspectPlano) planLabel.textContent = `PLANO ${window.smartInspectPlano.toLocaleUpperCase("pt-BR")}`;
     } catch (error) {
       console.warn("Não foi possível carregar o nome da empresa:", error?.message || error);
       label.textContent = "Empresa em uso";
     }
   }
+
+  window.smartInspectFoto = resolveAvatarUrl;
 
   // O mesmo arquivo serve o painel pessoal, a página de notificações e este contador.
   function loadNotificationsScript() {
@@ -254,6 +285,10 @@
         const unread = items.filter((item) => !item.lida).length;
         badge.textContent = unread > 99 ? "99+" : String(unread);
         badge.hidden = unread === 0;
+        const chatBadge = root.querySelector("#badgeChat");
+        const chats = items.filter((item) => !item.lida && item.tipo === "chat_message" && item.dados?.empresa_id === window.smartInspectCompanyId).length;
+        chatBadge.textContent = chats > 99 ? "99+" : String(chats);
+        chatBadge.hidden = chats === 0;
       });
     } catch (error) {
       console.warn("Contador de notificações indisponível:", error?.message || error);
@@ -380,7 +415,7 @@
       const companyId = currentCompanyId();
       if (!link || !companyId || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return;
       const target = new URL(link.href, window.location.href);
-      if (target.origin !== window.location.origin || !target.pathname.includes("/ERP/") || !target.pathname.endsWith(".html")) return;
+      if (target.origin !== window.location.origin || !/\/ERP[23]?\//.test(target.pathname) || !target.pathname.endsWith(".html")) return;
       if (target.pathname.endsWith("/perfil.html") || target.pathname.endsWith("/nova-senha.html")) return;
       if (!target.searchParams.has("empresa_id")) target.searchParams.set("empresa_id", companyId);
       link.href = `${target.pathname}${target.search}${target.hash}`;
@@ -418,6 +453,7 @@
 
       document.body.classList.add("has-erp-sidebar");
       sidebar.dataset.seed = DRAWER_SEED;
+      if (inPlanFolder) host.querySelectorAll("[data-plano-micro]").forEach((link) => { link.hidden = false; });
       addCompanyContext(host);
       setActiveLink(host);
       window.SmartInspectEfeitos?.deslizar();
@@ -434,5 +470,11 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(HOST_SELECTOR).forEach(loadSidebar);
+    // A ligação toca em qualquer tela destes planos.
+    if (inPlanFolder && !window.SmartInspectLigacao) {
+      const calls = document.createElement("script");
+      calls.src = new URL("../js/ligacao.js", window.location.href).href;
+      document.head.append(calls);
+    }
   });
 })();

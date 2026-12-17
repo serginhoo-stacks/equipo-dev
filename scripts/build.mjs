@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "dist");
-const publicDirs = ["ERP", "componentes", "css", "js"];
+const publicDirs = ["ERP", "ERP2", "ERP3", "componentes", "css", "js"];
 const publicFiles = [/^[\w-]+\.html$/, /^avisos-sw\.js$/, /^app\.webmanifest$/, /^favicon\.ico$/, /^robots\.txt$/, /^sitemap\.xml$/];
 
 const KEYWORDS_BEFORE_REGEX = /(?:^|[^\w$.])(?:return|typeof|case|in|of|do|else|void|delete|throw|new|instanceof|yield|await)$/;

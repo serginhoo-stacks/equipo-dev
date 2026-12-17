@@ -34,7 +34,15 @@
       .replace(/[\u0300-\u036f]/g, "");
   }
 
+  const TYPES = {
+    chat_message: ["mensagem", "Mensagem", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.200A8 8 0 1 1 21 12ZM9 11h7M9 14h4"></path></svg>'],
+    call_audio: ["ligacao", "Ligação", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h4l2 5-2.500 1.500a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"></path></svg>'],
+    call_video: ["ligacao", "Ligação de vídeo", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"></path></svg>'],
+  };
+
   function notificationMeta(notification = {}) {
+    const type = TYPES[notification.tipo];
+    if (type) return { key: type[0], label: type[1], priority: "informativo", icon: type[2] };
     const source = normalize([
       notification.categoria,
       notification.prioridade,
@@ -112,7 +120,7 @@
   }
 
   // Endereço da tela ligada ao aviso. Só aceita páginas do próprio sistema.
-  const inErp = /\/ERP\//.test(global.location.pathname);
+  const inErp = /\/ERP[23]?\//.test(global.location.pathname);
   function link(item) {
     const target = String(item.dados?.link || "");
     if (item.tipo === "company_invite") return inErp ? "../painel-pessoal.html" : "";
@@ -120,7 +128,9 @@
     if (/^(suporte|testes|Atendimento)\.html$/.test(target)) return (inErp ? "../" : "./") + target;
     const company = String(item.dados?.empresa_id || "");
     if (!/^[0-9a-f-]{36}$/i.test(company)) return "";
-    return `${inErp ? "" : "./ERP/"}${target}${target.includes("?") ? "&" : "?"}empresa_id=${company}`;
+    // Estas telas não existem na pasta ERP. A ERP2 leva quem é do Empresarial para a ERP3.
+    const onlyPlan = /^(chat|checklist|registros)\.html/.test(target) && !/\/ERP[23]\//.test(global.location.pathname);
+    return `${onlyPlan ? `${inErp ? "../" : "./"}ERP2/` : inErp ? "" : "./ERP/"}${target}${target.includes("?") ? "&" : "?"}empresa_id=${company}`;
   }
 
   /* Aviso no dispositivo, com o site aberto. O celular só aceita avisos feitos pelo arquivo avisos-sw.js. */
@@ -130,6 +140,8 @@
 
   async function showOnDevice(item) {
     if (!supported || Notification.permission !== "granted") return;
+    // Quem está com o chat na frente já vê a mensagem chegar.
+    if (item.tipo === "chat_message" && !document.hidden && /\/chat(\.html)?$/.test(global.location.pathname)) return;
     const options = {
       body: item.mensagem,
       icon: new URL(`${root}imagens/logo.png`, global.location.href).href,
@@ -208,5 +220,5 @@
     return refresh;
   }
 
-  global.SmartInspectNotifications = { currentProfile, notificationMeta, watch, markRead, markAllRead, remove, link, bindPermission };
+  global.SmartInspectNotifications = { currentProfile, notificationMeta, watch, markRead, markAllRead, remove, link, bindPermission, showOnDevice };
 })(window);

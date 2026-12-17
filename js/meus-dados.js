@@ -67,7 +67,7 @@
       }
     };
     const own = (table) => db.from(table).select("*").eq("usuario_id", user.id);
-    const [perfil, empresas, convites, solicitacoes, chamados, notificacoes, presenca, aceites, opinioes, pessoais, registros, assinados, anuncios] = await Promise.all([
+    const [perfil, empresas, convites, solicitacoes, chamados, notificacoes, presenca, aceites, opinioes, pessoais, registros, assinados, anuncios, mensagensChat, registrosObra, checklists] = await Promise.all([
       read("perfil", db.rpc("perfil_obter_meu")),
       read("vínculos com empresas", db.from("membros_empresa").select("empresa_id,cargo,ativo,empresa:empresas(nome)").eq("usuario_id", user.id)),
       read("convites", db.from("convites_empresa").select("id,empresa_id,email,status").eq("email", user.email || "")),
@@ -81,13 +81,16 @@
       read("registros profissionais", own("registros_profissionais")),
       read("documentos assinados", db.from("documentos_tecnicos").select("*").eq("engenheiro_id", user.id)),
       read("anúncios de produtos", db.from("fornecedores").select("*,produtos:fornecedor_produtos(*)").eq("dono_id", user.id)),
+      read("mensagens do chat", db.from("conversa_mensagens").select("*").eq("autor_id", user.id)),
+      read("registros da obra", db.from("registros_obra").select("*").eq("autor_id", user.id)),
+      read("checklists", db.from("checklists").select("*,itens:checklist_itens(*)").eq("autor_id", user.id)),
     ]);
     const ticketIds = (chamados || []).map((ticket) => ticket.id);
     const mensagens = ticketIds.length
       ? await read("mensagens de suporte", db.from("suporte_mensagens").select("*").in("chamado_id", ticketIds))
       : [];
     const conversas = [];
-    total = 15 + (empresas || []).filter((item) => item.ativo).length;
+    total = 18 + (empresas || []).filter((item) => item.ativo).length;
     for (const company of (empresas || []).filter((item) => item.ativo)) {
       try {
         const result = await nexora("exportar_historico", company.empresa_id);
@@ -104,7 +107,7 @@
         gerado_em: new Date().toISOString(),
         conta: { id: user.id, email: user.email, criada_em: user.created_at, ultimo_login: user.last_sign_in_at, dados_do_cadastro: user.user_metadata },
         perfil, empresas, convites, solicitacoes_de_vinculo: solicitacoes, chamados_de_suporte: chamados,
-        mensagens_de_suporte: mensagens, notificacoes, ultimo_acesso: presenca, aceites, opinioes, cpf_e_nascimento: pessoais, anuncios_de_produtos: anuncios, registros_profissionais: registros, documentos_para_assinar: assinados, conversas_com_a_nexora: conversas,
+        mensagens_de_suporte: mensagens, notificacoes, ultimo_acesso: presenca, aceites, opinioes, cpf_e_nascimento: pessoais, anuncios_de_produtos: anuncios, mensagens_do_chat: mensagensChat, registros_da_obra: registrosObra, checklists, registros_profissionais: registros, documentos_para_assinar: assinados, conversas_com_a_nexora: conversas,
         nao_incluidos: missing,
       },
     };

@@ -21,7 +21,7 @@
     <span class="erp-sidebar-workspace-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"></path></svg>
     </span>
-    <span><small>AMBIENTE ATUAL</small><strong data-sidebar-company>Empresa selecionada</strong></span>
+    <span><small data-sidebar-plan>AMBIENTE ATUAL</small><strong data-sidebar-company>Empresa selecionada</strong></span>
   </div>
 
   <nav class="erp-sidebar-nav" aria-label="Menu principal">
@@ -42,6 +42,12 @@
       </a>
       <a class="erp-nav-link" href="inspecoes.html" data-pages="inspecoes nova_inspecao detalhes_inspecao" data-company-context>
         <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M9 3h6a2 2 0 0 1 2 2v1h2v15H5V6h2V5a2 2 0 0 1 2-2Z"></path><path d="m9 14 2 2 4-4M9 10h.01"></path></svg><span>Inspeções</span>
+      </a>
+      <a class="erp-nav-link" href="checklist.html" data-pages="checklist" data-company-context data-plano-micro hidden>
+        <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17M11 6h10M11 12h10M11 18h10"></path></svg><span>Checklist</span>
+      </a>
+      <a class="erp-nav-link" href="registros.html" data-pages="registros" data-company-context data-plano-micro hidden>
+        <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 3v18M12 8h4M12 12h4"></path></svg><span>Registros da obra</span>
       </a>
     </section>
 
@@ -69,6 +75,9 @@
       <a class="erp-nav-link" href="relatorios.html" data-pages="relatorios" data-company-context>
         <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-5M13 16V8M18 16v-8"></path></svg><span>Relatórios</span>
       </a>
+      <a class="erp-nav-link" href="calculadora.html" data-pages="calculadora" data-company-context data-plano-micro hidden>
+        <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM9 6h6v3H9zM9 13h.01M12 13h.01M15 13h.01M9 17h.01M12 17h.01M15 17h.01"></path></svg><span>Calculadora</span>
+      </a>
       <a class="erp-nav-link" href="ia.html" data-pages="ia" data-company-context>
         <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"></path><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14ZM5 2l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"></path></svg><span>Inteligência artificial</span>
       </a>
@@ -86,6 +95,9 @@
 
     <section class="erp-nav-section" aria-labelledby="navCommunication">
       <h2 id="navCommunication" class="erp-nav-heading">Comunicação</h2>
+      <a class="erp-nav-link" href="chat.html" data-pages="chat" data-company-context data-plano-micro hidden>
+        <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.200A8 8 0 1 1 21 12ZM9 11h7M9 14h4"></path></svg><span>Chat</span><span id="badgeChat" class="erp-nav-badge" hidden></span>
+      </a>
       <a class="erp-nav-link" href="notificacoes.html" id="menuNotificacoes" data-pages="notificacoes" data-company-context>
         <svg class="erp-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg><span>Notificações</span><span id="badgeNotificacoes" class="erp-nav-badge" hidden></span>
       </a>

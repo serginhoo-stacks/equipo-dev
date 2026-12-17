@@ -36,7 +36,7 @@ window.Gestao = (() => {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
-    path.setAttribute("d", ICONS[name]);
+    path.setAttribute("d", ICONS[name] || name);
     svg.append(path);
     return svg;
   }

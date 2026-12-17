@@ -1,0 +1,28 @@
+/* Ligação de voz e vídeo, por cima de qualquer tela do sistema. */
+.lig { position: fixed; inset: 0; width: min(440px, calc(100% - 24px)); max-width: none; height: min(640px, calc(100dvh - 24px)); max-height: none; box-sizing: border-box; margin: auto; padding: 0; overflow: hidden; border: 1px solid rgba(133,216,255,.28); border-radius: 26px; color: #e7f5ff; background: #0a1b33; }
+.lig:not([open]), .lig [hidden] { display: none !important; }
+.lig::backdrop { background: rgba(2,8,18,.82); }
+.lig.is-video { width: min(1100px, calc(100% - 24px)); }
+.lig-pessoa { position: absolute; z-index: 2; inset: 15% 20px auto; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.lig-foto { display: grid; width: 128px; height: 128px; overflow: hidden; place-items: center; border-radius: 50%; background: #17385a; font-size: 50px; font-weight: 700; }
+.lig-foto img { width: 100%; height: 100%; object-fit: cover; }
+.lig h2 { margin: 10px 0 0; color: #fff; font-size: 26px; overflow-wrap: anywhere; }
+.lig p { margin: 0; color: #c8dcec; font-size: 17px; font-variant-numeric: tabular-nums; }
+.lig [data-remoto] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #040b16; }
+.lig [data-local] { position: absolute; z-index: 3; right: 14px; bottom: 112px; width: clamp(96px, 26%, 210px); max-height: 34%; border: 2px solid rgba(255,255,255,.4); border-radius: 16px; background: #040b16; object-fit: cover; }
+.lig .is-espelho { transform: scaleX(-1); }
+.lig.is-video .lig-foto { display: none; }
+.lig.is-video .lig-pessoa { inset: 14px auto auto 14px; justify-items: start; gap: 2px; padding: 8px 14px; border-radius: 14px; background: rgba(4,12,26,.72); text-align: left; }
+.lig.is-video h2 { margin: 0; font-size: 18px; }
+.lig.is-video p { font-size: 15px; }
+.lig-botoes { position: absolute; z-index: 4; right: 0; bottom: 22px; left: 0; display: flex; justify-content: center; gap: 12px; }
+.lig-botoes button { display: grid; width: 60px; height: 60px; padding: 0; place-items: center; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; color: #fff; background: rgba(23,56,90,.92); cursor: pointer; }
+.lig-botoes button:focus-visible { outline: 3px solid #5cecff; outline-offset: 3px; }
+.lig-botoes svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lig-risco { display: none; }
+.lig [data-b=mic][aria-pressed=true], .lig [data-b=tela][aria-pressed=true] { color: #04111f; background: #fff; }
+.lig [data-b=mic][aria-pressed=true] .lig-risco, .lig [data-b=camera][aria-pressed=false] .lig-risco { display: inline; }
+.lig .lig-fim { border-color: transparent; background: #d8334c; }
+.lig .lig-fim svg { transform: rotate(135deg); }
+.lig .lig-sim { border-color: transparent; color: #04111f; background: #35e58a; }
+@media (max-width: 600px) { .lig, .lig.is-video { width: 100%; height: 100dvh; border: 0; border-radius: 0; } .lig-botoes { gap: 9px; bottom: calc(26px + env(safe-area-inset-bottom)); } .lig-botoes button { width: 56px; height: 56px; } }

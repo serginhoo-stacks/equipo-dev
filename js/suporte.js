@@ -1,5 +1,5 @@
 /* Conversa com o suporte, usada no painel pessoal e no ERP. */
-const raiz = /\/ERP\//.test(window.location.pathname) ? "../" : "./";
+const raiz = /\/ERP[23]?\//.test(window.location.pathname) ? "../" : "./";
 const painel = `${raiz}painel-pessoal.html`;
 let usuarioAtual = null;
 let chamadoAtual = null;
