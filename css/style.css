@@ -3220,3 +3220,5 @@ body.erp-page--atendimento .mensagem.ia { align-self:flex-end; border:1px dashed
 .nexora-aviso { margin:12px 0 0; color:#a3b7cb; font-size:13px; line-height:1.5; }
 .nexora-aviso[hidden] { display:none; }
 .nexora-escrevendo { flex:0 0 auto; margin:0; color:#a3b7cb; font-size:14px; }
+.nexora-resumo { margin:0; padding:12px 18px; border-bottom:1px solid rgba(133,216,255,.14); color:#e7f5ff; background:rgba(92,236,255,.06); font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.nexora-resumo[hidden] { display:none; }

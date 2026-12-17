@@ -664,6 +664,8 @@ async function criarCard(chamado){
         </div>
 
 
+        <p id="resumoNexora-${chamado.id}" class="nexora-resumo" hidden></p>
+
         <div class="conversa">
 
             <div
@@ -900,6 +902,7 @@ async function carregarMensagens(
 
     area.innerHTML = "";
     const transcricao = [];
+    void carregarResumoNexora(chamadoId);
 
     /*
        PRIMEIRA MENSAGEM DO CHAMADO
@@ -1078,6 +1081,20 @@ function adicionarMensagem(
     area.scrollTop =
         area.scrollHeight;
 
+}
+
+
+/* Resumo que a Nexora deixa quando pede a ajuda da equipe. */
+function mostrarResumoNexora(chamadoId, resumo){
+    const item = document.getElementById("resumoNexora-" + chamadoId);
+    if (!item) return;
+    item.hidden = !resumo;
+    item.textContent = resumo ? "Resumo da Nexora: " + resumo : "";
+}
+async function carregarResumoNexora(chamadoId){
+    const { data, error } = await banco.from("solicitacoes_suporte").select("ia_resumo").eq("id", chamadoId).maybeSingle();
+    if (error) { console.warn("Resumo da Nexora não foi lido:", error.message); return; }
+    mostrarResumoNexora(chamadoId, data?.ia_resumo);
 }
 
 
@@ -1503,6 +1520,7 @@ function iniciarRealtime(){
                 const chamado = payload.new;
                 if (!chamado?.id) return;
                 await carregar();
+                mostrarResumoNexora(chamado.id, chamado.ia_resumo);
             }
 
         )
