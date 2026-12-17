@@ -98,7 +98,7 @@
     $("semConversas").hidden = shown.length > 0;
     $("semConversas").textContent = chats.length ? "Nenhuma conversa aqui." : team.length ? "Nenhuma conversa ainda. Comece uma com alguém da equipe." : "Convide sua equipe em Convidar equipe para começar a conversar.";
     const unread = chats.filter((chat) => chat.nao_lidas && !chat.silenciada).length;
-    document.title = `${unread ? `(${unread}) ` : ""}Chat - SmartInspect AI`;
+    document.title = `${unread ? `(${unread}) ` : ""}Chat - SmartInspect`;
   }
   let listTurn = 0;
   async function loadList() {

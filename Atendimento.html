@@ -854,8 +854,8 @@ async function usarPreset(chamadoId, tipo){
         : "";
     const saudacao = nomeCliente ? `Olá, ${nomeCliente}!` : "Olá!";
     const apresentacao = usuarioADM?.nome
-        ? `Eu sou ${usuarioADM.nome}, da equipe de atendimento do SmartInspect AI.`
-        : "Faço parte da equipe de atendimento do SmartInspect AI.";
+        ? `Eu sou ${usuarioADM.nome}, da equipe de atendimento do SmartInspect.`
+        : "Faço parte da equipe de atendimento do SmartInspect.";
 
     const mensagens = {
         inicio: `${saudacao}
@@ -867,7 +867,7 @@ ${apresentacao} Vou acompanhar seu atendimento. Para começar, você pode me con
         orientacao: "Revisei as informações do seu chamado e gostaria de orientar você sobre os próximos passos. Se alguma etapa não funcionar ou surgir uma dúvida, me avise por aqui.",
         acompanhamento: "Estou acompanhando seu atendimento. Conseguiu realizar as etapas que combinamos? Se o problema persistir, me conte o que ocorreu.",
         resolucao: "Concluí a análise e apliquei a orientação ou correção necessária. Você pode confirmar se o problema foi resolvido e se está tudo funcionando corretamente?",
-        encerramento: "Como o atendimento foi concluído, vou encerrar este chamado. Obrigado por contar com o SmartInspect AI. Se precisar de ajuda novamente, basta abrir um novo chamado."
+        encerramento: "Como o atendimento foi concluído, vou encerrar este chamado. Obrigado por contar com o SmartInspect. Se precisar de ajuda novamente, basta abrir um novo chamado."
     };
 
     const campo = document.getElementById(`resposta-${chamadoId}`);
@@ -1312,7 +1312,7 @@ async function encerrar(
     const mensagemEncerramento = [
         `Olá, ${nome}!`,
         "Seu atendimento foi encerrado.",
-        "Agradecemos por entrar em contato com o suporte do SmartInspect AI.",
+        "Agradecemos por entrar em contato com o suporte do SmartInspect.",
         "Caso precise de ajuda novamente, estaremos à disposição."
     ].join("\n");
 

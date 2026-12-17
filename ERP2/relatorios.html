@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Relatórios - SmartInspect AI</title>
+<title>Relatórios - SmartInspect</title>
 <link rel="stylesheet" href="../css/style.css">
 
     <link rel="icon" type="image/png" href="../imagens/favicon.png">
@@ -157,7 +157,7 @@
         try {
             const dados = obterDadosRelatorio();
             $("previewRelatorio").innerHTML = `
-                <h2>SmartInspect AI</h2>
+                <h2>SmartInspect</h2>
                 <h3>RELATÓRIO TÉCNICO DE INSPEÇÃO</h3>
                 <hr>
                 <p><strong>Número:</strong> ${esc(dados.numero)}</p>
@@ -185,7 +185,7 @@
         const pdf = new jsPDF();
         let y = 20;
 
-        pdf.setFontSize(18); pdf.text("SmartInspect AI", 20, y); y += 15;
+        pdf.setFontSize(18); pdf.text("SmartInspect", 20, y); y += 15;
         pdf.setFontSize(14); pdf.text("RELATÓRIO TÉCNICO DE INSPEÇÃO", 20, y); y += 15;
         pdf.setFontSize(11);
 
