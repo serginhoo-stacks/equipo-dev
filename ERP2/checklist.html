@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Listas do que conferir e fazer, com responsável e prazo.">
+<title>Checklist - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="stylesheet" href="../css/plano.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--checklist">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <header class="g-topo">
+    <div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17M11 6h10M11 12h10M11 18h10"></path></svg></span><div><h1>Checklist</h1><p>Listas do que conferir e fazer, com responsável e prazo.</p></div></div>
+  </header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="telas" hidden>
+    <div id="numeros" class="g-numeros"></div>
+    <div class="g-filtros">
+      <label class="g-cresce">Buscar<input id="busca" type="search" maxlength="100" placeholder="Nome da lista ou item"></label>
+      <label>Obra<select id="filtroObra"></select></label>
+      <label>Situação<select id="filtroSituacao"><option value="">Todas</option><option value="aberto">Abertas</option><option value="meu">Com itens meus</option><option value="atrasado">Com atraso</option><option value="pronto">Prontas</option></select></label>
+      <button id="novaLista" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo checklist</button>
+    </div>
+    <div id="listas"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<dialog id="novaDialog" class="g-dialogo" aria-labelledby="novaTitulo"><form id="novaForm">
+  <h2 id="novaTitulo">Novo checklist</h2>
+  <div class="g-campos">
+    <label class="g-largo">Modelo<select name="modelo"></select></label>
+    <label>Nome da lista<input name="titulo" minlength="2" maxlength="120" required></label>
+    <label>Obra<select name="obra_id"></select></label>
+    <label class="g-largo">Itens, um em cada linha<textarea name="itens" maxlength="20000" rows="9"></textarea></label>
+    <p class="g-nota g-largo" style="margin:0">Os modelos são um ponto de partida. Mude os itens conforme a sua obra.</p>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Criar</button></div>
+</form></dialog>
+<dialog id="itemDialog" class="g-dialogo" aria-labelledby="itemTitulo"><form id="itemForm">
+  <h2 id="itemTitulo">Editar item</h2>
+  <div class="g-campos">
+    <label class="g-largo">Item<input name="texto" maxlength="300" required></label>
+    <label>Responsável<select name="responsavel_id"></select></label>
+    <label>Prazo<input name="prazo" type="date" min="2000-01-01" max="2100-12-31"></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/checklist.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Acompanhe cada cliente, do primeiro contato até o contrato.">
+<title>Clientes - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--clientes">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <header class="g-topo">
+    <div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4zM8 4v16M14 11.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM11 16a3 3 0 0 1 6 0"></path></svg></span><div><h1>Clientes</h1><p>Acompanhe cada cliente, do primeiro contato até o contrato.</p></div></div>
+  </header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="telas" hidden>
+    <div id="numeros" class="g-numeros"></div>
+    <div class="g-filtros">
+      <label class="g-cresce">Buscar<input id="busca" type="search" maxlength="100" placeholder="Nome, serviço, telefone ou responsável"></label>
+      <label class="g-marcar g-marcar--linha"><input id="soHoje" type="checkbox">Só para falar hoje</label>
+      <button id="novoCliente" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo cliente</button>
+    </div>
+    <div id="etapas" class="g-etapas"></div>
+    <p class="g-nota">Guarde só o que for preciso para atender o cliente. Não escreva senhas, documentos nem dados de saúde.</p>
+    </div>
+  </div>
+</div>
+</main>
+
+<dialog id="clienteDialog" class="g-dialogo" aria-labelledby="clienteTitulo"><form id="clienteForm">
+  <h2 id="clienteTitulo">Novo cliente</h2>
+  <div class="g-campos">
+    <label class="g-largo">Nome<input name="nome" maxlength="160" pattern=".*\S.*" autocomplete="off" required></label>
+    <label>Telefone<input name="telefone" type="tel" maxlength="30" autocomplete="off" placeholder="(00) 00000-0000"></label>
+    <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="off"></label>
+    <label class="g-largo">O que o cliente precisa<input name="servico" maxlength="160" placeholder="Ex.: laudo, reforma, projeto estrutural"></label>
+    <label>Valor estimado (R$)<input name="valor_estimado" inputmode="decimal" maxlength="18" placeholder="0,00"></label>
+    <label>Etapa<select name="etapa"></select></label>
+    <label>Como chegou<select name="origem"></select></label>
+    <label>Quem atende<input name="responsavel" maxlength="120" autocomplete="off"></label>
+    <label>Próximo contato<input name="proximo_contato" type="date" min="2000-01-01" max="2100-12-31"></label>
+    <label>Obra ligada a este cliente<select name="obra_id"></select></label>
+    <label class="g-largo">Observação<textarea name="observacao" maxlength="2000"></textarea></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<dialog id="historicoDialog" class="g-dialogo" aria-labelledby="historicoTitulo"><form id="historicoForm">
+  <h2 id="historicoTitulo">Histórico</h2>
+  <div class="g-campos">
+    <p id="historicoDados" class="g-nota g-largo" style="margin:0"></p>
+    <ul id="historicoLista" class="g-historico g-largo" tabindex="0" aria-label="Contatos registrados"></ul>
+    <label>Tipo de contato<select name="tipo"></select></label>
+    <label>Próximo contato<input name="proximo_contato" type="date" min="2000-01-01" max="2100-12-31"></label>
+    <label class="g-largo">O que foi conversado<textarea name="texto" maxlength="2000" required></textarea></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Registrar contato</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/clientes.js"></script>
+</body>
+</html>

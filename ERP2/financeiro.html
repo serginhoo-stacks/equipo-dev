@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Contas a pagar e a receber, orçamento das obras e resultado da empresa.">
+<title>Financeiro - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--financeiro">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <header class="g-topo">
+    <div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a3 3 0 0 0 3 3h15V9H5a2 2 0 0 1-2-2Z"></path><path d="M17 14.500h.01"></path></svg></span><div><h1>Financeiro</h1><p>Contas a pagar e a receber, orçamento das obras e resultado da empresa.</p></div></div>
+  </header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="telas" hidden>
+    <div class="g-filtros"><label class="g-cresce">Obra<select id="filtroObra"></select></label><button id="novoLancamento" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo lançamento</button></div>
+    <div id="abas" class="g-abas" role="tablist" aria-label="Partes do financeiro">
+      <button id="abaGeral" type="button" role="tab" aria-controls="telaGeral" aria-selected="true">Visão geral</button>
+      <button id="abaLancamentos" type="button" role="tab" aria-controls="telaLancamentos" aria-selected="false" tabindex="-1">Lançamentos</button>
+      <button id="abaOrcamento" type="button" role="tab" aria-controls="telaOrcamento" aria-selected="false" tabindex="-1">Orçamento</button>
+      <button id="abaResultado" type="button" role="tab" aria-controls="telaResultado" aria-selected="false" tabindex="-1">Resultado</button>
+      <button id="abaContas" type="button" role="tab" aria-controls="telaContas" aria-selected="false" tabindex="-1">Contas</button>
+    </div>
+    <section id="telaGeral" role="tabpanel" aria-labelledby="abaGeral">
+      <div id="numeros" class="g-numeros"></div>
+      <div class="g-dupla">
+        <section class="card g-cartao"><h2>Previsto e já gasto</h2><div id="graficoOrcamento"></div></section>
+        <section class="card g-cartao"><h2>Entradas e saídas por mês</h2><div id="graficoMeses"></div></section>
+      </div>
+      <section class="card g-cartao"><h2>Próximos vencimentos</h2><div id="proximos"></div></section>
+    </section>
+    <section id="telaLancamentos" role="tabpanel" aria-labelledby="abaLancamentos" hidden>
+      <div class="g-filtros">
+        <label class="g-cresce">Buscar<input id="filtroTexto" type="search" maxlength="100" placeholder="Descrição, cliente, fornecedor ou nota"></label>
+        <label>Tipo<select id="filtroTipo"><option value="">Todos</option><option value="receita">Entradas</option><option value="despesa">Saídas</option></select></label>
+        <label>Situação<select id="filtroSituacao"><option value="">Todas</option><option value="aberto">Em aberto</option><option value="vencido">Vencidos</option><option value="pago">Pagos e recebidos</option></select></label>
+        <label>Mês<input id="filtroMes" type="month"></label>
+        <button id="baixarLancamentos" class="g-botao" type="button">Baixar planilha</button>
+      </div>
+      <section class="card g-cartao"><p id="lancamentosResumo" class="g-nota" style="margin:0 0 12px"></p><div id="lancamentosLista"></div></section>
+    </section>
+    <section id="telaOrcamento" role="tabpanel" aria-labelledby="abaOrcamento" hidden>
+      <div class="g-cartao-topo"><p class="g-nota" style="margin:0">Escolha uma obra acima para ver por categoria.</p><span class="g-acoes"><a class="g-botao" href="fornecedores.html">Buscar preços</a><button id="novoItem" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo item</button></span></div>
+      <div id="orcamentoConteudo"></div>
+    </section>
+    <section id="telaResultado" role="tabpanel" aria-labelledby="abaResultado" hidden>
+      <div class="g-filtros">
+        <label>Período<select id="periodo"><option value="mes">Este mês</option><option value="passado">Mês passado</option><option value="ano">Este ano</option><option value="livre">Escolher datas</option></select></label>
+        <span id="campoDatas" class="g-filtros g-cresce" style="margin:0" hidden><label>De<input id="de" type="date"></label><label>Até<input id="ate" type="date"></label></span>
+        <button id="baixarResultado" class="g-botao" type="button">Baixar planilha</button>
+      </div>
+      <section class="card g-cartao"><div id="resultadoConteudo"></div></section>
+    </section>
+    <section id="telaContas" role="tabpanel" aria-labelledby="abaContas" hidden>
+      <section class="card g-cartao"><div class="g-cartao-topo"><h2>Contas da empresa</h2><button id="novaConta" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nova conta</button></div><div id="contasLista"></div><p class="g-nota">Use só o nome da conta, como "Banco da empresa". Não escreva número de conta, de cartão nem senha.</p></section>
+    </section>
+    </div>
+  </div>
+</div>
+</main>
+
+<dialog id="lancamentoDialog" class="g-dialogo" aria-labelledby="lancamentoTitulo"><form id="lancamentoForm">
+  <h2 id="lancamentoTitulo">Novo lançamento</h2>
+  <div class="g-campos">
+    <fieldset class="g-opcoes g-largo"><legend class="g-leitor">Tipo</legend><label><input type="radio" name="tipo" value="despesa" checked>Saída</label><label><input type="radio" name="tipo" value="receita">Entrada</label></fieldset>
+    <label class="g-largo">Descrição<input name="descricao" maxlength="160" pattern=".*\S.*" required placeholder="Ex.: 50 sacos de cimento"></label>
+    <label>Valor (R$)<input name="valor" inputmode="decimal" maxlength="18" autocomplete="off" required placeholder="0,00"></label>
+    <label>Categoria<select name="categoria" required></select></label>
+    <label>Vencimento<input name="vencimento" type="date" min="2000-01-01" max="2100-12-31" required></label>
+    <label>Obra<select name="obra_id"></select></label>
+    <label><span id="rotuloPessoa">De quem comprou</span><input name="pessoa" maxlength="160" autocomplete="off"></label>
+    <label>Conta usada<select name="conta_id"></select></label>
+    <label>Forma de pagamento<select name="forma_pagamento"></select></label>
+    <label>Nota fiscal ou recibo<input name="documento" maxlength="60" autocomplete="off"></label>
+    <label class="g-marcar"><input type="checkbox" name="pago"><span id="rotuloPago">Já foi pago</span></label>
+    <label id="campoPagoEm" hidden>Data do pagamento<input name="pago_em" type="date" min="2000-01-01" max="2100-12-31"></label>
+    <label id="campoRepetir" class="g-largo">Repetição<select name="repetir"><option value="">Uma vez só</option><option value="parcelar">Parcelar o valor</option><option value="mensal">Repetir todo mês</option></select></label>
+    <label id="campoVezes" class="g-largo" hidden>Quantas vezes<input name="vezes" type="number" min="2" max="120" step="1" value="2"><small id="notaRepetir"></small></label>
+    <label class="g-largo">Observação<textarea name="observacao" maxlength="1000"></textarea></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<dialog id="itemDialog" class="g-dialogo" aria-labelledby="itemTitulo"><form id="itemForm">
+  <h2 id="itemTitulo">Novo item do orçamento</h2>
+  <div class="g-campos">
+    <label class="g-largo">Obra<select name="obra_id" required></select></label>
+    <label class="g-largo">O que será usado<input name="descricao" maxlength="160" pattern=".*\S.*" required placeholder="Ex.: Cimento CP II"></label>
+    <label>Categoria<select name="categoria" required></select></label>
+    <label>Unidade<select name="unidade" required></select></label>
+    <label>Quantidade<input name="quantidade" inputmode="decimal" maxlength="14" required></label>
+    <label>Preço de cada unidade (R$)<input name="valor_unitario" inputmode="decimal" maxlength="18" required placeholder="0,00"></label>
+    <label class="g-largo">Fornecedor<input name="fornecedor" maxlength="160" autocomplete="off"></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<dialog id="contaDialog" class="g-dialogo" aria-labelledby="contaTitulo"><form id="contaForm">
+  <h2 id="contaTitulo">Nova conta</h2>
+  <div class="g-campos">
+    <label class="g-largo">Nome<input name="nome" maxlength="80" pattern=".*\S.*" required placeholder="Ex.: Caixa da obra"></label>
+    <label class="g-largo">Saldo inicial (R$)<input name="saldo_inicial" inputmode="decimal" maxlength="18" placeholder="0,00"><small>Quanto havia na conta antes do primeiro lançamento.</small></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/financeiro.js"></script>
+</body>
+</html>

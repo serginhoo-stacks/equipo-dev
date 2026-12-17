@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="O que aconteceu na obra em cada dia, com equipe, clima, ocorrências e fotos.">
+<title>Registros da obra - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="stylesheet" href="../css/plano.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--registros">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <header class="g-topo">
+    <div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 3v18M12 8h4M12 12h4"></path></svg></span><div><h1>Registros da obra</h1><p>O que aconteceu na obra em cada dia, com equipe, clima, ocorrências e fotos.</p></div></div>
+  </header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="telas" hidden>
+    <div class="g-filtros">
+      <label class="g-cresce">Buscar<input id="busca" type="search" maxlength="100" placeholder="Palavra do registro"></label>
+      <label>Obra<select id="filtroObra"></select></label>
+      <label>De<input id="filtroDe" type="date"></label>
+      <label>Até<input id="filtroAte" type="date"></label>
+      <button id="imprimir" class="g-botao" type="button">Imprimir ou PDF</button>
+      <button id="novoRegistro" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo registro</button>
+    </div>
+    <ul id="lista" class="r-lista"></ul>
+    <div id="vazio"></div>
+    <button id="mais" class="g-botao r-mais" type="button" hidden>Ver mais antigos</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<dialog id="registroDialog" class="g-dialogo" aria-labelledby="registroTitulo"><form id="registroForm">
+  <h2 id="registroTitulo">Novo registro</h2>
+  <div class="g-campos">
+    <label>Obra<select name="obra_id" required></select></label>
+    <label>Data<input name="data" type="date" min="2000-01-01" required></label>
+    <label>Clima<select name="clima"></select></label>
+    <label>Pessoas na obra<input name="pessoas" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <label class="g-largo">O que foi feito<textarea name="texto" minlength="3" maxlength="5000" rows="5" required></textarea></label>
+    <label class="g-largo">Ocorrências, se houver<textarea name="ocorrencias" maxlength="3000" rows="3" placeholder="Acidente, atraso, falta de material, visita"></textarea></label>
+    <div class="g-largo"><button id="escolherFotos" class="g-botao" type="button">Adicionar fotos</button><input id="arquivosFotos" type="file" accept="image/*" multiple hidden><div id="registroFotos" class="r-fotos r-fotos--novas"></div></div>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/arquivos.js"></script>
+<script src="../js/registros.js"></script>
+</body>
+</html>

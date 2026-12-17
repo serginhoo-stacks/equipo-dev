@@ -1,0 +1,226 @@
+ <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulte os imóveis cadastrados no SmartInspect AI.">
+    <title>Imóveis - SmartInspect AI</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--imoveis">
+    <div class="menu-container"></div>
+
+    <main class="content erp-ui-shell">
+        <header class="erp-ui-page-heading">
+            <div class="erp-ui-title-lockup">
+                <span class="erp-ui-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"></path></svg>
+                </span>
+                <div>
+                    <p class="erp-ui-page-kicker">PORTFÓLIO IMOBILIÁRIO</p>
+                    <h1>Imóveis</h1>
+                    <p class="erp-ui-page-lead">Consulte os imóveis cadastrados e suas informações principais.</p>
+                </div>
+            </div>
+            <button id="btnNovoImovel" class="erp-ui-button erp-ui-button--primary" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                <span>Novo imóvel</span>
+            </button>
+        </header>
+
+        <p id="imoveisFeedback" class="erp-ui-feedback" role="status" aria-live="polite"></p>
+        <section id="listaImoveis" class="erp-property-grid" aria-label="Imóveis cadastrados" aria-live="polite">
+            <p class="erp-ui-empty-state">Carregando imóveis…</p>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/sidebar.js"></script>
+
+    <script>
+        "use strict";
+
+        const listaImoveis = document.getElementById("listaImoveis");
+        const feedbackImoveis = document.getElementById("imoveisFeedback");
+
+        function criarElemento(tag, className, texto) {
+            const elemento = document.createElement(tag);
+            if (className) elemento.className = className;
+            if (texto !== undefined) elemento.textContent = texto;
+            return elemento;
+        }
+
+        function criarIcone(tipo) {
+            const desenhos = {
+                imovel: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"></path>',
+                obra: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h4v4"></path>',
+                tipo: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 10h18M10 21V10"></path>',
+                local: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle>',
+                cliente: '<path d="M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path>',
+                observacao: '<path d="M4 4h16v13H8l-4 4z"></path><path d="M8 9h8M8 13h5"></path>',
+                excluir: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"></path>',
+                semFoto: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path>'
+            };
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("aria-hidden", "true");
+            svg.innerHTML = desenhos[tipo] || "";
+            return svg;
+        }
+
+        function mostrarFeedback(texto, tipo = "") {
+            feedbackImoveis.textContent = texto;
+            feedbackImoveis.className = `erp-ui-feedback ${tipo}`.trim();
+        }
+
+        function mostrarEstado(texto) {
+            listaImoveis.replaceChildren(criarElemento("p", "erp-ui-empty-state", texto));
+        }
+
+        function criarCampo(tipo, rotulo, valor) {
+            const campo = document.createElement("div");
+            const titulo = document.createElement("dt");
+            titulo.append(criarIcone(tipo), document.createTextNode(rotulo));
+            campo.append(titulo, criarElemento("dd", "", valor || "Não informado"));
+            return campo;
+        }
+
+        function urlDeFoto(valor) {
+            if (!valor) return "";
+            try {
+                const url = new URL(String(valor), window.location.href);
+                return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+            } catch {
+                return "";
+            }
+        }
+
+        function criarCardImovel(imovel) {
+            const card = criarElemento("article", "card erp-property-card");
+            const midia = criarElemento("div", "erp-property-media");
+            const url = urlDeFoto(imovel.foto);
+
+            if (url) {
+                const imagem = document.createElement("img");
+                imagem.className = "erp-property-photo";
+                imagem.src = url;
+                const marca = "/object/public/imoveis/";
+                if (url.includes(marca)) {
+                    // Link temporário: continua funcionando se o bucket virar privado.
+                    const caminho = decodeURIComponent(url.split(marca)[1].split("?")[0]);
+                    window.banco.storage.from("imoveis").createSignedUrl(caminho, 3600).then(({ data }) => { if (data?.signedUrl) imagem.src = data.signedUrl; });
+                }
+                imagem.alt = imovel.nome ? `Foto do imóvel ${imovel.nome}` : "Foto do imóvel";
+                imagem.loading = "lazy";
+                imagem.addEventListener("error", () => {
+                    midia.replaceChildren(criarPlaceHolderFoto());
+                }, { once: true });
+                midia.append(imagem);
+            } else {
+                midia.append(criarPlaceHolderFoto());
+            }
+
+            const conteudo = criarElemento("div", "erp-property-content");
+            const cabecalho = criarElemento("div", "erp-property-heading");
+            cabecalho.append(
+                criarElemento("h2", "", imovel.nome || "Imóvel sem nome"),
+                criarElemento("span", "erp-ui-status", imovel.status || "Sem status")
+            );
+
+            const detalhes = document.createElement("dl");
+            detalhes.className = "erp-property-data";
+            detalhes.append(
+                criarCampo("obra", "Obra", imovel.obra_nome || "Sem obra vinculada"),
+                criarCampo("tipo", "Tipo", imovel.tipo),
+                criarCampo("local", "Endereço", imovel.endereco),
+                criarCampo("cliente", "Cliente", imovel.cliente)
+            );
+
+            conteudo.append(cabecalho, detalhes);
+            if (imovel.observacao) {
+                const observacao = criarElemento("p", "erp-property-observation");
+                observacao.append(criarIcone("observacao"), document.createTextNode(imovel.observacao));
+                conteudo.append(observacao);
+            }
+
+            const acoes = criarElemento("div", "erp-ui-card-actions");
+            const excluir = criarElemento("button", "erp-ui-button erp-ui-button--danger");
+            excluir.type = "button";
+            excluir.dataset.action = "excluir";
+            excluir.dataset.id = String(imovel.id);
+            excluir.append(criarIcone("excluir"), document.createTextNode("Excluir"));
+            acoes.append(excluir);
+            conteudo.append(acoes);
+            card.append(midia, conteudo);
+            return card;
+        }
+
+        function criarPlaceHolderFoto() {
+            const placeholder = criarElemento("div", "erp-property-photo-placeholder");
+            placeholder.append(criarIcone("semFoto"), criarElemento("span", "", "Sem foto cadastrada"));
+            return placeholder;
+        }
+
+        async function carregarImoveis() {
+            mostrarEstado("Carregando imóveis…");
+            mostrarFeedback("");
+            try {
+                const cliente = window.banco;
+                if (!cliente?.from) throw new Error("Cliente Supabase indisponível.");
+
+                const { data, error } = await cliente
+                    .from("imoveis")
+                    .select("id, nome, tipo, endereco, cliente, status, observacao, foto, obra_id, obra_id_num")
+                    .eq("empresa_id", window.smartInspectCompanyId)
+                    .order("id", { ascending: false });
+                if (error) throw error;
+
+                const { data: obras, error: erroObras } = await cliente.from("obras").select("id, nome").eq("empresa_id", window.smartInspectCompanyId);
+                if (erroObras) throw erroObras;
+                const nomes = new Map((obras || []).map((obra) => [String(obra.id), obra.nome]));
+                (data || []).forEach((imovel) => { imovel.obra_nome = nomes.get(String(imovel.obra_id || imovel.obra_id_num)); });
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    mostrarEstado("Nenhum imóvel cadastrado ainda.");
+                    return;
+                }
+                listaImoveis.replaceChildren(...data.map(criarCardImovel));
+            } catch (erro) {
+                console.error("Erro ao carregar imóveis:", erro);
+                mostrarEstado("Não foi possível carregar os imóveis.");
+                mostrarFeedback("Confira sua conexão e tente atualizar a página.", "is-error");
+            }
+        }
+
+        document.getElementById("btnNovoImovel").addEventListener("click", () => {
+            window.location.href = "novo_imovel.html";
+        });
+
+        listaImoveis.addEventListener("click", async (evento) => {
+            const botao = evento.target.closest('button[data-action="excluir"]');
+            if (!botao || !listaImoveis.contains(botao)) return;
+            const id = botao.dataset.id;
+            if (!(await (window.SmartInspectEfeitos?.segurar || window.confirm)("O imóvel será excluído. Não dá para desfazer.", "excluir"))) return;
+
+            botao.disabled = true;
+            try {
+                const { data: feitos, error } = await window.banco.from("imoveis").delete().eq("id", id).select("id");
+                if (error) throw error;
+                if (!feitos?.length) throw new Error("SEM_PERMISSAO");
+                await carregarImoveis();
+                mostrarFeedback("Imóvel excluído com sucesso.", "is-success");
+            } catch (erro) {
+                console.error("Erro ao excluir imóvel:", erro);
+                botao.disabled = false;
+                mostrarFeedback(erro.message === "SEM_PERMISSAO" ? "Seu cargo não permite excluir." : "Não foi possível excluir o imóvel. Tente novamente.", "is-error");
+            }
+        });
+
+        carregarImoveis();
+    </script>
+</body>
+</html>

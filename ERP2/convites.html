@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Convide e gerencie o acesso da equipe SmartInspect AI.">
+  <title>Convidar equipe - SmartInspect AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--convites">
+  <div class="menu-container"></div>
+
+  <main class="content erp-invites-shell">
+    <header class="erp-invites-heading">
+      <div class="erp-invites-title-lockup">
+        <span class="erp-invites-icon-tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"></path></svg>
+        </span>
+        <div>
+          <p class="eyebrow">EQUIPE E ACESSO</p>
+          <h1>Convidar equipe</h1>
+          <p>Envie convites para as pessoas que devem acessar esta empresa.</p>
+        </div>
+      </div>
+      <a class="erp-invites-back" href="equipe.html" data-company-context>Ver equipe</a>
+    </header>
+
+    <p id="pageMessage" class="page-message" role="status" aria-live="polite"></p>
+
+    <section class="card erp-invites-card">
+      <div class="erp-invites-section-heading">
+        <span class="erp-invites-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6M20 3v6M23 6h-6"></path></svg></span>
+        <div><p class="eyebrow">NOVO ACESSO</p><h2>Enviar convite</h2><p>Use o mesmo e-mail que a pessoa usará para entrar no SmartInspect.</p></div>
+      </div>
+      <p id="erpInviteAccessNote" class="erp-invites-note">Verificando suas permissões...</p>
+      <form id="erpInviteForm" class="erp-invites-form">
+        <label for="erpInviteEmail">E-mail da pessoa<input id="erpInviteEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br" aria-describedby="erpInviteUso" required></label>
+        <p id="erpInviteUso" class="nota-dados">O e-mail serve só para enviar o convite.</p>
+        <button class="erp-invites-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"></path><path d="m11 12 10-9"></path></svg>Enviar convite</button>
+      </form>
+      <p id="erpInviteStatus" class="erp-invites-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card erp-invites-card">
+      <div class="erp-invites-section-heading">
+        <span class="erp-invites-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg></span>
+        <div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Convites enviados</h2><p>Consulte o status dos convites desta empresa.</p></div>
+      </div>
+      <div id="erpInviteList" class="erp-invites-list"><p class="invite-empty">Carregando convites...</p></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/convites-empresa.js"></script>
+</body>
+</html>

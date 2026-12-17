@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Quantidade de material, contas do dia e troca de medidas.">
+<title>Calculadora - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="stylesheet" href="../css/plano.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--calculadora">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <header class="g-topo">
+    <div><span class="g-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h12v20H6zM9 6h6v3H9zM9 13h.01M12 13h.01M15 13h.01M9 17h.01M12 17h.01M15 17h.01"></path></svg></span><div><h1>Calculadora</h1><p>Quantidade de material, contas do dia e troca de medidas.</p></div></div>
+  </header>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="abas" class="g-abas" role="tablist" aria-label="Partes da calculadora">
+      <button id="abaMaterial" type="button" role="tab" aria-controls="telaMaterial" aria-selected="true">Material da obra</button>
+      <button id="abaConta" type="button" role="tab" aria-controls="telaConta" aria-selected="false" tabindex="-1">Conta comum</button>
+      <button id="abaMedidas" type="button" role="tab" aria-controls="telaMedidas" aria-selected="false" tabindex="-1">Trocar medidas</button>
+    </div>
+    <section id="telaMaterial" role="tabpanel" aria-labelledby="abaMaterial">
+      <div class="g-dupla">
+        <section class="card g-cartao"><div class="g-form"><label class="c-servico">O que você vai fazer<select id="servico"></select></label><form id="servicoForm" class="c-campos"></form></div></section>
+        <section class="card g-cartao"><div class="g-cartao-topo"><h2>Você vai precisar de</h2><button id="copiar" class="g-botao" type="button">Copiar</button></div><div id="servicoResultado" role="status" aria-live="polite"></div><p id="servicoNota" class="g-nota"></p><p class="g-nota">As quantidades são uma estimativa para a compra. Elas não substituem o projeto.</p></section>
+      </div>
+    </section>
+    <section id="telaConta" role="tabpanel" aria-labelledby="abaConta" hidden>
+      <div class="g-dupla">
+        <section class="card g-cartao c-conta"><div class="g-form"><label>Conta<input id="conta" inputmode="decimal" maxlength="80" autocomplete="off" placeholder="0"></label></div><p id="contaResultado" role="status" aria-live="polite"></p><div id="teclas" class="c-teclas"><button type="button" value="C" class="c-sinal" aria-label="Limpar">C</button><button type="button" value="(" class="c-sinal" aria-label="Abrir parêntese">(</button><button type="button" value=")" class="c-sinal" aria-label="Fechar parêntese">)</button><button type="button" value="÷" class="c-sinal" aria-label="Dividir">÷</button><button type="button" value="7">7</button><button type="button" value="8">8</button><button type="button" value="9">9</button><button type="button" value="×" class="c-sinal" aria-label="Multiplicar">×</button><button type="button" value="4">4</button><button type="button" value="5">5</button><button type="button" value="6">6</button><button type="button" value="−" class="c-sinal" aria-label="Menos">−</button><button type="button" value="1">1</button><button type="button" value="2">2</button><button type="button" value="3">3</button><button type="button" value="+" class="c-sinal" aria-label="Mais">+</button><button type="button" value="0">0</button><button type="button" value="," aria-label="Vírgula">,</button><button type="button" value="%" class="c-sinal" aria-label="Por cento">%</button><button type="button" value="&lt;" class="c-sinal" aria-label="Apagar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12v14H9l-6-7 6-7ZM12 9l6 6M18 9l-6 6"></path></svg></button><button type="button" value="=" class="c-igual" aria-label="Igual">=</button></div></section>
+        <section class="card g-cartao"><h2>Últimas contas</h2><ul id="contaAnteriores" class="c-anteriores"></ul><p class="g-nota">Elas somem quando você sai da página.</p></section>
+      </div>
+    </section>
+    <section id="telaMedidas" role="tabpanel" aria-labelledby="abaMedidas" hidden>
+      <section class="card g-cartao"><div class="g-form c-campos"><label>Tipo de medida<select id="medidaTipo"></select></label><label>Valor<input id="medidaValor" inputmode="decimal" maxlength="15" autocomplete="off" value="1"></label><label>De<select id="medidaDe"></select></label><label>Para<select id="medidaPara"></select></label></div><p id="medidaResultado" class="c-medida" role="status" aria-live="polite"></p></section>
+    </section>
+  </div>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/calculadora.js"></script>
+</body>
+</html>

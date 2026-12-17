@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Converse com a equipe por texto, áudio, foto, vídeo, arquivo e ligação.">
+<title>Chat - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/gestao.css">
+<link rel="stylesheet" href="../css/plano.css">
+<link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--chat">
+<div class="menu-container"></div>
+
+<main class="content">
+<div class="g-tela">
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="conteudo" hidden>
+    <div id="chat" class="z-chat" hidden>
+      <section class="z-lista" aria-label="Conversas">
+        <header><h1>Chat</h1><button id="novaConversa" class="g-botao g-botao--forte" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nova conversa</button></header>
+        <input id="buscaConversa" type="search" maxlength="60" placeholder="Buscar conversa" aria-label="Buscar conversa">
+        <div id="filtros" class="z-filtros" role="group" aria-label="Mostrar"><button type="button" value="todas" aria-pressed="true">Todas</button><button type="button" value="naolidas" aria-pressed="false">Não lidas</button><button type="button" value="grupos" aria-pressed="false">Grupos</button><button type="button" value="arquivadas" aria-pressed="false">Arquivadas</button></div>
+        <ul id="conversas"></ul>
+        <p id="semConversas" class="g-nota" hidden></p>
+      </section>
+      <section class="z-conversa" aria-label="Conversa aberta">
+        <p id="semConversa" class="z-vazio">Escolha uma conversa para ler e responder.</p>
+        <div id="painel" class="z-painel" hidden>
+          <header id="cabeca" class="z-cabeca"></header>
+          <ul id="mensagens" class="z-mensagens" tabindex="0" aria-label="Mensagens"></ul>
+          <button id="descer" type="button" class="z-icone z-descer" aria-label="Ir para o fim" title="Ir para o fim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <div id="contexto" class="z-contexto" hidden></div>
+          <form id="escrever" class="z-escrever">
+            <div id="campos">
+              <button id="emoji" type="button" class="z-icone " aria-label="Emojis" title="Emojis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.500 14.500a4.500 4.500 0 0 0 7 0M9 10h.01M15 10h.01"></path></svg></button>
+              <button id="anexar" type="button" class="z-icone " aria-label="Anexar" title="Anexar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 11-8.500 8.500a5 5 0 0 1-7-7L13 4a3.500 3.500 0 0 1 5 5l-8.500 8.500a2 2 0 0 1-3-3L14 7"></path></svg></button>
+              <textarea id="texto" rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
+              <button id="gravar" type="button" class="z-icone z-forte" aria-label="Gravar áudio" title="Gravar áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+              <button id="enviar" type="submit" class="z-icone z-forte" aria-label="Enviar" title="Enviar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.500-6.500L4 12Z"></path></svg></button>
+            </div>
+            <div id="gravando" class="z-gravando" hidden>
+              <button id="cancelarAudio" type="button" class="z-icone " aria-label="Apagar gravação" title="Apagar gravação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+              <i aria-hidden="true"></i><span id="tempoGravacao" role="timer">0:00</span>
+              <button id="pausarAudio" type="button" class="z-icone " aria-label="Pausar gravação" title="Pausar gravação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg></button>
+              <button id="enviarAudio" type="button" class="z-icone z-forte" aria-label="Enviar áudio" title="Enviar áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.500-6.500L4 12Z"></path></svg></button>
+            </div>
+          </form>
+          <p id="semEscrever" class="z-vazio" hidden>Esta pessoa não está mais na empresa.</p>
+          <input id="pegarMidia" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
+          <input id="pegarCamera" type="file" accept="image/*" capture="environment" hidden>
+          <input id="pegarArquivo" type="file" multiple hidden>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</main>
+
+<dialog id="novaDialog" class="g-dialogo" aria-labelledby="novaTitulo">
+  <h2 id="novaTitulo">Nova conversa</h2>
+  <button id="novoGrupo" class="g-botao z-grupo-botao" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M18 8v6M15 11h6"></path></svg>Novo grupo</button>
+  <div id="pessoasEquipe" class="z-escolhas"></div>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Fechar</button></div>
+</dialog>
+<dialog id="grupoDialog" class="g-dialogo" aria-labelledby="grupoTitulo"><form id="grupoForm">
+  <h2 id="grupoTitulo">Novo grupo</h2>
+  <div class="g-campos">
+    <label class="g-largo">Nome do grupo<input name="nome" minlength="2" maxlength="80" autocomplete="off" required></label>
+    <div id="grupoPessoas" class="z-escolhas g-largo" role="group" aria-label="Pessoas do grupo"></div>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Criar grupo</button></div>
+</form></dialog>
+<dialog id="adicionarDialog" class="g-dialogo" aria-labelledby="adicionarTitulo"><form id="adicionarForm">
+  <h2 id="adicionarTitulo">Editar grupo</h2>
+  <div class="g-campos">
+    <label class="g-largo">Nome do grupo<input name="nome" minlength="2" maxlength="80" autocomplete="off" required></label>
+    <p class="g-nota g-largo" style="margin:0">Adicionar pessoas. Quem entra agora não vê as mensagens antigas.</p>
+    <div id="adicionarPessoas" class="z-escolhas g-largo" role="group" aria-label="Adicionar pessoas"></div>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Salvar</button></div>
+</form></dialog>
+<dialog id="encaminharDialog" class="g-dialogo" aria-labelledby="encaminharTitulo"><form id="encaminharForm">
+  <h2 id="encaminharTitulo">Encaminhar para</h2>
+  <div class="g-campos">
+    <div id="encaminharLista" class="z-escolhas g-largo" role="group" aria-label="Conversas"></div>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Encaminhar</button></div>
+</form></dialog>
+<dialog id="anexosDialog" class="g-dialogo" aria-labelledby="anexosTitulo"><form id="anexosForm">
+  <h2 id="anexosTitulo">Enviar arquivos</h2>
+  <div class="g-campos">
+    <div id="anexosLista" class="z-anexos g-largo"></div>
+    <label class="g-largo">Legenda<input name="legenda" maxlength="1000" autocomplete="off"></label>
+  </div>
+  <p class="g-erro" role="alert"></p>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Cancelar</button><button class="g-botao g-botao--forte" type="submit">Enviar</button></div>
+</form></dialog>
+<dialog id="dadosDialog" class="g-dialogo" aria-labelledby="dadosTitulo">
+  <h2 id="dadosTitulo">Dados</h2>
+  <p id="dadosTexto" class="g-nota"></p>
+  <ul id="dadosPessoas" class="z-pessoas"></ul>
+  <h3>Fotos, vídeos e arquivos</h3>
+  <div id="dadosMidia"></div>
+  <div class="g-rodape"><button id="editarGrupo" class="g-botao g-botao--forte" type="button">Editar grupo</button><button class="g-botao" type="button" data-fechar>Fechar</button></div>
+</dialog>
+<dialog id="pessoasDialog" class="g-dialogo" aria-labelledby="pessoasTitulo">
+  <h2 id="pessoasTitulo">Pessoas</h2>
+  <ul id="pessoasLista" class="z-pessoas"></ul>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Fechar</button></div>
+</dialog>
+<dialog id="buscaDialog" class="g-dialogo" aria-labelledby="buscaTitulo">
+  <h2 id="buscaTitulo">Buscar na conversa</h2>
+  <div class="g-form"><input id="buscaMensagem" type="search" maxlength="100" placeholder="Palavra da mensagem" aria-label="Palavra da mensagem"></div>
+  <ul id="buscaResultado" class="z-pessoas"></ul>
+  <div class="g-rodape"><button class="g-botao" type="button" data-fechar>Fechar</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/sidebar.js"></script>
+<script src="../js/gestao.js"></script>
+<script src="../js/arquivos.js"></script>
+<script src="../js/ligacao.js"></script>
+<script src="../js/chat.js"></script>
+</body>
+</html>

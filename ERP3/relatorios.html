@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios - SmartInspect AI</title>
+<link rel="stylesheet" href="../css/style.css">
+
+    <link rel="icon" type="image/png" href="../imagens/favicon.png">
+<link rel="manifest" href="../app.webmanifest">
+<link rel="apple-touch-icon" href="../imagens/app-192.png">
+</head>
+<body class="erp-page--relatorios">
+
+<!-- O MENU LATERAL ESTÁ AQUI -->
+<div class="menu-container"></div>
+
+<main class="content reports-shell">
+    <header class="reports-page-heading">
+        <div>
+            <p class="eyebrow">GESTÃO DOCUMENTAL</p>
+            <h1><svg class="reports-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 3v5h6V3M9 12h6M9 16h6"></path></svg>Relatórios</h1>
+            <p>Gere, edite, visualize e envie relatórios técnicos de inspeção.</p>
+        </div>
+        <span class="reports-page-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path></svg>Inspeções</span>
+    </header>
+
+    <section class="card reports-selection-card" aria-labelledby="selecionarInspecaoTitulo">
+        <div class="reports-section-heading"><span class="reports-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path></svg></span><div><p class="eyebrow">FONTE DO DOCUMENTO</p><h2 id="selecionarInspecaoTitulo">Selecionar inspeção</h2><p>Escolha um registro para montar o relatório técnico.</p></div></div>
+        <div id="listaRelatorios">Carregando inspeções...</div>
+    </section>
+
+    <section id="editorRelatorio" class="card reports-editor-card" hidden>
+        <div class="reports-section-heading"><span class="reports-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l10.8-10.8-4-4L4 16Zm8.8-9.8 4 4M14 4l1.5-1.5a2.1 2.1 0 0 1 3 3L17 7"></path></svg></span><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Editar relatório</h2><p>Revise os dados antes de gerar ou enviar o documento.</p></div></div>
+        <div class="report-editor">
+            <label>Número do relatório<input id="numeroRelatorio" type="text" readonly></label>
+            <label>E-mail do destinatário<input id="destinatario" type="email" placeholder="exemplo@email.com" aria-describedby="destinatarioUso"><small id="destinatarioUso" class="nota-dados">O relatório e as fotos vão para este endereço. Confira antes de enviar.</small></label>
+            <label>Assunto do e-mail<input id="assunto" type="text" placeholder="Relatório de inspeção"></label>
+            <label>Responsável técnico<input id="editorResponsavel" type="text"></label>
+            <label>Tipo da inspeção<input id="editorTipo" type="text"></label>
+            <label>Data da inspeção<input id="editorData" type="date"></label>
+            <label>Status<select id="editorStatus"><option>Pendente</option><option>Resolvido</option><option>Aprovado</option><option>Reprovado</option></select></label>
+            <label>Nome do arquivo PDF<input id="nomeArquivo" type="text"></label>
+            <label class="full">Observações<textarea id="editorObservacao" rows="6" placeholder="Observações da inspeção..."></textarea></label>
+            <label class="full">Mensagem personalizada para o destinatário<textarea id="mensagemPersonalizada" rows="6" placeholder="Digite aqui a mensagem que será enviada junto com o relatório..."></textarea></label>
+        </div>
+
+        <div class="report-actions">
+            <button type="button" class="report-button report-button--secondary" onclick="visualizarRelatorio()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>Visualizar relatório</button>
+            <button type="button" class="report-button report-button--primary" onclick="gerarEPdf()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 3v5h6V3M9 16h6"></path></svg>Gerar PDF</button>
+            <button type="button" class="report-button report-button--primary" onclick="gerarEEnviar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Zm8 1 10-9"></path></svg>Gerar e enviar</button>
+            <button type="button" class="report-button report-button--danger" onclick="fecharEditor()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>Cancelar</button>
+        </div>
+        <p id="mensagemRelatorio" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="previewContainer" class="card reports-preview-card" hidden>
+        <div class="reports-section-heading"><span class="reports-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span><div><p class="eyebrow">CONFERÊNCIA</p><h2>Pré-visualização</h2><p>Confira a estrutura do documento antes de gerar o PDF.</p></div></div>
+        <div id="previewRelatorio" class="report-preview"></div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
+<script src="../js/supabase.js"></script>
+<!-- O SCRIPT DO MENU LATERAL ESTÁ AQUI -->
+<script src="../js/sidebar.js"></script>
+<!-- REMOVIDO: auth.js, configuracoes.js e verificarLogin() -->
+
+<script>
+    let inspecoes = [];
+    let inspecaoAtual = null;
+    const $ = id => document.getElementById(id);
+
+    function esc(valor) {
+        return String(valor || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    async function carregarInspecoes() {
+        const { data, error } = await banco
+        .from("inspecoes")
+        .select(`id, tipo, data_inspecao, responsavel, observacao, status, obra_id, obras!inner(nome, endereco)`)
+        .eq("obras.empresa_id", window.smartInspectCompanyId)
+        .order("id", { ascending: false });
+
+        if (error) {
+            $("listaRelatorios").innerHTML = `<div class="reports-state reports-state--error"><strong>Não foi possível carregar as inspeções.</strong><p>${esc(error.message)}</p></div>`;
+            return;
+        }
+
+        inspecoes = data || [];
+
+        if (!inspecoes.length) {
+            $("listaRelatorios").innerHTML = `<div class="reports-state">Nenhuma inspeção disponível.</div>`;
+            return;
+        }
+
+        $("listaRelatorios").innerHTML = inspecoes.map(inspecao => `
+            <div class="card report-row">
+                <div>
+                    <p><b>INSPEÇÃO #${inspecao.id}</b></p>
+                    <h2>${esc(inspecao.tipo || "Inspeção")} - ${esc(inspecao.obras?.nome || "Sem obra")}</h2>
+                    <p class="report-row-meta">Data: ${esc(inspecao.data_inspecao ? String(inspecao.data_inspecao).slice(0, 10).split("-").reverse().join("/") : "-")}<span>Responsável: ${esc(inspecao.responsavel || "-")}</span><span>Status: <span class="status-badge">${esc(inspecao.status || "Pendente")}</span></span></p>
+                </div>
+                <button class="report-button report-button--secondary" onclick="abrirEditor(${inspecao.id})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l10.8-10.8-4-4L4 16Zm8.8-9.8 4 4M14 4l1.5-1.5a2.1 2.1 0 0 1 3 3L17 7"></path></svg>Editar relatório</button>
+            </div>
+        `).join("");
+    }
+
+    function abrirEditor(id) {
+        const inspecao = inspecoes.find(item => item.id === id);
+        if (!inspecao) { alert("Inspeção não encontrada."); return; }
+
+        inspecaoAtual = inspecao;
+        const numero = `SI-${new Date().getFullYear()}-${String(inspecao.id).padStart(5, "0")}`;
+
+        $("numeroRelatorio").value = numero;
+        $("destinatario").value = "";
+        $("assunto").value = `Relatório ${numero}`;
+        $("editorResponsavel").value = inspecao.responsavel || "";
+        $("editorTipo").value = inspecao.tipo || "";
+        $("editorData").value = inspecao.data_inspecao || "";
+        $("editorStatus").value = inspecao.status || "Pendente";
+        $("editorObservacao").value = inspecao.observacao || "";
+        $("nomeArquivo").value = `${numero}.pdf`;
+        $("mensagemPersonalizada").value = "";
+        $("mensagemRelatorio").innerHTML = "";
+        $("previewContainer").hidden = true;
+        $("editorRelatorio").hidden = false;
+
+        window.scrollTo({ top: $("editorRelatorio").offsetTop - 20, behavior: "smooth" });
+    }
+
+    function fecharEditor() {
+        inspecaoAtual = null;
+        $("editorRelatorio").hidden = true;
+        $("previewContainer").hidden = true;
+    }
+
+    function obterDadosRelatorio() {
+        if (!inspecaoAtual) throw new Error("Nenhuma inspeção selecionada.");
+        return {
+            numero: $("numeroRelatorio").value,
+            responsavel: $("editorResponsavel").value,
+            tipo: $("editorTipo").value,
+            data: $("editorData").value,
+            status: $("editorStatus").value,
+            observacao: $("editorObservacao").value,
+            mensagem: $("mensagemPersonalizada").value,
+            destinatario: $("destinatario").value.trim(),
+            assunto: $("assunto").value.trim(),
+            nomeArquivo: $("nomeArquivo").value.trim() || `${$("numeroRelatorio").value}.pdf`
+        };
+    }
+
+    function visualizarRelatorio() {
+        try {
+            const dados = obterDadosRelatorio();
+            $("previewRelatorio").innerHTML = `
+                <h2>SmartInspect AI</h2>
+                <h3>RELATÓRIO TÉCNICO DE INSPEÇÃO</h3>
+                <hr>
+                <p><strong>Número:</strong> ${esc(dados.numero)}</p>
+                <p><strong>Obra:</strong> ${esc(inspecaoAtual.obras?.nome || "-")}</p>
+                <p><strong>Endereço:</strong> ${esc(inspecaoAtual.obras?.endereco || "-")}</p>
+                <p><strong>Tipo:</strong> ${esc(dados.tipo)}</p>
+                <p><strong>Data:</strong> ${esc(dados.data)}</p>
+                <p><strong>Responsável:</strong> ${esc(dados.responsavel)}</p>
+                <p><strong>Status:</strong> ${esc(dados.status)}</p>
+                <hr>
+                <h3>Observações</h3>
+                <p>${esc(dados.observacao || "Nenhuma observação")}</p>
+                <hr>
+                <h3>Mensagem ao destinatário</h3>
+                <p>${esc(dados.mensagem || "Nenhuma mensagem personalizada.")}</p>
+            `;
+            $("previewContainer").hidden = false;
+            window.scrollTo({ top: $("previewContainer").offsetTop - 20, behavior: "smooth" });
+        } catch (erro) { alert(erro.message); }
+    }
+
+    function gerarPdf() {
+        const dados = obterDadosRelatorio();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+        let y = 20;
+
+        pdf.setFontSize(18); pdf.text("SmartInspect AI", 20, y); y += 15;
+        pdf.setFontSize(14); pdf.text("RELATÓRIO TÉCNICO DE INSPEÇÃO", 20, y); y += 15;
+        pdf.setFontSize(11);
+
+        const linhas = [
+            `Número: ${dados.numero}`, `Data: ${dados.data || "-"}`,
+            `Obra: ${inspecaoAtual.obras?.nome || "-"}`, `Endereço: ${inspecaoAtual.obras?.endereco || "-"}`,
+            `Tipo: ${dados.tipo || "-"}`, `Responsável: ${dados.responsavel || "-"}`, `Status: ${dados.status || "-"}`
+        ];
+
+        const escrever = (itens, passo) => itens.forEach(item => {
+            if (y > 275) { pdf.addPage(); y = 20; }
+            pdf.text(item, 20, y); y += passo;
+        });
+        escrever(linhas.flatMap(linha => pdf.splitTextToSize(linha, 170)), 8);
+
+        y += 5; pdf.setFontSize(12); escrever(["Observações:"], 8);
+        pdf.setFontSize(10); const observacoes = pdf.splitTextToSize(dados.observacao || "Nenhuma observação.", 170);
+        escrever(observacoes, 6); y += 10;
+
+        pdf.setFontSize(12); escrever(["Mensagem ao destinatário:"], 8);
+        pdf.setFontSize(10); const mensagem = pdf.splitTextToSize(dados.mensagem || "Nenhuma mensagem personalizada.", 170);
+        escrever(mensagem, 6);
+
+        pdf.setProperties({ title: `Relatório ${dados.numero}`, creator: "SmartInspect", keywords: `SI7Q4X-${inspecaoAtual.id}` });
+        for (let pagina = 1; pagina <= pdf.getNumberOfPages(); pagina += 1) {
+            pdf.setPage(pagina);
+            pdf.saveGraphicsState();
+            pdf.setGState(new pdf.GState({ opacity: 0.07 }));
+            pdf.setFontSize(54);
+            pdf.text("SmartInspect", 105, 165, { align: "center", angle: 45 });
+            pdf.restoreGraphicsState();
+            pdf.setFontSize(8);
+            pdf.text(`Gerado no SmartInspect | ${dados.numero} | Página ${pagina} de ${pdf.getNumberOfPages()}`, 20, 290);
+        }
+
+        return { pdf, numero: dados.numero, dados };
+    }
+
+    function gerarEPdf() {
+        try {
+            const resultado = gerarPdf();
+            resultado.pdf.save(resultado.dados.nomeArquivo);
+            $("mensagemRelatorio").textContent = "PDF gerado com sucesso.";
+        } catch (erro) {
+            $("mensagemRelatorio").textContent = "Erro ao gerar PDF.";
+        }
+    }
+
+    async function gerarEEnviar() {
+        try {
+            const dados = obterDadosRelatorio();
+            if (!dados.destinatario) {
+                $("mensagemRelatorio").textContent = "Informe o e-mail do destinatário.";
+                return;
+            }
+            $("mensagemRelatorio").textContent = "Gerando PDF...";
+            const resultado = gerarPdf();
+            const base64 = resultado.pdf.output("datauristring").split(",")[1];
+            $("mensagemRelatorio").textContent = "Enviando relatório...";
+
+            const registro = await banco.from("relatorios").insert([{
+                inspecao_id: inspecaoAtual.id, obra_id: inspecaoAtual.obra_id,
+                numero: dados.numero, destinatario_email: dados.destinatario, status: "pendente"
+            }]).select().single();
+
+            if (registro.error) throw registro.error;
+
+            const resposta = await banco.functions.invoke("enviar-relatorio", {
+                body: {
+                    destinatario: dados.destinatario, nomeArquivo: dados.nomeArquivo,
+                    pdfBase64: base64, numeroRelatorio: dados.numero,
+                    assunto: dados.assunto || `Relatório ${dados.numero}`, mensagemPersonalizada: dados.mensagem
+                }
+            });
+
+            if (resposta.error) throw resposta.error;
+            if (!resposta.data?.ok) throw new Error(resposta.data?.error || "Erro ao enviar relatório.");
+
+            await banco.from("relatorios").update({ status: "enviado", enviado_em: new Date().toISOString() }).eq("id", registro.data.id);
+
+            $("mensagemRelatorio").innerHTML = `<strong>Relatório enviado com sucesso.</strong><br>Número: ${esc(dados.numero)}<br>Destinatário: ${esc(dados.destinatario)}`;
+        } catch (erro) {
+            $("mensagemRelatorio").innerHTML = `Erro ao enviar relatório.<br>${esc(erro.message || erro)}`;
+        }
+    }
+
+    carregarInspecoes();
+</script>
+</body>
+</html>
